@@ -1040,7 +1040,9 @@ const parser = (() => {
         // This enables tail-recursive functions to be written without growing the stack
         var tailCallOptimize = function (expr) {
             var result;
-            if (expr.type === 'function' && !expr.predicate) {
+            if (expr.predicate || expr.group || expr.keepArray) {
+                result = expr;
+            } else if (expr.type === 'function') {
                 var thunk = {type: 'lambda', thunk: true, arguments: [], position: expr.position};
                 thunk.body = expr;
                 result = thunk;

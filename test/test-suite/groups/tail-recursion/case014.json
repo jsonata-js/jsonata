@@ -1,0 +1,8 @@
+{
+    "expr": "(function($x){ $filter($x, function($v){ true })[] })(['a'])",
+    "dataset": null,
+    "bindings": {},
+    "result": [
+        "a"
+    ]
+}
