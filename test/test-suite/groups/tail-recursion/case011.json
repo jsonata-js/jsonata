@@ -1,0 +1,8 @@
+{
+    "expr": "(function($o){ ($spread($o)){ $keys(): 1 } })({'a': 5})",
+    "dataset": null,
+    "bindings": {},
+    "result": {
+        "a": 1
+    }
+}

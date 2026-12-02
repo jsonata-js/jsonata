@@ -1,0 +1,9 @@
+{
+    "expr": "($monthly := function($o){ $spread($o){ $substring($keys(), 0, 7): $sum($.*) } }; $monthly({'2025-01-30': 1, '2025-01-31': 2, '2025-02-01': 4}))",
+    "dataset": null,
+    "bindings": {},
+    "result": {
+        "2025-01": 3,
+        "2025-02": 4
+    }
+}

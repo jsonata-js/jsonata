@@ -1,0 +1,6 @@
+{
+    "expr": "(function($x){ ($append($x, 2))[0] })([1])",
+    "dataset": null,
+    "bindings": {},
+    "result": 1
+}
