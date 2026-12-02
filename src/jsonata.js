@@ -1348,6 +1348,9 @@ var jsonata = (function() {
         };
         // the `focus` is passed in as the `this` for the invoked function
         result = await fn.sort.apply(focus, [lhs, comparator]);
+        if(isTupleSort) {
+            result.tupleStream = true;
+        }
 
         return result;
     }
