@@ -1,0 +1,32 @@
+[
+    {
+        "expr": "[1, 2, 3]@$x.$x",
+        "data": {},
+        "bindings": {},
+        "result": [1, 2, 3]
+    },
+    {
+        "expr": "[1, 2, 3]#$i.$i",
+        "data": {},
+        "bindings": {},
+        "result": [0, 1, 2]
+    },
+    {
+        "expr": "[[1, 2], [3]]@$x.$count($x)",
+        "data": {},
+        "bindings": {},
+        "result": [2, 1]
+    },
+    {
+        "expr": "['high', 'medium', 'low']#$rank.{'priority': $, 'rank': $rank + 1}",
+        "data": {},
+        "bindings": {},
+        "result": [{"priority": "high", "rank": 1}, {"priority": "medium", "rank": 2}, {"priority": "low", "rank": 3}]
+    },
+    {
+        "expr": "[1, 2, 3]@$x.$x",
+        "data": [10, 20],
+        "bindings": {},
+        "result": [1, 2, 3]
+    }
+]

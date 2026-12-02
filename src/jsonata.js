@@ -183,7 +183,11 @@ var jsonata = (function() {
 
             // if the first step is an explicit array constructor, then just evaluate that (i.e. don't iterate over a context array)
             if(ii === 0 && step.consarray) {
-                resultSequence = await evaluate(step, inputSequence, environment);
+                if(isTupleStream) {
+                    tupleBindings = await evaluateTupleStep(step, [inputSequence], undefined, environment, true);
+                } else {
+                    resultSequence = await evaluate(step, inputSequence, environment);
+                }
             } else {
                 if(isTupleStream) {
                     tupleBindings = await evaluateTupleStep(step, inputSequence, tupleBindings, environment);
@@ -318,9 +322,10 @@ var jsonata = (function() {
      * @param {Object} input - Input data to evaluate against
      * @param {Object} tupleBindings - The tuple stream
      * @param {Object} environment - Environment
+     * @param {boolean} [constructed] - the step is an array constructor that starts the path, whose items are bound
      * @returns {*} Evaluated input data
      */
-    async function evaluateTupleStep(expr, input, tupleBindings, environment) {
+    async function evaluateTupleStep(expr, input, tupleBindings, environment, constructed) {
         var result;
         if(expr.type === 'sort') {
             if(tupleBindings) {
@@ -353,7 +358,7 @@ var jsonata = (function() {
             var res = await evaluate(expr, tupleBindings[ee]['@'], stepEnv);
             // res is the binding sequence for the output tuple stream
             if(typeof res !== 'undefined') {
-                if (!Array.isArray(res) || (res.cons && !expr.stages)) {
+                if (!Array.isArray(res) || (res.cons && !expr.stages && !constructed)) {
                     res = [res];
                 }
                 for (var bb = 0; bb < res.length; bb++) {
