@@ -41,14 +41,14 @@ __Example__
 }
 ```
 
-JSONata follows this convention and provides functions for formatting and parsing ISO 8601 formatted timestamps 
-([`toMillis()`](date-time-functions#tomillis) and [`fromMillis()`](date-time-functions#frommillis))
+JSONata follows this convention and provides functions for formatting and parsing ISO 8601 formatted timestamps
+([`$fromMillis()`](date-time-functions#frommillis) and [`$toMillis()`](date-time-functions#tomillis)).  See [Date/Time functions](date-time-functions) for the full reference.
 
 ## Support for other date/time formats
 
-Since there is no standard for date/time format in JSON, it is entirely possible that the JSON data you are working with will have date/time values formatted in other ways.  JSONata supports the highly versatile picture string notation from the XPath/XQuery [fn:format-dateTime()](https://www.w3.org/TR/xpath-functions-31/#func-format-dateTime) specification for both the formatting and parsing of a wide variety of date/time formats. 
+Since there is no standard for date/time format in JSON, it is entirely possible that the JSON data you are working with will have date/time values formatted in other ways.  JSONata supports the highly versatile picture string notation from the XPath/XQuery [fn:format-dateTime()](https://www.w3.org/TR/xpath-functions-31/#func-format-dateTime) specification for both the formatting and parsing of a wide variety of date/time formats.
 
-See [`toMillis()`](date-time-functions#tomillis) and [`fromMillis()`](date-time-functions#frommillis) for details.
+See [`$fromMillis()`](date-time-functions#frommillis) for the picture string syntax, and [`$toMillis()`](date-time-functions#tomillis) for how a timestamp is parsed with one.
 
 __Examples__
 
@@ -60,7 +60,7 @@ __Examples__
 
 - More verbose format.
   <div class="jsonata-ex">
-    <div>$toMillis('10/12/2018', '[D]/[M]/[Y]') 
+    <div>$toMillis('10/12/2018', '[D]/[M]/[Y]')
        ~> $fromMillis('[FNn], [D1o] [MNn] [YI]')</div>
     <div>"Monday, 10th December MMXVIII"</div>
   </div>

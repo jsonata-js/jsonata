@@ -8,7 +8,7 @@ Examples that start with `Account` use the [Invoice sample](simple#invoice-sampl
 
 ## `&` (Concatenation)
 
-The string concatenation operator is used to join the string values of the operands into a single resultant string.  If either or both of the operands are not strings, then they are first cast to string using the rules of the [`$string`](string-functions#string) function.  An undefined operand (e.g. a path that matches nothing) is treated as an empty string, so the result is always a string.
+The string concatenation operator is used to join the string values of the operands into a single resultant string.  If either or both of the operands are not strings, then they are first cast to string using the rules of the [`$string()`](string-functions#string) function.  An undefined operand (e.g. a path that matches nothing) is treated as an empty string, so the result is always a string.
 
 `&` has the same [precedence](operator-precedence) as `+` and `-`, so a calculation in a concatenation needs parentheses: `"Total: " & 1 + 2` is an error.
 
@@ -24,11 +24,15 @@ __Examples__
 
 A template string builds a string from literal text and embedded expressions. It is enclosed in guillemets (`«` and `»`) or, equivalently, in double angle brackets (`<<` and `>>`), and each embedded expression is written in curly braces. Any expression can go inside the braces, including function calls, object constructors and other template strings. A sequence of expressions separated by `;` needs its own parentheses, e.g. `«{($x := 1; $x + 1)}»`.
 
-The result is always a string. Each embedded value is cast to string using the same rules as the `&` operator, so a missing value gives an empty string. Empty braces `{}` add nothing.
+The result is always a string. Each embedded value is cast to string using the same rules as the [`&`](#-concatenation) operator, so an undefined value gives an empty string. Empty braces `{}` add nothing.
 
-A template string must be closed with the delimiter that matches the one it was opened with ([S0107](errors#s0107)). Inside `«...»` the characters `<<` and `>>` are ordinary text, and inside `<<...>>` the guillemets are ordinary text. A `<<...>>` template ends at the first `>>`, so text that ends with `>` needs an escape, e.g. `<<<li>{Name}</li\>>>`.
+Inside `«...»` the characters `<<` and `>>` are ordinary text, and inside `<<...>>` the guillemets are ordinary text. A `<<...>>` template ends at the first `>>`, so text that ends with `>` needs an escape, e.g. `<<<li>{Name}</li\>>>`.
 
-The text supports the same backslash escapes as string literals. Use `\{` and `\}` for literal braces, and `\«`, `\»`, `\<` and `\>` for literal delimiters. An unescaped `}` in the text is an error ([S0108](errors#s0108)).
+The text supports the same backslash escapes as [string literals](construction#json-literals). Use `\{` and `\}` for literal braces, and `\«`, `\»`, `\<` and `\>` for literal delimiters.
+
+It is an error if a template string isn't closed with the delimiter that matches the one it was opened with ([S0107](errors#s0107)), or if its text contains an unescaped `}` ([S0108](errors#s0108)).
+
+On Windows, `«` and `»` can be typed with Alt+0171 and Alt+0187 on the numeric keypad. On a Mac with a US layout, use Option+\ and Option+Shift+\. On Linux, use the compose key followed by `<<` or `>>`. Alternatively, use `<<` and `>>`, which need no special keys.
 
 __Examples__
 
@@ -39,19 +43,17 @@ __Examples__
 - `«\{literal\}»` => `"{literal}"`
 - `<<a \>> b>>` => `"a >> b"`
 
-On Windows, `«` and `»` can be typed with Alt+0171 and Alt+0187 on the numeric keypad. On a Mac with a US layout, use Option+\ and Option+Shift+\. On Linux, use the compose key followed by `<<` or `>>`. Alternatively, use `<<` and `>>`, which need no special keys.
-
 ## `? :` (Conditional)
 
 The conditional ternary operator is used to evaluate one of two alternative expressions based on the result of a predicate (test) condition.  The operator takes the form:
 
 `<test_expr> ? <expr_T> : <expr_F>`
 
-The `<test_expr>` expression is first evaluated.  If it evaluates to Boolean `true`, then the operator returns the result of evaluating the `<expr_T>` expression.  Otherwise it returns the result of evaluating the `<expr_F>` expression. If `<test_expr>` evaluates to a non-Boolean value, then the value is first cast to Boolean using the rules of the [`$boolean`](boolean-functions#boolean) function.  Only the expression that is chosen is evaluated.
+The `<test_expr>` expression is evaluated first, and if it isn't a Boolean, it is cast to a Boolean using the rules of the [`$boolean()`](boolean-functions#boolean) function.  If the result is `true`, the operator returns the result of evaluating the `<expr_T>` expression.  Otherwise it returns the result of evaluating the `<expr_F>` expression.  Only the expression that is chosen is evaluated.
 
 The `: <expr_F>` part is optional.  If it is left out and `<test_expr>` is not `true`, the result is undefined.
 
-Conditionals can be chained, as in `<test1> ? <expr1> : <test2> ? <expr2> : <expr3>`.  See [operator precedence](operator-precedence) for how far `<expr_T>` and `<expr_F>` extend.
+Conditionals can be chained, as in `<test1> ? <expr1> : <test2> ? <expr2> : <expr3>`.  See [Operator Precedence](operator-precedence) for how far `<expr_T>` and `<expr_F>` extend.
 
 __Examples__
 
@@ -62,9 +64,9 @@ __Examples__
 
 ## `?:` (Default/Elvis)
 
-The default (or "elvis") operator returns the left-hand side if it has an effective Boolean value of `true`, otherwise it returns the right-hand side. This is useful for providing fallback values when an expression may evaluate to a value with an effective Boolean value of `false` (such as `null`, `false`, `0`, `''`, or `undefined`).
+The default (or "elvis") operator returns the LHS if it has an effective Boolean value of `true`, otherwise it returns the RHS. This is useful for providing fallback values when an expression may evaluate to a value with an effective Boolean value of `false` (such as `null`, `false`, `0`, `''`, or `undefined`).
 
-The effective Boolean value is given by the rules of the [`$boolean`](boolean-functions#boolean) function, so an empty array or object, an array whose members all cast to `false` (such as `[0]`), and a function also give the right-hand side.  When the left-hand side is returned, it is returned as it is, not cast to a Boolean.
+The effective Boolean value is given by the rules of the [`$boolean()`](boolean-functions#boolean) function, so an empty array or object, an array whose members all cast to `false` (such as `[0]`), and a function also give the RHS.  When the LHS is returned, it is returned as it is, not cast to a Boolean.
 
 __Syntax__
 
@@ -80,7 +82,7 @@ __Examples__
 
 ## `??` (Coalescing)
 
-The coalescing operator returns the left-hand side if it is defined (not `undefined`), otherwise it returns the right-hand side. This is useful for providing fallback values only when the left-hand side is missing or not present (empty sequence), but not for other values with an effective Boolean value of `false` like `0`, `false`, `''` or `null`.
+The coalescing operator returns the LHS if it is defined, otherwise it returns the RHS. This is useful for providing fallback values only when the LHS is undefined (e.g. a path that matches nothing), but not for other values with an effective Boolean value of `false` like `0`, `false`, `''` or `null`.
 
 __Syntax__
 
@@ -97,9 +99,11 @@ __Examples__
 
 ## `:=` (Variable binding)
 
-The variable binding operator is used to bind the value of the RHS to the variable name defined on the LHS.  The result is the value that is bound, so a value can be bound to more than one variable at once, as in `$a := $b := 5`.  The variable binding is scoped to the current block and any nested blocks.  It is an error if the LHS is not a `$` followed by a valid variable name ([S0212](errors#s0212)).
+The variable binding operator is used to bind the value of the RHS to the variable name defined on the LHS.  The result is the value that is bound, so a value can be bound to more than one variable at once, as in `$a := $b := 5`.
 
-A variable can be bound again later in the same block.  A binding in a nested block applies only within that block, and hides any binding of the same name outside it, even if the value bound is undefined.
+The variable binding is scoped to the current [block](composition#parenthesized-expressions-and-blocks) and any nested blocks.  A variable can be bound again later in the same block.  A binding in a nested block applies only within that block, and hides any binding of the same name outside it, even if the value bound is undefined.
+
+It is an error if the LHS is not a `$` followed by a valid variable name ([S0212](errors#s0212)).
 
 __Examples__
 
@@ -112,9 +116,11 @@ __Examples__
 
 ## `~>` (Chain)
 
-The function chaining operator is used in the situations where multiple nested functions need to be applied to a value, while making it easy to read. The value on the LHS is evaluated, then passed into the function on the RHS as its first argument.  If the function has any other arguments, then these are passed to the function in parenthesis as usual.  It is an error if the RHS is not a function, or an expression that evaluates to a function ([T2006](errors#t2006)).
+The function chaining operator is used in the situations where multiple nested functions need to be applied to a value, while making it easy to read. The value on the LHS is evaluated, then passed into the function on the RHS as its first argument.
 
-The RHS can be a function call without its first argument, such as `$join(", ")`, or an expression that evaluates to a function, such as `$uppercase`, in which case the function is invoked with the LHS as its only argument.  The LHS is passed even if it is undefined, so `Other.Nothing ~> $uppercase()` is the same as `$uppercase(Other.Nothing)`.
+The RHS can be a function call without its first argument, such as `$join(", ")`, in which case any other arguments are passed in the parentheses as usual.  It can also be an expression that evaluates to a function, such as `$uppercase`, in which case the function is invoked with the LHS as its only argument.  The LHS is passed even if it is undefined, so `Other.Nothing ~> $uppercase()` is the same as `$uppercase(Other.Nothing)`.
+
+It is an error if the RHS is not a function call or an expression that evaluates to a function ([T2006](errors#t2006)).
 
 __Examples__
 
@@ -152,7 +158,7 @@ For example, the expression
 
 => `"HELLO WORLD"`
 
-creates a new function `$uppertrim` that performs `$trim` followed by `$uppercase`.
+creates a new function `$uppertrim` that performs [`$trim()`](string-functions#trim) followed by [`$uppercase()`](string-functions#uppercase).
 
 
 ## `... ~> | ... | ... |` (Transform)
@@ -166,17 +172,19 @@ The syntax has the following structure:
 where
 
 - `head` evaluates to the object (or array) that is to be copied and transformed.  The transform makes a deep copy of it and changes only the copy, so `head` itself is not changed.
-- `location` evaluates to the part(s) within the copied object that are to be updated. The `location` expression is evaluated relative to the copy of `head`. The result of evaluating `location` must be an object or array of objects, which must be part of the copy.  It is an error ([D1014](errors#d1014)) if `location` evaluates to a function, or to an object that isn't part of the copy, such as one that it selects using `$$` or a variable.  It is also an error ([D1010](errors#d1010)) if it evaluates to an object that the copy inherits from, such as `Object.prototype` returned by a host function.  If `location` matches nothing, the copy is returned unchanged.
-- `update` evaluates to an object that is merged into the object matched by each `location`. `update` is evaluated relative to the result of `location` and if `location` matched multiple objects, then the update gets evaluated for each one of these. The result of (each) update is merged into the result of `location`.  It is an error ([T2011](errors#t2011)) if `update` evaluates to a value that is not an object, such as an array.  If it is undefined, nothing is merged.
-- `delete` (optional) evaluates to a string or an array of strings. Each string is the name of the name/value pair in each object matched by `location` that is to be removed from the resultant object.  It is an error ([T2012](errors#t2012)) if it evaluates to any other value.  If it is undefined, nothing is removed.
+- `location` evaluates to the part(s) within the copied object that are to be updated. The `location` expression is evaluated relative to the copy of `head`. The result of evaluating `location` must be an object or array of objects, which must be part of the copy.  If `location` matches nothing, the copy is returned unchanged.  It is an error if `location` evaluates to a function, or to an object that isn't part of the copy, such as one that it selects using `$$` or a variable ([D1014](errors#d1014)).  It is also an error if it evaluates to an object that the copy inherits from, such as `Object.prototype` returned by a host function ([D1010](errors#d1010)).
+- `update` evaluates to an object that is merged into each object matched by `location`.  It is evaluated relative to each of those objects in turn, so if `location` matched multiple objects, then the update gets evaluated for each one of these.  If it is undefined, nothing is merged.  It is an error if `update` evaluates to a value that is not an object, such as an array ([T2011](errors#t2011)).
+- `delete` (optional) evaluates to a string or an array of strings. Each string is the name of a property to be removed from each object matched by `location`.  If it is undefined, nothing is removed.  It is an error if it evaluates to any other value ([T2012](errors#t2012)).
 
-The `~>` operator is the operator for function chaining and passes the value on the left hand side to the function on the right hand side as its first argument. The expression on the right hand side must evaluate to a function, hence the `|...|...|` syntax generates a function with one argument.  The function returns the changed copy.  If its argument is undefined (e.g. `head` is a path that matches nothing), it returns undefined.  It is an error if its argument is not an object or an array ([T0410](errors#t0410)).  [T2013](errors#t2013) is raised only if the host has replaced the function that makes the copy with a value that is not a function.
+The `~>` operator is the operator for [function chaining](#-chain) and passes the value on the LHS to the function on the RHS as its first argument. The expression on the RHS must evaluate to a function, hence the `|...|...|` syntax generates a function with one argument.  The function returns the changed copy.  If its argument is undefined (e.g. `head` is a path that matches nothing), it returns undefined.
+
+It is an error if the argument of the function is not an object or an array ([T0410](errors#t0410)).  It is also an error if the host has replaced the function that makes the copy with a value that is not a function ([T2013](errors#t2013)); an expression can't cause this error.
 
 Example:
 
 `| Account.Order.Product | {'Price': Price * 1.2} |`
 
-defines a transform that will return a deep copy of the object passed to it, but with the `Product` object modified such that its `Price` property has had its value increased by 20%. The first part of the expression is the path location that specifies all of the objects within the overall object to change, and the second part defines an object that will get merged into the object(s) matched by the first part. The merging semantics is the same as that of the [`$merge()`](object-functions#merge) function.
+defines a transform that will return a deep copy of the object passed to it, but with each `Product` object modified such that its `Price` property has had its value increased by 20%. The first part of the expression is the path location that specifies all of the objects within the overall object to change, and the second part defines an object that will get merged into the object(s) matched by the first part. The merging semantics are the same as those of the [`$merge()`](object-functions#merge) function.
 
 This transform definition syntax creates a JSONata function which you can either assign to a variable and use multiple times, or invoke inline.
 Example:

@@ -14,9 +14,9 @@ used for the start and end of the string literal.  Single quote characters may b
 _vice versa_ without escaping.  Characters within the string literal may be escaped using the same format
 as [JSON strings](https://tools.ietf.org/html/rfc7159#section-7).
 
-Strings can be combined using the concatenation operator `&`. This is an infix operator and will join the two strings
-returned by the expressions either side of it.  This is the only operator that will attempt to typecast its operands to
-the expected (string) type.
+Strings can be combined using the [concatenation operator](other-operators#-concatenation) `&`. This is an infix operator and will join the two strings
+returned by the expressions either side of it.  Unlike the arithmetic operators, it casts its operands to strings if
+necessary, using the rules of the [`$string()`](string-functions#string) function.
 
 __Examples__
 
@@ -26,7 +26,7 @@ __Examples__
     <div>"Fred Smith"</div>
   </div>
 
-- Concatenates the `Street` and `City` from the `Address` object with a comma separator. Note the use of [parentheses](composition.md#parenthesized-expressions-and-blocks)
+- Concatenates the `Street` and `City` from the `Address` object with a comma separator. Note the use of [parentheses](composition#parenthesized-expressions-and-blocks)
   <div class="jsonata-ex">
     <div>Address.(Street & ', ' & City)</div>
     <div>"Hursley Park, Winchester"</div>
@@ -47,7 +47,7 @@ Path expressions that point to a number value will return that value.
 
 Numeric literals can also be created using the same syntax as [JSON numbers](https://tools.ietf.org/html/rfc7159#section-6).
 
-Numbers can be combined using the usual mathematical operators to produce a resulting number.  Supported operators:
+Numbers can be combined using the usual mathematical operators to produce a resulting number (see [Numeric Operators](numeric-operators)).  Supported operators:
 - `+` addition
 - `-` subtraction
 - `*` multiplication
@@ -65,16 +65,16 @@ Consider the following JSON document:
 
 | Expression | Output | Comments
 | ---------- | ------ |----|
-| `Numbers[0] + Numbers[1]` | 3.4 |Adding 2 prices|
+| `Numbers[0] + Numbers[1]` | 3.4 |Addition|
 | `Numbers[0] - Numbers[4]` | -19.9 | Subtraction |
-| `Numbers[0] * Numbers[5]` | 30 |Multiplying price by quantity|
+| `Numbers[0] * Numbers[5]` | 30 |Multiplication|
 | `Numbers[0] / Numbers[4]` | 0.04784688995215 |Division|
 | `Numbers[2] % Numbers[5]` | 3.5 |Modulo operator|
 
 
 ## Comparison expressions
 
-Often used in predicates, for comparison of two values.  Returns Boolean `true` or `false`, except that `<`, `<=`, `>` and `>=` return nothing if either value is undefined (see [Comparison Operators](comparison-operators)). Supported operators:
+Often used in predicates, for comparison of two values.  Returns Boolean `true` or `false`, except that `<`, `<=`, `>` and `>=` return undefined if either operand is undefined, e.g. a path that matches nothing (see [Comparison Operators](comparison-operators)). Supported operators:
 
 - `=` equals
 - `!=` not equals
@@ -86,6 +86,8 @@ Often used in predicates, for comparison of two values.  Returns Boolean `true` 
 
 
 __Examples__
+
+These examples use the `Numbers` document above, except the `in` example, which uses the [sample JSON document](simple#navigating-json-objects).
 
 | Expression | Output | Comments
 | ---------- | ------ |----|
@@ -99,12 +101,12 @@ __Examples__
 
 ## Boolean expressions
 
-Used to combine Boolean results, often to support more sophisticated predicate expressions. Supported operators:
+Used to combine Boolean results, often to support more sophisticated predicate expressions. An operand that isn't a Boolean is cast to one using the rules of the [`$boolean()`](boolean-functions#boolean) function (see [Boolean Operators](boolean-operators)). Supported operators:
 
 - `and`
 - `or`
 
-Note that `not` is supported as a function, not an operator.
+Note that `not` is supported as a function, [`$not()`](boolean-functions#not), not as an operator.
 
 __Examples__
 

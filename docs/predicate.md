@@ -6,7 +6,7 @@ sidebar_label: Predicate Queries
 
 ## Predicates
 
-At any step in a location path, the selected items can be filtered using a predicate - `[expr]` where `expr` evaluates to a Boolean value.  Each item in the selection is tested against the expression, if it evaluates to `true`, then the item is kept; if `false`, it is removed from the selection. The expression is evaluated relative to the current (context) item being tested, so if the predicate expression performs navigation, then it is relative to this context item.
+At any step in a location path, the selected items can be filtered using a predicate - `[expr]` where `expr` evaluates to a Boolean value.  Each item in the selection is tested against the expression: if it evaluates to `true`, then the item is kept; if `false`, it is removed from the selection. The expression is evaluated relative to the current (context) item being tested, so if the predicate expression performs navigation, then it is relative to this context item.  A result that isn't a Boolean is cast to one using the rules of the [`$boolean()`](boolean-functions#boolean) function, except that a number selects the item at that [index](simple#navigating-json-arrays).  See the [filter operator](path-operators#---filter) for the full rules.
 
 #### Examples:
 
@@ -44,16 +44,16 @@ When processing the return value of a JSONata expression, it might be desirable 
 
 If this is a concern, then the expression can be modified to make it return an array even if only a single value is matched. This is done by adding empty square brackets `[]` to a step within the location path.  The examples above can be re-written to always return an array as follows:
 
-* `Address[].City` returns `[ "Winchester"] `
+* `Address[].City` returns `[ "Winchester" ]`
 * `Phone[0][].number` returns `[ "0203 544 1234" ]`
 * `Phone[][type='home'].number` returns `[ "0203 544 1234" ]`
 * `Phone[type='office'].number[]` returns `[ "01962 001234",  "01962 001235" ]`
 
-Note that the `[]` can be placed either side of the predicates and on any step in the path expression
+Note that the `[]` can be placed on either side of a predicate, and on any step in the path expression.
 
 ## Wildcards
 
-Use `*` in place of a field name to select the values of all of the fields of an object.  As for any other step, values that are arrays are flattened into the result, so `*` selects the items of the `Phone` and `Email` arrays rather than the arrays themselves.
+Use [`*`](path-operators#-wildcard) in place of a field name to select the values of all of the fields of an object.  As for any other step, values that are arrays are [flattened](simple#sequence-flattening) into the result, so `*` selects the items of the `Phone` and `Email` arrays rather than the arrays themselves.
 
 JSON doesn't define an order for the fields of an object, so the order of the values that `*` selects isn't defined either.  This implementation returns them in the order of the fields in the input, but other implementations of JSONata may not.
 
@@ -84,7 +84,7 @@ JSON doesn't define an order for the fields of an object, so the order of the va
 
 ## Navigate arbitrary depths
 
-Descendant wildcard `**` instead of `*` will traverse all descendants (multi-level wildcard).
+Use the [descendant wildcard](path-operators#-descendants) `**` instead of `*` to traverse all descendants (a multi-level wildcard).
 
 #### Examples
 

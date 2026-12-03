@@ -8,7 +8,7 @@ To support the extraction of values from a JSON structure, a location path synta
 
 ## Navigating JSON Objects
 
-A JSON object is an associative array (a.k.a map or hash). The location path syntax to navigate into an arbitrarily deeply nested structure of JSON objects comprises the field names separated by dot '.' delimiters. The expression returns the JSON value referenced after navigating to the last step in the location path.  If during the navigation of the location path, a field is not found, then the expression returns nothing (represented by Javascript _undefined_).  No errors are thrown as a result of non-existing data in the input document.
+A JSON object is an associative array (a.k.a. map or hash). The location path syntax to navigate into an arbitrarily deeply nested structure of JSON objects comprises the field names separated by dot '.' delimiters. The expression returns the JSON value referenced after navigating to the last step in the location path.  If during the navigation of the location path, a field is not found, then the expression returns nothing (represented by JavaScript _undefined_).  No errors are thrown as a result of non-existing data in the input document.
 
 The following sample JSON document is used by examples throughout this documentation, unless another document is shown:
 
@@ -86,13 +86,13 @@ Here are some example expressions and their results when applied to the above JS
     <div>"Winchester"</div>
   </div>
 
-- Matched the path and returns the null value
+- Matches the path and returns the null value
   <div class="jsonata-ex">
     <div>Other.Misc</div>
     <div>null</div>
   </div>
 
-- Path not found.  Returns nothing (i.e. Javascript _undefined_)
+- Path not found.  Returns nothing (i.e. JavaScript _undefined_)
   <div class="jsonata-ex">
     <div>Other.Nothing</div>
     <div></div>
@@ -107,7 +107,7 @@ Here are some example expressions and their results when applied to the above JS
 
 ## Navigating JSON Arrays
 
-JSON arrays are used when an ordered collection of values is required.  Each value in the array is associated with an index (position) rather than a name, so in order to address individual values in an array, extra syntax is required to specify the index.  This is done using square brackets after the field name of the array.  If the square brackets contains a number, or an expression that evaluates to a number, then the number represents the index of the value to select.  Indexes are zero offset, i.e. the first value in an array `arr` is `arr[0]`.  If the number is not an integer, then it is rounded _down_ to an integer.  If the expression in square brackets is non-numeric, or is an expression that doesn't evaluate to a number, then it is treated as a [predicate](predicate#predicates).
+JSON arrays are used when an ordered collection of values is required.  Each value in the array is associated with an index (position) rather than a name, so in order to address individual values in an array, extra syntax is required to specify the index.  This is done using square brackets after the field name of the array.  If the square brackets contain a number, or an expression that evaluates to a number, then the number represents the index of the value to select.  Indexes are zero offset, i.e. the first value in an array `arr` is `arr[0]`.  If the number is not an integer, then it is rounded _down_ to an integer.  If the expression in square brackets is non-numeric, or is an expression that doesn't evaluate to a number, then it is treated as a [predicate](predicate#predicates).
 
 Negative indexes count from the end of the array, for example, `arr[-1]` will select the last value, `arr[-2]` the second to last, etc. If an index is specified that exceeds the size of the array, then nothing is selected.
 
@@ -133,7 +133,7 @@ If no index is specified for an array (i.e. no square brackets after the field r
     <div>{ "type": "mobile", "number": "077 7700 1234" }</div>
   </div>
 
-- Negative indexed count from the end
+- Negative indexes count from the end
   <div class="jsonata-ex">
     <div>Phone[-2]</div>
     <div>{ "type": "office", "number": "01962 001235" }</div>
@@ -157,13 +157,13 @@ If no index is specified for an array (i.e. no square brackets after the field r
     <div>[ "0203 544 1234", "01962 001234", "01962 001235", "077 7700 1234" ]</div>
   </div>
 
-- Might expect it to just return the first number, but it returns the first number of each of the items selected by `Phone`
+- You might expect it to return just the first number, but it returns the first number of each of the items selected by `Phone`
   <div class="jsonata-ex">
     <div>Phone.number[0]</div>
     <div>[ "0203 544 1234", "01962 001234", "01962 001235", "077 7700 1234" ]</div>
   </div>
 
-- Applies the index to the array returned by `Phone.number`. One use of [parentheses](composition.md#parenthesized-expressions-and-blocks).
+- Applies the index to the array returned by `Phone.number`. One use of [parentheses](composition#parenthesized-expressions-and-blocks).
   <div class="jsonata-ex">
     <div>(Phone.number)[0]</div>
     <div>"0203 544 1234"</div>
@@ -183,7 +183,7 @@ If no index is specified for an array (i.e. no square brackets after the field r
 
 A location path can match any number of values. The values it matches form a _result sequence_, and what the expression returns depends on how many values are in it:
 
-- No values: the expression returns nothing (Javascript _undefined_)
+- No values: the expression returns nothing (JavaScript _undefined_)
   <div class="jsonata-ex">
     <div>Phone[type='fax'].number</div>
     <div></div>
@@ -257,7 +257,7 @@ A path that matches nothing gives an _empty sequence_. This isn't an error; inst
     <div>"Fax: "</div>
   </div>
 
-An arithmetic operator with an empty operand returns nothing, e.g. `Age + Other.Nothing`.  The `=`, `!=` and `in` operators with an empty operand return `false`: both `Other.Nothing = 1` and `Other.Nothing != 1` are `false`.  The other comparison operators, such as `<`, return nothing. Most functions return nothing when an argument is empty, e.g. `$uppercase(Other.Nothing)`, but some don't: `$count(Other.Nothing)` is `0`. To test for an empty sequence, use [`$exists()`](boolean-functions#exists); to replace it with a default value, use the [coalescing operator](other-operators#-coalescing) `??`.
+An [arithmetic operator](numeric-operators) with an empty operand returns nothing, e.g. `Age + Other.Nothing`.  The [comparison operators](comparison-operators) `=`, `!=` and `in` with an empty operand return `false`: both `Other.Nothing = 1` and `Other.Nothing != 1` are `false`.  The other comparison operators, such as `<`, return nothing. Most functions return nothing when an argument is empty, e.g. `$uppercase(Other.Nothing)`, but some don't: `$count(Other.Nothing)` is `0`. To test for an empty sequence, use [`$exists()`](boolean-functions#exists); to replace it with a default value, use the [coalescing operator](other-operators#-coalescing) `??`.
 
 A path that matches one value gives a _singleton sequence_, which is treated as the value itself. So a path that matches one value can be used wherever a single value is expected:
 
@@ -278,7 +278,7 @@ Consider the JSON document:
       { "ref": [ 3,4 ] }
     ]
 
-At the top level, we have an array rather than an object.  If we want to select the first object in this top level array, we don't have a field name to append the `[0]` to.  We can't use `[0]` on its own because that clashes with the [array constructor](construction.md#array-constructors) syntax.  However, we can use the _context_ reference `$` to refer to the start of the document as follows:
+At the top level, we have an array rather than an object.  If we want to select the first object in this top level array, we don't have a field name to append the `[0]` to.  We can't use `[0]` on its own because that clashes with the [array constructor](construction#array-constructors) syntax.  However, we can use the _context_ reference `$` to refer to the whole document as follows:
 
 - `$` at the start of an expression refers to the entire input document
   <div class="jsonata-ex">
@@ -292,13 +292,13 @@ At the top level, we have an array rather than an object.  If we want to select 
     <div>[ 1,2 ]</div>
   </div>
 
-- returns element on first position of the internal array
+- Returns the first item of the internal array
   <div class="jsonata-ex">
     <div>$[0].ref[0]</div>
     <div>1</div>
   </div>
 
-- Despite the structure of the nested array, the resultant selection is flattened into a single flat array.  The original nested structure of the input arrays is lost. See [Array constructors](construction.md#array-constructors) for how to maintain the original structure in the results.
+- Despite the structure of the nested array, the resultant selection is flattened into a single flat array.  The original nested structure of the input arrays is lost. See [Array constructors](construction#array-constructors) for how to maintain the original structure in the results.
   <div class="jsonata-ex">
     <div>$.ref</div>
     <div>[ 1, 2, 3, 4 ]</div>

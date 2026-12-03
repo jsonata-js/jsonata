@@ -6,7 +6,7 @@ sidebar_label: Comparison Operators
 
 ## `=` (Equals)
 
-The equality operator returns Boolean `true` if both operands are the same (type and value).  Arrays and objects are checked for deep equality.  Arrays must have the same values in the same order. Objects must have the same key/value pairs (order is not relevant).  Otherwise it returns `false`.  Values of different types are never equal, so `"3" = 3` is `false`.
+The equality operator returns Boolean `true` if both operands are the same (type and value).  Otherwise it returns `false`.  Values of different types are never equal, so `"3" = 3` is `false`.  Arrays and objects are checked for deep equality: arrays must have the same values in the same order, and objects must have the same key/value pairs, in any order.
 
 If either operand is undefined (e.g. a path that matches nothing), the result is `false`, even if both operands are undefined.
 
@@ -22,7 +22,7 @@ __Examples__
 
 ## `!=` (Not equals)
 
-The inequality operator returns Boolean `false` if both operands are the same (type and value, deep equality).  Otherwise it returns `true`.
+The inequality operator returns Boolean `false` if both operands are the same (type and value, with deep equality for arrays and objects, as for [`=`](#-equals)).  Otherwise it returns `true`.
 
 If either operand is undefined (e.g. a path that matches nothing), the result is `false`, as it is for `=`.
 
@@ -77,7 +77,9 @@ __Examples__
 
 ## `in` (Inclusion)
 
-The array (sequence) inclusion operator returns Boolean `true` if the value of the LHS is included in the array of values on the RHS.  Otherwise it returns `false`.  If the RHS is a single value, then it is treated as a singleton array.  A value of a different type is never included, so `"1" in [1, 2]` is `false`.  If either operand is undefined (e.g. a path that matches nothing), the result is `false`.
+The array inclusion operator returns Boolean `true` if the value of the LHS is included in the array of values on the RHS.  Otherwise it returns `false`.  If the RHS is a single value, then it is treated as a singleton array.  A value of a different type is never included, so `"1" in [1, 2]` is `false`.
+
+If either operand is undefined (e.g. a path that matches nothing), the result is `false`.
 
 __Examples__
 

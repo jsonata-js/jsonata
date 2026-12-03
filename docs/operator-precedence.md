@@ -25,7 +25,7 @@ The operators, from the highest precedence to the lowest:
 
 Some consequences of these rules:
 
-- A predicate applies to the step it follows, but group-by and order-by apply to the whole path before them. So `Phone.number[0]` selects the first number of each phone, and `Account.Order.Product^(Price)` sorts all of the products. See [JSONata path processing](processing#jsonata-path-processing).
+- A predicate applies to the step it follows, but group-by and order-by apply to the whole path before them. So `Account.Order.Product[0]` selects the first product of each order, and `Account.Order.Product^(Price)` sorts all of the products. See [JSONata path processing](processing#jsonata-path-processing).
 - `+` and `&` have the same precedence, so `"Total: " & 1 + 2` means `("Total: " & 1) + 2`, which is an error. Write `"Total: " & (1 + 2)` instead.
 - The comparison operators, `~>`, `?:` and `??` have the same precedence, so `1 = 2 ?? 3` means `(1 = 2) ?? 3`, which is `false`.
 - The part of a `? :`, `?:` or `??` expression after the operator extends as far as it can, so `false ? 1 : 2 + 3` is `5`, and `$x ?? 1 + 1` means `$x ?? (1 + 1)`.

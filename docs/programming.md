@@ -10,7 +10,7 @@ So far, we have introduced all the parts of the language that allow us to extrac
 
 ## Comments
 
-JSONata expressions can be interleaved with comments using 'C' style comment delimeters.  For example,
+JSONata expressions can be interleaved with comments using the 'C' style comment delimiters `/*` and `*/`.  It is an error if a comment has no closing `*/` ([S0106](errors#s0106)).  For example,
 
 ```
 /* Long-winded expressions might need some explanation */
@@ -44,11 +44,11 @@ Produces [this](http://try.jsonata.org/ryYn78Q0m), if you're interested!
 
 ### Ternary operator (`? :`)
 
-If/then/else constructs can be written using the ternary operator "? :".
+If/then/else constructs can be written using the [ternary operator](other-operators#--conditional) `? :`.
 
 `predicate ? expr1 : expr2`
 
-The expression `predicate` is evaluated.  If its effective boolean value (see definition) is `true` then `expr1` is evaluated and returned, otherwise `expr2` is evaluated and returned.
+The expression `predicate` is evaluated.  If its effective Boolean value (see [`$boolean()`](boolean-functions#boolean)) is `true` then `expr1` is evaluated and returned, otherwise `expr2` is evaluated and returned.
 
 __Examples__
 
@@ -74,7 +74,7 @@ __Examples__
 
 ### Elvis/Default operator (`?:`)
 
-The default (or "elvis") operator is syntactic sugar for a common pattern using the ternary operator. It returns the left-hand side if it has an effective Boolean value of `true`, otherwise it returns the right-hand side.
+The [default (or "elvis") operator](other-operators#-defaultelvis) is syntactic sugar for a common pattern using the ternary operator. It returns the left-hand side if it has an effective Boolean value of `true`, otherwise it returns the right-hand side.
 
 `expr1 ?: expr2`
 
@@ -82,7 +82,7 @@ This is equivalent to:
 
 `expr1 ? expr1 : expr2`
 
-The elvis operator is useful for providing fallback values when an expression may evaluate to a value with an effective Boolean value of `false`, without having to repeat the expression twice as you would with the ternary operator.
+The elvis operator is useful for providing fallback values when an expression may evaluate to a value with an effective Boolean value of `false`, without having to write the expression twice as you would with the ternary operator.
 
 __Examples__
 
@@ -113,7 +113,7 @@ __Examples__
 
 ### Coalescing operator (`??`)
 
-The coalescing operator is syntactic sugar for a common pattern using the ternary operator with the `$exists` function. It returns the left-hand side if it is defined (not `undefined`), otherwise it returns the right-hand side.
+The [coalescing operator](other-operators#-coalescing) is syntactic sugar for a common pattern using the ternary operator with the [`$exists()`](boolean-functions#exists) function. It returns the left-hand side if it is defined (not `undefined`), otherwise it returns the right-hand side.
 
 `expr1 ?? expr2`
 
@@ -121,7 +121,7 @@ This is equivalent to:
 
 `$exists(expr1) ? expr1 : expr2`
 
-The coalescing operator is useful for providing fallback values only when the left-hand side is missing or not present (empty sequence), but not for other values with an effective Boolean value of `false` like `0`, `false`, or `''`. It avoids having to evaluate the expression twice and explicitly use the `$exists` function as you would with the ternary operator.
+The coalescing operator is useful for providing fallback values only when the left-hand side is undefined (e.g. a path that matches nothing), but not for other values with an effective Boolean value of `false` like `0`, `false`, `''` or `null`. It avoids having to evaluate the expression twice and explicitly use the `$exists` function as you would with the ternary operator.
 
 __Examples__
 
@@ -150,19 +150,19 @@ Any name that starts with a dollar '$' is a variable.  A variable is a named ref
 
 ### Built-in variables
 
-- `$` The variable with no name refers to the context value at any point in the input JSON hierarchy. Examples
-- `$$` The root of the input JSON.  Only needed if you need to break out of the current context to temporarily navigate down a different path.  E.g. for cross-referencing or joining data. Examples
-- Native (built-in) functions.  See function library.
+- `$` The variable with no name refers to the context value at any point in the input JSON hierarchy (see [Map](path-operators#-map)).
+- `$$` The root of the input JSON.  Only needed if you need to break out of the current context to temporarily navigate down a different path.  E.g. for cross-referencing or joining data, as in `Account.Order.{'id': OrderID, 'account': $$.Account.'Account Name'}`.
+- Native (built-in) functions.  See the function library, which starts with [String functions](string-functions).
 
 ### Variable binding
 
-Values (of any type in the type system) can be bound to variables
+Values (of any type in the type system) can be bound to variables using the [`:=`](other-operators#-variable-binding) operator:
 
 `$var_name := "value"`
 
 The stored value can be later referenced using the expression `$var_name`.
 
-The scope of a variable is limited to the 'block' in which it was bound.  E.g.
+The scope of a variable is limited to the [block](composition#parenthesized-expressions-and-blocks) in which it was bound.  E.g.
 
 ```
 Invoice.(
@@ -176,17 +176,17 @@ Returns Price multiplied by Quantity for the Product in the Invoice.
 
 ## Functions
 
-The function is a first-class type, and can be stored in a variable just like any other data type.  A library of built-in functions is provided (link) and assigned to variables in the global scope.  For example, `$uppercase` contains a function which, when invoked with a string argument, `str`, will return a string with all the characters in `str` changed to uppercase.
+The function is a first-class type, and can be stored in a variable just like any other data type.  A library of built-in functions is provided (see the function library, which starts with [String functions](string-functions)) and assigned to variables in the global scope.  For example, [`$uppercase`](string-functions#uppercase) contains a function which, when invoked with a string argument, `str`, will return a string with all the characters in `str` changed to uppercase.
 
 ### Invoking a function
 
-A function is invoked by following its reference (or definition) by parentheses containing a comma delimited sequence of arguments.
+A function is invoked by following its reference (or definition) by parentheses containing a comma-separated list of arguments.
 
 __Examples__
 
 - `$uppercase("Hello")` returns the string "HELLO".
-- `$substring("hello world", 0, 5)` returns the string "hello"
-- `$sum([1,2,3])` returns the number 6
+- `$substring("hello world", 0, 5)` returns the string "hello".
+- `$sum([1,2,3])` returns the number 6.
 
 ### Defining a function
 
@@ -198,7 +198,7 @@ and can be invoked using
 
 `function($l, $w, $h){ $l * $w * $h }(10, 10, 5)` which returns 500
 
-The function can also be assigned to a variable for future use (within the block)
+The function can also be assigned to a variable for future use (within the block):
 
 ```
 (
@@ -211,9 +211,10 @@ The function can also be assigned to a variable for future use (within the block
 
 Functions can be defined with an optional signature which specifies the parameter types of the function.  If supplied,
 the evaluation engine will validate the arguments passed to the function before it is invoked.  A dynamic error is
-thown if the argument list does not match the signature.
+thrown if the argument list does not match the signature ([T0410](errors#t0410)).  The signature is written between the parameter
+list and the body, as in `function($x, $y)<nn:n>{ $x + $y }`.
 
-A function signature is a string of the form `<params:return>`. `params` is a sequence of type symbols, each one representing an input argument's type. `return` is a single type symbol representing the return value type.
+A function signature is a string of the form `<params:return>`. `params` is a list of type symbols, each one representing an input argument's type. `return` is a single type symbol representing the return value type.  The return type is optional, and it isn't checked.
 
 Type symbols work as follows:
 
@@ -226,7 +227,7 @@ Simple types:
 
 Complex types:
 
-- `a` - array
+- `a` - array; a value of any other type is passed as an array containing that value
 - `o` - object
 - `f` - function
 
@@ -234,19 +235,21 @@ Union types:
 
 - `(sao)` - string, array or object
 - `(o)` - same as `o`
-- `u` - equivalent to `(bnsl)` i.e. Boolean, number, string or `null`
+- `u` - equivalent to `(bnsl)` i.e. Boolean, number, string or `null`.  This implementation doesn't support `u`, so use `(bnsl)` instead.
 - `j` - any JSON type. Equivalent to `(bnsloa)` i.e. Boolean, number, string, `null`, object or array, but not function
 - `x` - any type. Equivalent to `(bnsloaf)`
 
 Parametrised types:
 
 - `a<s>` - array of strings
-- `a<x>` - array of values of any type
+- `a<o>` - array of objects
+
+The type in the angle brackets must be one of the simple or complex type symbols, and every item in the array must have that type ([T0412](errors#t0412)).
 
 Some examples of signatures of built-in JSONata functions:
 
 - `$count` has signature `<a:n>`; it accepts an array and returns a number.
-- `$append` has signature `<aa:a>`; it accepts two arrays and returns an array.
+- `$append` has signature `<xx:a>`; it accepts two values of any type and returns an array.
 - `$sum` has signature `<a<n>:n>`; it accepts an array of numbers and returns a number.
 - `$reduce` has signature `<afj?:j>`; it accepts an array, a reducer function `f` and an optional initial value of any JSON type `j`, and returns a JSON value.
 
@@ -256,13 +259,13 @@ Each type symbol may also have *options* applied.
   - E.g. `$zip` has signature `<a+>`; it accepts one array, or two arrays, or three arrays, or...
 - `?` - optional argument
   - E.g. `$join` has signature `<a<s>s?:s>`; it accepts an array of strings and an optional joiner string which defaults to the empty string. It returns a string.
-- `-` - if this argument is missing, use the context value ("focus").
+- `-` - if this argument is missing, use the context value ("focus").  It is an error if the context value isn't of this type ([T0411](errors#t0411)).
   - E.g. `$length` has signature `<s-:n>`; it can be called as `$length(OrderID)` (one argument) but equivalently as `OrderID.$length()`.
 
 
 ### Recursive functions
 
-Functions that have been assigned to variables can invoke themselves using that variable reference.  This allows recursive functions to be defined.  Eg.
+Functions that have been assigned to variables can invoke themselves using that variable reference.  This allows recursive functions to be defined.  For example:
 
 <div class="jsonata-ex">
   <div>(
@@ -276,7 +279,7 @@ Note that it is actually possible to write a recursive function using purely ano
 
 ### Tail call optimization (Tail recursion)
 
-A recursive function adds a new frame to the call stack each time it invokes itself.  This can eventually lead to stack exhaustion if the function recurses beyond a certain limit.  Consider the classic recursive implementation of the factorial function
+A recursive function adds a new frame to the call stack each time it invokes itself.  This can eventually lead to stack exhaustion if the function recurses beyond a certain limit.  Consider the classic recursive implementation of the factorial function:
 
 ```
 (
@@ -289,7 +292,7 @@ A recursive function adds a new frame to the call stack each time it invokes its
 
 This function works by pushing the number onto the stack, then when the stack unwinds, multiplying it by the result of the factorial of the number minus one.  Written in this way, the JSONata evaluator has no choice but to use the call stack to store the intermediate results.  Given a large enough number, the call stack will overflow.
 
-This is a recognised problem with functional programming and the solution is to rewrite the function slightly to avoid the _need_ for the stack to store the itermediate result.  The following implementation of factorial achieves this
+This is a recognised problem with functional programming and the solution is to rewrite the function slightly to avoid the _need_ for the stack to store the intermediate result.  The following implementation of factorial achieves this:
 
 ```
 (
@@ -318,13 +321,13 @@ A function, being a first-class data type, can be passed as a parameter to anoth
 )
 ```
 - The function stored in variable `$twice` is a higher order function.  It takes a parameter `$f` which is a function, and returns a function which takes a parameter `$x` which, when invoked, applies the function `$f` twice to `$x`.
-- `$add3` stores a function that adds 3 to its argument.  Neither `$twice` or `$add3` have been invoked yet.
-- `$twice` is invoked by passing the function `add3` as its argument.  This returns a function that applies `$add3` twice to _its_ argument.  This returned function is not invoked yet, but rather assigned to the variable `add6`.
+- `$add3` stores a function that adds 3 to its argument.  Neither `$twice` nor `$add3` has been invoked yet.
+- `$twice` is invoked by passing the function `$add3` as its argument.  This returns a function that applies `$add3` twice to _its_ argument.  This returned function is not invoked yet, but rather assigned to the variable `$add6`.
 - Finally the function in `$add6` is invoked with the argument 7, resulting in 3 being added to it twice.  It returns 13.
 
 ### Functions are closures
 
-When a lambda function is defined, the evaluation engine takes a snapshot of the environment and stores it with the function body definition.  The environment comprises the context item (i.e. the current value in the location path) together with the current in-scope variable bindings.  When the lambda function is later invoked, it is done so in that stored environment rather than the current environment at invocation time.  This property is known as _lexical scoping_ and is a fundamental property of _closures_.
+When a lambda function is defined, the evaluation engine stores a reference to the current environment with the function body definition.  The environment comprises the context item (i.e. the current value in the location path) together with the in-scope variable bindings.  Because the environment is stored by reference, the function also sees variables that are bound later in the same block, which is how a function can call itself.  When the lambda function is later invoked, it is done so in that stored environment rather than the current environment at invocation time.  This property is known as _lexical scoping_ and is a fundamental property of _closures_.
 
 Consider the following example:
 
@@ -332,7 +335,7 @@ Consider the following example:
 Account.(
   $AccName := function() { $.'Account Name' };
 
-  Order[OrderID = 'order104'].Product.{
+  Order[OrderID = 'order104'].Product{
     'Account': $AccName(),
     'SKU-' & $string(ProductID): $.'Product Name'
   }
@@ -351,7 +354,7 @@ When the function is created, the context item (referred to by '$') is the value
 
 ### Partial function application
 
-Functions can [partially applied](https://en.wikipedia.org/wiki/Partial_application) by invoking the function with one or more (but not all)
+Functions can be [partially applied](https://en.wikipedia.org/wiki/Partial_application) by invoking the function with one or more (but not all)
 arguments replaced by a question mark `?` placeholder.  The result of this is another function whose arity (number of parameters) is reduced
 by the number of arguments supplied to the original function.  This returned function can be treated like any other newly defined function,
 e.g. bound to a variable, passed to a higher-order function, etc.
@@ -367,7 +370,7 @@ __Examples__
     <div>"Hello"</div>
   </div>
 
-- Partially applied function can be further partially applied
+- A partially applied function can be further partially applied
   <div class="jsonata-ex">
     <div>(
   $firstN := $substring(?, 0, ?);
@@ -380,7 +383,7 @@ __Examples__
 
 ### Function chaining
 
-Function chaining can be used in two ways:
+Function chaining, with the [`~>`](other-operators#-chain) operator, can be used in two ways:
 
 1. To avoid lots of nesting when multiple functions are applied to a value
 
@@ -391,6 +394,8 @@ Function chaining can be used in two ways:
 `value ~> $funcA ~> $funcB`\
 is equivalent to\
 `$funcB($funcA(value))`
+
+If a function on the right has arguments, the value is passed as its first argument, so `value ~> $funcA(b)` is equivalent to `$funcA(value, b)`.
 
 __Examples__
 
@@ -423,7 +428,7 @@ functions.
 
 __Examples__
 
-- Create a new function by chaining two partially evaluated functions
+- Create a new function by chaining two partially applied functions
   <div class="jsonata-ex">
     <div>(
   $first5Capitalized := $substring(?, 0, 5) ~> $uppercase(?);

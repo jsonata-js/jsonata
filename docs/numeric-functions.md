@@ -7,16 +7,17 @@ sidebar_label: Numeric Functions
 ## `$number()`
 __Signature:__ `$number(arg)`
 
-Casts the `arg` parameter to a number using the following casting rules
+Casts the `arg` parameter to a number using the following casting rules:
+
    - Numbers are unchanged
    - Strings that contain a sequence of characters that represent a legal JSON number are converted to that number.  Leading zeros are allowed, e.g. `"007"` casts to `7`
    - Strings that contain a hexadecimal number starting with `0x`, an octal number starting with `0o`, or a binary number starting with `0b` are converted to that number.  The prefix can also be in upper case, e.g. `0B101`
    - Boolean `true` casts to `1`, Boolean `false` casts to `0`
-   - All other values cause an error to be thrown.  A string that isn't in one of these forms, or that represents a number too large to be held as a JSON number (e.g. `"10e500"`), is an error ([D3030](errors#d3030)).  Any value that isn't a number, string or Boolean, including `null`, an array, an object or a function, is an error ([T0410](errors#t0410)).
+   - All other values cause an error to be thrown.
 
-If `arg` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `arg`. 
+If `arg` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `arg`.  If `arg` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
-If `arg` is undefined (e.g. a path that matches nothing), the result is undefined.
+It is an error if `arg` is a string that isn't in one of these forms, or that represents a number too large to be held as a JSON number, such as `"10e500"` ([D3030](errors#d3030)).  It is an error if `arg` is not a number, string or Boolean, e.g. `null`, an array, an object or a function ([T0410](errors#t0410)).
 
 __Examples__  
 - `$number("5")` => `5`  
@@ -31,9 +32,7 @@ __Signature:__ `$abs(number)`
 
 Returns the absolute value of the `number` parameter, i.e. if the number is negative, it returns the positive value.
 
-If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`. 
-
-If `number` is undefined (e.g. a path that matches nothing), the result is undefined.
+If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`.  If `number` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__  
 - `$abs(5)` => `5`  
@@ -42,11 +41,9 @@ __Examples__
 ## `$floor()`
 __Signature:__ `$floor(number)`
 
-Returns the value of `number` rounded down to the nearest integer that is smaller or equal to `number`. 
+Returns the value of `number` rounded down to the nearest integer that is smaller than or equal to `number`.
 
-If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`. 
-
-If `number` is undefined (e.g. a path that matches nothing), the result is undefined.
+If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`.  If `number` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__  
 - `$floor(5)` => `5`  
@@ -58,11 +55,9 @@ __Examples__
 ## `$ceil()`
 __Signature:__ `$ceil(number)`
 
-Returns the value of `number` rounded up to the nearest integer that is greater than or equal to `number`. 
+Returns the value of `number` rounded up to the nearest integer that is greater than or equal to `number`.
 
-If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`. 
-
-If `number` is undefined (e.g. a path that matches nothing), the result is undefined.
+If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`.  If `number` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__  
 - `$ceil(5)` => `5`  
@@ -76,13 +71,11 @@ __Signature:__ `$round(number [, precision])`
 
 Returns the value of the `number` parameter rounded to the number of decimal places specified by the optional `precision` parameter.  
 
-The `precision` parameter (which must be an integer) specifies the number of decimal places to be present in the rounded number.   If `precision` is not specified then it defaults to the value `0` and the number is rounded to the nearest integer.  If `precision` is negative, then its value specifies which column to round to on the left side of the decimal place.
+The `precision` parameter (which must be an integer) specifies the number of decimal places to be present in the rounded number.   If `precision` is not specified then it defaults to the value `0` and the number is rounded to the nearest integer.  If `precision` is negative, then its value specifies which column to round to on the left side of the decimal point.
 
 This function uses the [Round half to even](https://en.wikipedia.org/wiki/Rounding#Round_half_to_even) strategy to decide which way to round numbers that fall exactly between two candidates at the specified precision.  This strategy is commonly used in financial calculations and is the default rounding mode in IEEE 754.
 
-If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`.
-
-If `number` is undefined (e.g. a path that matches nothing), the result is undefined.
+If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`.  If `number` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__  
 - `$round(123.456)` => `123`  
@@ -98,11 +91,9 @@ __Signature:__ `$power(base, exponent)`
 
 Returns the value of `base` raised to the power of `exponent` (<code>base<sup>exponent</sup></code>).
 
-If `base` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `base`. 
+If `base` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `base`.  If `base` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
-If `base` is undefined (e.g. a path that matches nothing), the result is undefined.
-
-An error is thrown if the values of `base` and `exponent` lead to a value that cannot be represented as a JSON number (e.g. Infinity, complex numbers) ([D3061](errors#d3061)).  For example, `$power(100, 1000)` is too large, and `$power(-2, 0.5)` is not a real number.
+It is an error if the values of `base` and `exponent` lead to a value that cannot be represented as a JSON number, such as Infinity or a complex number ([D3061](errors#d3061)).  For example, `$power(100, 1000)` is too large, and `$power(-2, 0.5)` is not a real number.
 
 __Examples__  
 - `$power(2, 8)` => `256`  
@@ -114,11 +105,9 @@ __Signature:__ `$sqrt(number)`
 
 Returns the square root of the value of the `number` parameter.
 
-If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`. 
+If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`.  If `number` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
-If `number` is undefined (e.g. a path that matches nothing), the result is undefined.
-
-An error is thrown if the value of `number` is negative ([D3060](errors#d3060)).
+It is an error if `number` is negative ([D3060](errors#d3060)).
 
 __Examples__  
 - `$sqrt(4)` => `2`
@@ -127,7 +116,7 @@ __Examples__
 ## `$random()`
 __Signature:__ `$random()`
 
-Returns a pseudo random number greater than or equal to zero and less than one (<code>0 &#8804; n < 1</code>) 
+Returns a pseudo random number greater than or equal to zero and less than one (<code>0 &#8804; n < 1</code>).
 
 __Examples__  
 - `$random()` => `0.7973541067127`  
@@ -140,15 +129,13 @@ __Signature:__ `$formatNumber(number, picture [, options])`
 
 Casts the `number` to a string and formats it to a decimal representation as specified by the `picture` string.
 
-The behaviour of this function is consistent with the XPath/XQuery function [fn:format-number](https://www.w3.org/TR/xpath-functions-31/#func-format-number) as defined in the XPath F&O 3.1 specification.  The picture string parameter defines how the number is formatted and has the [same syntax](https://www.w3.org/TR/xpath-functions-31/#syntax-of-picture-string) as fn:format-number.  A picture string that breaks the rules of that syntax is an error ([D3080](errors#d3080) to [D3093](errors#d3093), one code for each rule).
+The behaviour of this function is consistent with the XPath/XQuery function [fn:format-number](https://www.w3.org/TR/xpath-functions-31/#func-format-number) as defined in the XPath F&O 3.1 specification.  The picture string parameter defines how the number is formatted and has the [same syntax](https://www.w3.org/TR/xpath-functions-31/#syntax-of-picture-string) as fn:format-number.  It is an error if the picture string breaks the rules of that syntax ([D3080](errors#d3080) to [D3093](errors#d3093), one code for each rule).
 
 The number is rounded to the number of decimal places that the picture string allows, using the same round half to even strategy as [`$round()`](#round), e.g. `[0.5, 1.5, 2.5].$formatNumber($, '0')` returns `["0", "2", "2"]`.
 
 The optional third argument `options` is used to override the default locale specific formatting characters such as the decimal separator.  If supplied, this argument must be an object containing name/value pairs specified in the [decimal format](https://www.w3.org/TR/xpath-functions-31/#defining-decimal-format) section of the XPath F&O 3.1 specification.
 
-If `number` is not specified (i.e. the first argument is the `picture` string), then the context value is used as the value of `number`.
-
-If `number` is undefined (e.g. a path that matches nothing), the result is undefined.
+If `number` is not specified (i.e. this function is invoked with only `picture`, or `picture` and `options`), then the context value is used as the value of `number`.  If `number` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__
 
@@ -164,13 +151,11 @@ __Examples__
 ## `$formatBase()`
 __Signature:__ `$formatBase(number [, radix])`
 
-Casts the `number` to a string and formats it to an integer represented in the number base specified by the `radix` argument.  If `radix` is not specified, then it defaults to base 10.  `radix` can be between 2 and 36, otherwise an error is thrown ([D3100](errors#d3100)).
+Casts the `number` to a string and formats it to an integer represented in the number base specified by the `radix` argument.  If `radix` is not specified, then it defaults to base 10.  It is an error if `radix` is less than 2 or greater than 36 ([D3100](errors#d3100)).
 
 Digits with a value of 10 or more are the lower case letters `a` to `z`.  A negative number is formatted with a leading `-`.  If `number` or `radix` is not an integer, it is first rounded to the nearest integer, in the same way as [`$round()`](#round).
 
-If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`.
-
-If `number` is undefined (e.g. a path that matches nothing), the result is undefined.
+If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`.  If `number` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__
 
@@ -188,18 +173,17 @@ Casts the `number` to a string and formats it to an integer representation as sp
 The behaviour of this function is consistent with the two-argument version of the XPath/XQuery function [fn:format-integer](https://www.w3.org/TR/xpath-functions-31/#func-format-integer) as defined in the XPath F&O 3.1 specification.  The picture string parameter defines how the number is formatted and has the same syntax as fn:format-integer.
 
 The picture string is one of the following, optionally followed by `;o` for an ordinal number (e.g. `1st` or `first`) or `;c` for a cardinal number (the default):
+
    - A decimal digit pattern, made of mandatory digits (any decimal digit, usually `0`), optional digits (`#`) and grouping separators, with at least one mandatory digit, e.g. `#,##0`.  The mandatory digits can be from another Unicode decimal digit family, e.g. `١` (Arabic-Indic) or `０` (fullwidth), and the number is then formatted with the digits of that family.  It is an error if the mandatory digits are from more than one family ([D3131](errors#d3131)).
    - `A` or `a` for upper or lower case letters: `A` to `Z`, then `AA`, `AB` and so on.
    - `I` or `i` for upper or lower case Roman numerals.  Zero is formatted as an empty string, and a number greater than 10,000,000 is formatted in decimal digits.
    - `W`, `w` or `Ww` for English words in upper case, lower case or title case.
 
-Any other picture string is an error ([D3130](errors#d3130)).  fn:format-integer lets an implementation support other numbering sequences, and requires it to use the format token `1` in place of a sequence it doesn't support; JSONata supports no other sequences, and raises this error instead.
+It is an error if the picture string is not one of these ([D3130](errors#d3130)).  fn:format-integer lets an implementation support other numbering sequences, and requires it to use the format token `1` in place of a sequence it doesn't support; JSONata supports no other sequences, and raises this error instead.
 
 If `number` is not an integer, it is first rounded down to an integer.  A negative number is formatted with a leading `-`.
 
-If `number` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `number`.
-
-If `number` is undefined (e.g. a path that matches nothing), the result is undefined.
+If `number` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `number`.  If `number` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__
 
@@ -214,13 +198,11 @@ __Examples__
 ## `$parseInteger()`
 __Signature:__ `$parseInteger(string, picture)`
 
-Parses the contents of the `string` parameter to an integer (as a JSON number) using the format specified by the `picture` string.
-The picture string parameter has the same format as [`$formatInteger`](#formatinteger), so a picture string that `$formatInteger` doesn't support is an error here too ([D3130](errors#d3130)). Although the XPath specification does not have an equivalent
-function for parsing integers, this capability has been added to JSONata.
+Parses the contents of the `string` parameter to an integer (as a JSON number) using the format specified by the `picture` string.  The picture string parameter has the same format as for [`$formatInteger()`](#formatinteger).  Although the XPath specification does not have an equivalent function for parsing integers, this capability has been added to JSONata.
 
-If `string` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `string`.
+If `string` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `string`.  If `string` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
-If `string` is undefined (e.g. a path that matches nothing), the result is undefined.
+It is an error if the picture string is one that `$formatInteger()` doesn't support ([D3130](errors#d3130)).
 
 __Examples__
 

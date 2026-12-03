@@ -4,6 +4,8 @@ title: Using JSONata in a Web page
 sidebar_label: In a Web Page
 ---
 
+Load `jsonata.min.js` with a `<script>` tag, for example from a CDN, as in the page below.  It defines a global `jsonata` function, which works as it does [in Node.js](using-nodejs).  For a browser that only supports ES5, load `jsonata-es5.min.js` instead (see [ES5 runtimes](using-nodejs#es5-runtimes)).
+
 Example HTML page
 
 ```
