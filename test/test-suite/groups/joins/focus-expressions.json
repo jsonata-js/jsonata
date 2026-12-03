@@ -1,0 +1,56 @@
+[
+    {
+        "expr": "($s := list; $s@$x{$x.n: $x.v})",
+        "data": {"list": [{"n": "a", "v": 5}, {"n": "b", "v": 0}, {"n": "c", "v": 12}]},
+        "bindings": {},
+        "result": {"a": 5, "b": 0, "c": 12}
+    },
+    {
+        "expr": "($s := list; $s@$x[$x.v > 1].$x.n)",
+        "data": {"list": [{"n": "a", "v": 5}, {"n": "b", "v": 0}, {"n": "c", "v": 12}]},
+        "bindings": {},
+        "result": ["a", "c"]
+    },
+    {
+        "expr": "(list)@$x{$x.n: $x.v}",
+        "data": {"list": [{"n": "a", "v": 5}, {"n": "b", "v": 0}, {"n": "c", "v": 12}]},
+        "bindings": {},
+        "result": {"a": 5, "b": 0, "c": 12}
+    },
+    {
+        "expr": "$filter(list, function($i){ $i.v > 0 })@$x{$x.n: $x.v}",
+        "data": {"list": [{"n": "a", "v": 5}, {"n": "b", "v": 0}, {"n": "c", "v": 12}]},
+        "bindings": {},
+        "result": {"a": 5, "c": 12}
+    },
+    {
+        "expr": "[1, 2, 3]@$x{$string($x): $x}",
+        "data": {},
+        "bindings": {},
+        "result": {"1": 1, "2": 2, "3": 3}
+    },
+    {
+        "expr": "$count(*@$v[$v > 1])",
+        "data": {"a": 1, "b": 2, "c": 3},
+        "bindings": {},
+        "result": 2
+    },
+    {
+        "expr": "($totals := function($orders){ $orders@$o{$o.customer: $sum($o.total)} }; $totals(orders))",
+        "data": {"orders": [{"customer": "Ada", "total": 10}, {"customer": "Grace", "total": 5}, {"customer": "Ada", "total": 2}]},
+        "bindings": {},
+        "result": {"Ada": 12, "Grace": 5}
+    },
+    {
+        "expr": "($s := list; $s@$x[$x.v > 1])",
+        "data": {"list": [{"n": "a", "v": 5}, {"n": "b", "v": 0}, {"n": "c", "v": 12}]},
+        "bindings": {},
+        "result": [{"n": "a", "v": 5}, {"n": "c", "v": 12}]
+    },
+    {
+        "expr": "($s := list; $s@$x)",
+        "data": {"list": [{"n": "a", "v": 5}, {"n": "b", "v": 0}, {"n": "c", "v": 12}]},
+        "bindings": {},
+        "result": [{"n": "a", "v": 5}, {"n": "b", "v": 0}, {"n": "c", "v": 12}]
+    }
+]

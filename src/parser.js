@@ -1329,6 +1329,8 @@ const parser = (() => {
                             step = result;
                             if (result.type === 'path') {
                                 step = result.steps[result.steps.length - 1];
+                            } else {
+                                result = {type: 'path', steps: [result]};
                             }
                             // throw error if there are any predicates defined at this point
                             // at this point the only type of stages can be predicates
