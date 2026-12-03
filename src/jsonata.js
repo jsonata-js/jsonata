@@ -208,8 +208,13 @@ var jsonata = (function() {
                 resultSequence = tupleBindings;
             } else {
                 resultSequence = environment.base.createSequence();
+                var lastStep = expr.steps.length - 1;
+                while (lastStep > 0 && expr.steps[lastStep].type === 'sort') {
+                    lastStep--;
+                }
+                var binding = typeof expr.steps[lastStep].focus === 'string' ? expr.steps[lastStep].focus : '@';
                 for (ii = 0; ii < tupleBindings.length; ii++) {
-                    resultSequence.push(tupleBindings[ii]['@']);
+                    resultSequence.push(tupleBindings[ii][binding]);
                 }
             }
         }

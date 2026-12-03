@@ -223,6 +223,9 @@ Because the context item has been bound to a named variable, the path doesn't mo
 For example, in this snippet of a path, `library.loans@$l.books`, the loans array is a property of the library object and each loan will, in turn, be bound to the variable `$l`.
 The books array, which is also a property of the library object, will then be selected.
 
+Binding the variable doesn't change what the path selects.  When the binding is the last stage of the path, or is followed only by filter, order-by or positional variable binding stages, the path returns the items that were bound.
+For example, `library.loans@$l.books@$b[$l.isbn=$b.isbn]` returns the books that are on loan.
+
 This operator can be used to perform data joins within a path because of its ability to do cross-referencing across objects.  A predicate or an order-by can follow the binding, as in `books@$b[$l.isbn=$b.isbn]` in the example below.
 
 `@` can only be used directly following a map stage, not a filter or order-by stage: it is an error if it follows a predicate ([S0215](errors#s0215)) or an order-by ([S0216](errors#s0216)).  It is also an error if its right side isn't a variable ([S0214](errors#s0214)).
