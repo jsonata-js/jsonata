@@ -37,7 +37,7 @@ __Examples__
 
 ``Account.Order.Product[`Product Name` ~> /hat/i ]``
 
-will match all products that have 'hat' in their name.
+will match all products in the [Invoice sample](simple#invoice-sample) that have 'hat' in their name.
 
  ## Generic matchers
 

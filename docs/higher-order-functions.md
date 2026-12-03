@@ -4,6 +4,8 @@ title: Higher order functions
 sidebar_label: Higher Order Functions
 ---
 
+Examples that start with `Account` use the [Invoice sample](simple#invoice-sample).
+
 ## `$map()`
 __Signature:__ `$map(array, function)`
 
@@ -80,9 +82,9 @@ $filter(Account.Order.Product, function($v, $i, $a) {
 ```
 
 ## `$single()`
-__Signature:__ `$single(array, function)`
+__Signature:__ `$single(array [, function])`
 
-Returns the one and only one value in the `array` parameter that satisfy the `function` predicate (i.e. `function` returns Boolean `true` when passed the value).  Throws an exception if the number of matching values is not exactly one.
+Returns the one and only one value in the `array` parameter that satisfy the `function` predicate (i.e. `function` returns Boolean `true` when passed the value).  Throws an exception if the number of matching values is not exactly one. If `function` is not specified, every value matches, so `$single` returns the value of a single-valued `array` and throws an exception for any other.
 
 The function that is supplied as the second parameter must have the following signature:
 
@@ -91,7 +93,7 @@ The function that is supplied as the second parameter must have the following si
 Each value in the input array is passed in as the first parameter in the supplied function.  The index (position) of that value in the input array is passed in as the second parameter, if specified.  The whole input array is passed in as the third parameter, if specified.
 
 __Example__
-The following expression the product in the order whose SKU is `"0406654608"`:
+The following expression returns the product in the order whose SKU is `"0406654608"`:
 ```
 $single(Account.Order.Product, function($v, $i, $a) {
   $v.SKU = "0406654608"

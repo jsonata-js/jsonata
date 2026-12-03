@@ -3,6 +3,8 @@ id: array-functions
 title: Array Functions
 ---
 
+Examples that start with `Account` use the [Invoice sample](simple#invoice-sample).
+
 ## `$count()`
 __Signature:__ `$count(array)`
 
@@ -65,9 +67,9 @@ __Examples__
 - `$shuffle([1..9])` => `[6, 8, 2, 3, 9, 5, 1, 4, 7]`
 
 ## `$distinct()`
-__Signature__ `$distinct(array)`
+__Signature:__ `$distinct(array)`
 
-Returns an array containing all the values from the `array` parameter, but with any duplicates removed.  Values are tested for deep equality as if by using the [equality operator](comparison-operators#equals).
+Returns an array containing all the values from the `array` parameter, but with any duplicates removed.  Values are tested for deep equality as if by using the [equality operator](comparison-operators#-equals).
 
 __Examples__
 - `$distinct([1,2,3,3,4,3,5])` => `[1, 2, 3, 4, 5]`

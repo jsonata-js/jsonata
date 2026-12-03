@@ -5,7 +5,7 @@ sidebar_label: String Functions
 ---
 
 ## `$string()`
-__Signature:__ `$string(arg, prettify)`
+__Signature:__ `$string(arg [, prettify])`
 
 Casts the `arg` parameter to a string using the following casting rules
 
@@ -276,9 +276,9 @@ __Examples__
 Optionally override the context by specifying the second parameter
 
 ## `$base64encode()`
-__Signature:__ `$base64encode()`
+__Signature:__ `$base64encode(str)`
 
-Converts an ASCII string to a base 64 representation. Each each character in the string is treated as a byte of binary data. This requires that all characters in the string are in the 0x00 to 0xFF range, which includes all characters in URI encoded strings. Unicode characters outside of that range are not supported.
+Converts an ASCII string to a base 64 representation. Each character in the string is treated as a byte of binary data. This requires that all characters in the string are in the 0x00 to 0xFF range, which includes all characters in URI encoded strings. Unicode characters outside of that range are not supported.
 
 __Examples__
 
@@ -286,7 +286,7 @@ __Examples__
 
 
 ## `$base64decode()`
-__Signature:__ `$base64decode()`
+__Signature:__ `$base64decode(str)`
 
 Converts base 64 encoded bytes to a string, using a UTF-8 Unicode codepage.
 

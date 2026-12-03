@@ -6,6 +6,8 @@ sidebar_label: Path Operators
 
 The path operators underpin the declarative nature of the map/filter/reduce processing model in JSONata.
 
+Examples that start with `Account` use the [Invoice sample](simple#invoice-sample).
+
 ## `.` (Map)
 
 The dot operator is one of the fundamental building blocks in JSONata expressions.  It implements the 'for each' or 'map' function that is common in many functional languages.
