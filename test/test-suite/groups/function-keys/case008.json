@@ -1,0 +1,6 @@
+{
+    "expr": "$keys([$string, {'a': 1}])",
+    "data": null,
+    "bindings": {},
+    "result": "a"
+}

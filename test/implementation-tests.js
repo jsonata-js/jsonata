@@ -1034,6 +1034,31 @@ describe("Transforms can only change the copy that is being transformed (backpor
     });
 });
 
+describe("$spread and $keys are consistent with the wildcards for functions", () => {
+    it("$spread should return a built-in function unchanged", function() {
+        expect(jsonata('$count($spread([$string]))').evaluate()).to.equal(1);
+        expect(jsonata('$type($spread([$string])[0])').evaluate()).to.equal('function');
+        expect(jsonata('$type($string ~> $spread())').evaluate()).to.equal('function');
+        expect(jsonata('$spread([$string]).implementation').evaluate()).to.equal(undefined);
+    });
+    it("$spread should return a registered function unchanged, so that it can't be called without its signature", function() {
+        const calls = [];
+        const expr = jsonata('($i := $spread([$hostfn]).implementation; $i({"k": 1}))');
+        expr.registerFunction('hostfn', function(s) { calls.push(typeof s); return 'host:' + typeof s; }, '<s:s>');
+        expect(function() {
+            expr.evaluate();
+        }).to.throw().to.deep.contain({ code: "T1006" });
+        expect(calls).to.deep.equal([]);
+    });
+    it("$spread should still spread the other values of an array that holds a function", function() {
+        expect(jsonata('$count($spread([$string, {"a": 1, "b": 2}]))').evaluate()).to.equal(3);
+    });
+    it("$keys should not list the fields of a built-in function", function() {
+        expect(jsonata('$keys([$string])').evaluate()).to.equal(undefined);
+        expect(jsonata('$keys([$string, {"a": 1}])').evaluate()).to.equal('a');
+    });
+});
+
 describe("Security backports from 2.3.0", () => {
     it("a transform rejects a function as the update value", function() {
         expect(function() {
