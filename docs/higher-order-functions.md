@@ -33,7 +33,11 @@ evaluates to
 4
 ```
 
-If the input argument is an empty array, returns nothing (represented in Javascript as `undefined`)
+If the input argument is an empty array, returns nothing (represented in Javascript as `undefined`).
+
+A value for which `function` returns nothing has no result, so it is the number of results, rather than the number of values in `array`, that decides whether `$map` returns an array, a single value or nothing, as for a [result sequence](simple#result-sequences).  To return an array even when there is only one result, add `[]` after the function call.
+
+If `array` is not an array, then it is treated as an array containing that one value.  If `array` is undefined (for example, a path that matches nothing), then the function returns nothing.
 
 The function that is supplied as the second parameter must have the following signature:
 
@@ -43,6 +47,8 @@ Each value in the input array is passed in as the first parameter in the supplie
 
 __Examples__
 - `$map([1..5], $string)` => `["1", "2", "3", "4", "5"]`
+- `$map(Phone, function($v, $i) { $v.type = "office" ? $i })` => `[1, 2]`
+- `$map([2], function($v) { $v * 2 })[]` => `[4]`
 
 With user-defined (lambda) function:
 ```
@@ -67,13 +73,21 @@ __Signature:__ `$filter(array, function)`
 
 Returns an array containing only the values in the `array` parameter that satisfy the `function` predicate (i.e. `function` returns Boolean `true` when passed the value).
 
+As for a [result sequence](simple#result-sequences), if only one value satisfies the predicate, then that value is returned on its own rather than in an array.  To return an array even then, add `[]` after the function call.
+
+If `array` is not an array, then it is treated as an array containing that one value.  If `array` is undefined (for example, a path that matches nothing), then the function returns nothing.
+
 The function that is supplied as the second parameter must have the following signature:
 
 `function(value [, index [, array]])`
 
 Each value in the input array is passed in as the first parameter in the supplied function.  The index (position) of that value in the input array is passed in as the second parameter, if specified.  The whole input array is passed in as the third parameter, if specified.
 
-__Example__
+__Examples__
+- `$filter([0, 1, 2], $boolean)` => `[1, 2]`
+- `$filter(Phone, function($v) { $v.type = "mobile" })` => `{ "type": "mobile", "number": "077 7700 1234" }`
+- `$filter(Phone, function($v) { $v.type = "mobile" })[]` => `[{ "type": "mobile", "number": "077 7700 1234" }]`
+
 The following expression returns all the products whose price is higher than average:
 ```
 $filter(Account.Order.Product, function($v, $i, $a) {
@@ -84,7 +98,9 @@ $filter(Account.Order.Product, function($v, $i, $a) {
 ## `$single()`
 __Signature:__ `$single(array [, function])`
 
-Returns the one and only one value in the `array` parameter that satisfy the `function` predicate (i.e. `function` returns Boolean `true` when passed the value).  Throws an exception if the number of matching values is not exactly one. If `function` is not specified, every value matches, so `$single` returns the value of a single-valued `array` and throws an exception for any other.
+Returns the one and only one value in the `array` parameter that satisfy the `function` predicate (i.e. `function` returns Boolean `true` when passed the value).  Throws an exception if the number of matching values is not exactly one: it is an error if more than one value matches ([D3138](errors#d3138)) or if no value matches ([D3139](errors#d3139)). If `function` is not specified, every value matches, so `$single` returns the value of a single-valued `array` and throws an exception for any other.
+
+If `array` is not an array, then it is treated as an array containing that one value.  If `array` is undefined (for example, a path that matches nothing), then the function returns nothing, whereas an empty array is an error ([D3139](errors#d3139)).
 
 The function that is supplied as the second parameter must have the following signature:
 
@@ -92,7 +108,11 @@ The function that is supplied as the second parameter must have the following si
 
 Each value in the input array is passed in as the first parameter in the supplied function.  The index (position) of that value in the input array is passed in as the second parameter, if specified.  The whole input array is passed in as the third parameter, if specified.
 
-__Example__
+__Examples__
+- `$single(["zero", "one", "two"], function($v, $i) { $i = 1 })` => `"one"`
+- `$single(Phone, function($v) { $v.type = "mobile" })` => `{ "type": "mobile", "number": "077 7700 1234" }`
+- `$single([0])` => `0`
+
 The following expression returns the product in the order whose SKU is `"0406654608"`:
 ```
 $single(Account.Order.Product, function($v, $i, $a) {
@@ -105,11 +125,17 @@ __Signature:__ `$reduce(array, function [, init])`
 
 Returns an aggregated value derived from applying the `function` parameter successively to each value in `array` in combination with the result of the previous application of the function.
 
-The `function` must accept at least two arguments, and behaves like an infix operator between each value within the `array`.  The signature of this supplied function must be of the form:
+The `function` must accept at least two arguments ([D3050](errors#d3050)), and behaves like an infix operator between each value within the `array`.  The signature of this supplied function must be of the form:
 
 `myfunc($accumulator, $value[, $index[, $array]])`
 
-__Example__
+The result of the previous application (the accumulated value) is passed in as the first parameter, and the next value in the `array` as the second.  The index (position) of that value in the `array` is passed in as the third parameter, if specified.  The whole `array` is passed in as the fourth parameter, if specified.
+
+If the optional `init` parameter is supplied, then that value is used as the initial value in the aggregation (fold) process.  If not supplied, the initial value is the first value in the `array` parameter, so the first application of the function is to the second value, whose index is 1.  If `init` is not supplied and `array` has only one value, then that value is returned without applying the function.
+
+If `array` is not an array, then it is treated as an array containing that one value.  If `array` is undefined (for example, a path that matches nothing), then the function returns nothing.
+
+__Examples__
 
 ```
 (
@@ -120,14 +146,18 @@ __Example__
 
 This multiplies all the values together in the array `[1..5]` to return `120`.
 
-If the optional `init` parameter is supplied, then that value is used as the initial value in the aggregation (fold) process.  If not supplied, the initial value is the first value in the `array` parameter.
+- `$reduce([1..5], function($acc, $v) { $acc + $v }, 10)` => `25`
+- `$reduce(["a", "b", "c"], function($acc, $v, $i) { $acc & $i & $v })` => `"a1b2c"`
+- `$reduce(["a", "b", "c"], function($acc, $v, $i) { $acc & $i & $v }, "")` => `"0a1b2c"`
 
 ## `$sift()`
 __Signature:__ `$sift(object, function)`
 
 Returns an object that contains only the key/value pairs from the `object` parameter that satisfy the predicate `function` passed in as the second parameter.
 
-If `object` is not specified, then the context value is used as the value of `object`.  It is an error if `object` is not an object.
+If `object` is not specified, then the context value is used as the value of `object`.  It is an error if `object` is not an object ([T0410](errors#t0410)).
+
+If no key/value pairs satisfy the predicate, then the function returns nothing, rather than an empty object.
 
 The function that is supplied as the second parameter must have the following signature:
 
@@ -135,7 +165,9 @@ The function that is supplied as the second parameter must have the following si
 
 Each value in the input object is passed in as the first parameter in the supplied function.  The key (property name) of that value in the input object is passed in as the second parameter, if specified.  The whole input object is passed in as the third parameter, if specified.
 
-__Example__
+__Examples__
+- `$sift({"a": 1, "b": 0}, $boolean)` => `{"a": 1}`
+- `$sift({"a": 0, "b": false}, $boolean)` => `undefined`
 
 ```
 Account.Order.Product.$sift(function($v, $k) {$k ~> /^Product/})
