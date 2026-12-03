@@ -1,3 +1,10 @@
+#### 1.8.12 Maintenance Release
+
+Backport of the remaining transform hardening from 2.3.0, and of the `$spread` fix from 2.3.1:
+- A transform's location can only match objects in the copy that is being transformed (errors D1014 and D1010), completing the fix for GHSA-3x2j-862j-x779
+- Transforms ignore an expression-level `$clone` override
+- `$spread` returns a built-in or registered function unchanged, and `$keys` gives no keys for it, so that a registered function can't be called without its signature (GHSA-hq59-fr42-mc8m)
+
 #### 1.8.11 Maintenance Release
 
 Backport of the date/time parser hardening from 2.3.0 (PR #880, GHSA-rrrx-x3jf-64f6):
