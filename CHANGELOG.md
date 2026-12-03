@@ -1,3 +1,12 @@
+#### 2.3.1 Maintenance Release
+
+Security and robustness:
+- Prevent `$spread` from taking built-in and registered functions apart, which let a registered function be called without its signature (GHSA-hq59-fr42-mc8m)
+
+Bug fixes:
+- Fix tail-call optimization losing the predicate, group-by or `[]` of a function call at the end of a function body (PR #885)
+- Fix a predicate or group-by straight after an order-by in a path that binds variables (PR #886)
+
 #### 2.3.0 Milestone Release
 
 New features:
