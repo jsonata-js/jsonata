@@ -14,7 +14,6 @@ const functions = (() => {
     var isArrayOfNumbers = utils.isArrayOfNumbers;
     var isSequence = utils.isSequence;
     var isFunction = utils.isFunction;
-    var isLambda = utils.isLambda;
     var isPromise = utils.isPromise;
     var getFunctionArity = utils.getFunctionArity;
     var deepEquals = utils.isDeepEqual;
@@ -1777,7 +1776,7 @@ const functions = (() => {
             for(var ii = 0; ii < arg.length; ii++) {
                 result = append.call(this, result, spread.call(this, arg[ii]));
             }
-        } else if (arg !== null && typeof arg === 'object' && !isLambda(arg)) {
+        } else if (arg !== null && typeof arg === 'object' && !isFunction(arg)) {
             for (const key of utils.keys(arg)) {
                 var obj = Object.create(null);
                 obj[key] = arg[key];

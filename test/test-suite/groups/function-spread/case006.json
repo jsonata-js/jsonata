@@ -1,0 +1,6 @@
+{
+    "expr": "$spread([$string]).implementation",
+    "data": null,
+    "bindings": {},
+    "undefinedResult": true
+}

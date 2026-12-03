@@ -1,0 +1,6 @@
+{
+    "expr": "$type($spread([$string])[0])",
+    "data": null,
+    "bindings": {},
+    "result": "function"
+}

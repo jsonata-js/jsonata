@@ -1838,6 +1838,25 @@ describe("Tests that the descendant operator is consistent with the single wildc
     });
 });
 
+describe("Tests that $spread is consistent with the wildcards for functions", () => {
+    it("should return a built-in function unchanged", async function() {
+        expect(await jsonata('$count($spread([$string]))').evaluate()).to.equal(1);
+        expect(await jsonata('$type($spread([$string])[0])').evaluate()).to.equal('function');
+        expect(await jsonata('$type($string ~> $spread())').evaluate()).to.equal('function');
+        expect(await jsonata('$spread([$string]).implementation').evaluate()).to.equal(undefined);
+    });
+    it("should return a registered function unchanged, so that it can't be called without its signature", async function() {
+        const calls = [];
+        const expr = jsonata('($i := $spread([$hostfn]).implementation; $i({"k": 1}))');
+        expr.registerFunction('hostfn', function(s) { calls.push(typeof s); return 'host:' + typeof s; }, '<s:s>');
+        await expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({ code: "T1006" });
+        expect(calls).to.deep.equal([]);
+    });
+    it("should still spread the other values of an array that holds a function", async function() {
+        expect(await jsonata('$count($spread([$string, {"a": 1, "b": 2}]))').evaluate()).to.equal(3);
+    });
+});
+
 describe("Tests that $each and $sift only read an object's own properties", () => {
     // $each and $sift list the keys once, then read each value while the callbacks run.  A callback can
     // delete a key, so the value must be read as an own property, not looked up along the prototype chain.

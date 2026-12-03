@@ -1,0 +1,6 @@
+{
+    "expr": "$count($spread([$string, {'a': 1, 'b': 2}]))",
+    "data": null,
+    "bindings": {},
+    "result": 3
+}
