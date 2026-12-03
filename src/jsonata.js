@@ -1274,6 +1274,30 @@ var jsonata = (function() {
     }
 
     /**
+     * Collects the objects and arrays that make up a value, by following their own properties
+     * @param {*} value - the value
+     * @returns {WeakSet} the objects and arrays
+     */
+    function objectsWithin(value) {
+        var objects = new WeakSet();
+        var pending = [value];
+        while (pending.length > 0) {
+            var item = pending.pop();
+            if (item !== null && typeof item === 'object' && !isFunction(item) && !objects.has(item)) {
+                objects.add(item);
+                for (const key of Object.keys(item)) {
+                    // only follow the values of data properties, so that no getters are run
+                    var descriptor = Object.getOwnPropertyDescriptor(item, key);
+                    if ('value' in descriptor) {
+                        pending.push(descriptor.value);
+                    }
+                }
+            }
+        }
+        return objects;
+    }
+
+    /**
      * create a transformer function
      * @param {Object} expr - AST for operator
      * @param {Object} input - Input data to evaluate against
@@ -1289,7 +1313,8 @@ var jsonata = (function() {
             }
 
             // this function returns a copy of obj with changes specified by the pattern/operation
-            var cloneFunction = environment.lookup('clone');
+            // Look up $clone from the top-level execution environment.
+            var cloneFunction = environment.base.lookup('clone');
             if(!isFunction(cloneFunction)) {
                 // throw type error
                 throw {
@@ -1303,6 +1328,24 @@ var jsonata = (function() {
             if(typeof matches !== 'undefined') {
                 if(!Array.isArray(matches)) {
                     matches = [matches];
+                }
+                // only the copy can be changed, so check every match before changing any of them.
+                var copy = objectsWithin(result);
+                for (const matched of matches) {
+                    if (Object.prototype.isPrototypeOf.call(Object(matched), result)) {
+                        throw {
+                            code: "D1010",
+                            stack: (new Error()).stack,
+                            position: expr.position
+                        };
+                    }
+                    if (Object(matched) === matched && !copy.has(matched)) {
+                        throw {
+                            code: "D1014",
+                            stack: (new Error()).stack,
+                            position: expr.position
+                        };
+                    }
                 }
                 for(var ii = 0; ii < matches.length; ii++) {
                     var match = matches[ii];
@@ -1863,6 +1906,7 @@ var jsonata = (function() {
             },
             timestamp: enclosingEnvironment ? enclosingEnvironment.timestamp : null,
             async: enclosingEnvironment ? enclosingEnvironment.async : false,
+            base: enclosingEnvironment ? enclosingEnvironment.base : null,
             global: enclosingEnvironment ? enclosingEnvironment.global : {
                 ancestry: [ null ]
             }
@@ -1989,7 +2033,9 @@ var jsonata = (function() {
         "T1007": "Attempted to partially apply a non-function. Did you mean ${{{token}}}?",
         "T1008": "Attempted to partially apply a non-function",
         "D1009": "Multiple key definitions evaluate to same key: {{value}}",
+        "D1010": "Attempted to access the Javascript object prototype", // Javascript specific
         "D1013": "Object property names starting with _jsonata_ are reserved for internal use: {{value}}",
+        "D1014": "The location in a transform expression can only match objects in the copy that is being transformed",
         "T1010": "The matcher function argument passed to function {{token}} does not return the correct object structure",
         "T2001": "The left side of the {{token}} operator must evaluate to a number",
         "T2002": "The right side of the {{token}} operator must evaluate to a number",
@@ -2131,6 +2177,7 @@ var jsonata = (function() {
                 } else {
                     exec_env = environment;
                 }
+                exec_env.base = exec_env;
                 // put the input document into the environment as the root object
                 exec_env.bind('$', input);
 

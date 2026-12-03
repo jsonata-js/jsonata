@@ -290,8 +290,16 @@ describe("Tests that use the $clone() function", () => {
     });
 
     describe('transform expression with overridden $clone value', function () {
-        it('should throw error', function () {
+        it('should use the built-in $clone and succeed (expression-level override is ignored for security)', function () {
             var expr = jsonata('( $clone := 5; $ ~> |Account.Order.Product|{"blah":"foo"}| )');
+            var result = expr.evaluate(testdata2);
+            expect(result).to.have.property('Account');
+        });
+        it('should throw T2013 if the host overrides $clone with a non-function', function () {
+            // a transform uses the clone provided by the host (via assign/registerFunction), so if that
+            // is not a function, the transform can't make a copy to work on
+            var expr = jsonata('( $ ~> |Account.Order.Product|{"blah":"foo"}| )');
+            expr.assign('clone', 5);
             expect(function () {
                 expr.evaluate(testdata2);
             })
@@ -851,6 +859,203 @@ describe("Tests that are specific to a Javascript runtime", () => {
             expect(Object.prototype.hasOwnProperty.call(result, '__proto__')).to.equal(true);
             expect({}.injected).to.equal(undefined);
         });
+    });
+});
+
+describe("Transforms can only change the copy that is being transformed (backported from 2.3.0)", () => {
+    describe("Transforms that match the prototype of the object being transformed", function() {
+        it("should throw an error, rather than change the prototype", function() {
+            const expr = jsonata('{} ~> | $getPrototype() | {"is_admin": true} |');
+            expect(function() {
+                expr.evaluate({}, {getPrototype: () => Object.prototype});
+            }).to.throw().to.deep.contain({ code: "D1010" });
+            expect({}.is_admin).to.equal(undefined);
+        });
+
+        it("should throw an error when the prototype is also a property of the object", function() {
+            const prototype = {};
+            const input = Object.create(prototype);
+            input.parent = prototype;
+            const expr = jsonata('$ ~> | parent | {"is_admin": true} |');
+            expr.registerFunction('clone', (o) => o, '<x-:x>');
+            expect(function() {
+                expr.evaluate(input);
+            }).to.throw().to.deep.contain({ code: "D1010" });
+            expect(prototype.is_admin).to.equal(undefined);
+        });
+    });
+
+    describe("Transforms that match values that aren't in the copy being transformed", function() {
+        it("should throw an error, rather than change a built-in function", function() {
+            const expr = jsonata('{} ~> | $string | {"implementation": null} |');
+            expect(function() {
+                expr.evaluate();
+            }).to.throw().to.deep.contain({ position: 7, code: "D1014" });
+            expect(jsonata('$string(1)').evaluate()).to.equal('1');
+        });
+
+        it("should throw an error, rather than change a lambda", function() {
+            const expr = jsonata('($f := function() { 1 }; {} ~> | $f | {"x": 1} |)');
+            expect(function() {
+                expr.evaluate();
+            }).to.throw().to.deep.contain({ code: "D1014" });
+        });
+
+        it("should throw an error, rather than change a function provided by the host", function() {
+            const fn = () => 1;
+            const expr = jsonata('{} ~> | $fn | {"x": 1} |');
+            expect(function() {
+                expr.evaluate({}, {fn});
+            }).to.throw().to.deep.contain({ code: "D1014" });
+            expect(fn.x).to.equal(undefined);
+        });
+
+        it("should throw an error, rather than change an object provided by the host", function() {
+            const settings = {limit: 10};
+            const expr = jsonata('{} ~> | $settings | {"limit": 0} |');
+            expect(function() {
+                expr.evaluate({}, {settings});
+            }).to.throw().to.deep.contain({ code: "D1014" });
+            expect(settings.limit).to.equal(10);
+        });
+
+        it("should throw an error, rather than change the prototype of a class", function() {
+            class Shared {}
+            const expr = jsonata('{} ~> | $getPrototype() | {"x": 1} |');
+            expect(function() {
+                expr.evaluate({}, {getPrototype: () => Shared.prototype});
+            }).to.throw().to.deep.contain({ code: "D1014" });
+            expect(new Shared().x).to.equal(undefined);
+        });
+
+        it("should throw an error, rather than change Object.prototype when the input has no prototype", function() {
+            const expr = jsonata('$ ~> | $getPrototype() | {"is_admin": true} |');
+            expr.registerFunction('clone', (o) => o, '<x-:x>');
+            expect(function() {
+                expr.evaluate(Object.create(null), {getPrototype: () => Object.prototype});
+            }).to.throw().to.deep.contain({ code: "D1014" });
+            expect({}.is_admin).to.equal(undefined);
+        });
+
+        it("should throw an error, rather than change the input through $$", function() {
+            const input = {foo: {a: 1}};
+            const expr = jsonata('$ ~> | $$.foo | {"x": 1} |');
+            expect(function() {
+                expr.evaluate(input);
+            }).to.throw().to.deep.contain({ code: "D1014" });
+            expect(input).to.deep.equal({foo: {a: 1}});
+        });
+
+        it("should not change anything if any of the matches aren't in the copy", function() {
+            const input = {a: {b: 1}};
+            const settings = {limit: 10};
+            const expr = jsonata('($clone := function($o) { $o }; $ ~> | [a, $settings] | {"changed": true} |)');
+            expect(function() {
+                expr.evaluate(input, {settings});
+            }).to.throw().to.deep.contain({ code: "D1014" });
+            expect(input).to.deep.equal({a: {b: 1}});
+            expect(settings).to.deep.equal({limit: 10});
+        });
+
+        it("should not run any getters when checking the matches", function() {
+            let called = false;
+            const input = {
+                a: {b: 1},
+                get lazy() {
+                    called = true;
+                    return {};
+                }
+            };
+            // the host provides an identity clone, so the transform works on the input itself, not a copy of it
+            const expr = jsonata('$ ~> | a | {"b": 2} |');
+            expr.registerFunction('clone', (o) => o, '<x-:x>');
+            expr.evaluate(input);
+            expect(called).to.equal(false);
+            expect(input.a).to.deep.equal({b: 2});
+        });
+
+        it("should allow values in the copy that aren't objects to be matched", function() {
+            const result = jsonata('{"a": "text"} ~> | a | {} |').evaluate();
+            expect(result).to.deep.equal({a: 'text'});
+        });
+    });
+
+    describe("The expressions in the report of this vulnerability", function() {
+        it("can't delete the internal fields of a lambda", function() {
+            expect(function() {
+                jsonata('($f := function(){1}; $x := {} ~> | $f | {}, "_jsonata_lambda" |; $keys($f))').evaluate();
+            }).to.throw().to.deep.contain({ code: "D1014" });
+        });
+
+        it("can't delete the internal fields of a partially applied function", function() {
+            expect(function() {
+                jsonata('($p := $substring(?, 0, 1); $x := {} ~> | $p | {}, "_jsonata_lambda" |; $keys($p))').evaluate();
+            }).to.throw().to.deep.contain({ code: "D1014" });
+        });
+
+        it("can't delete the signature of a built-in function", function() {
+            expect(function() {
+                jsonata('{} ~> | $uppercase | {}, "signature" |').evaluate();
+            }).to.throw().to.deep.contain({ code: "D1014" });
+            // a separately compiled expression still has the signature checked
+            expect(function() {
+                jsonata('$uppercase("a", "b", "c")').evaluate();
+            }).to.throw().to.deep.contain({ code: "T0410" });
+        });
+
+        it("can't replace the implementation of a built-in function", function() {
+            expect(function() {
+                jsonata('($g := function($s){"from-A"}; {} ~> | $uppercase | {"implementation": $g} |)').evaluate();
+            }).to.throw().to.deep.contain({ code: "D1014" });
+            // a separately compiled expression still runs the built-in
+            expect(jsonata('$uppercase("b")').evaluate()).to.equal("B");
+        });
+
+        it("can't add a key to the input through $$", function() {
+            const input = {user: "alice", role: "viewer"};
+            expect(function() {
+                jsonata('{} ~> | $$ | {"role": "admin"} |').evaluate(input);
+            }).to.throw().to.deep.contain({ code: "D1014" });
+            expect(input).to.deep.equal({user: "alice", role: "viewer"});
+        });
+
+        it("can't delete a key of the input through $$", function() {
+            const input = {user: "alice", role: "viewer"};
+            expect(function() {
+                jsonata('{} ~> | $$ | {}, "user" |').evaluate(input);
+            }).to.throw().to.deep.contain({ code: "D1014" });
+            expect(input).to.deep.equal({user: "alice", role: "viewer"});
+        });
+
+        it("can't make a transform change the original object with an identity $clone", function() {
+            const result = jsonata('($clone := function($i){$i}; $d := {"a":1}; $r := $d ~> | $ | {"b":2} |; $d)').evaluate();
+            expect(result).to.deep.equal({a: 1});
+        });
+    });
+});
+
+describe("$spread and $keys are consistent with the wildcards for functions", () => {
+    it("$spread should return a built-in function unchanged", function() {
+        expect(jsonata('$count($spread([$string]))').evaluate()).to.equal(1);
+        expect(jsonata('$type($spread([$string])[0])').evaluate()).to.equal('function');
+        expect(jsonata('$type($string ~> $spread())').evaluate()).to.equal('function');
+        expect(jsonata('$spread([$string]).implementation').evaluate()).to.equal(undefined);
+    });
+    it("$spread should return a registered function unchanged, so that it can't be called without its signature", function() {
+        const calls = [];
+        const expr = jsonata('($i := $spread([$hostfn]).implementation; $i({"k": 1}))');
+        expr.registerFunction('hostfn', function(s) { calls.push(typeof s); return 'host:' + typeof s; }, '<s:s>');
+        expect(function() {
+            expr.evaluate();
+        }).to.throw().to.deep.contain({ code: "T1006" });
+        expect(calls).to.deep.equal([]);
+    });
+    it("$spread should still spread the other values of an array that holds a function", function() {
+        expect(jsonata('$count($spread([$string, {"a": 1, "b": 2}]))').evaluate()).to.equal(3);
+    });
+    it("$keys should not list the fields of a built-in function", function() {
+        expect(jsonata('$keys([$string])').evaluate()).to.equal(undefined);
+        expect(jsonata('$keys([$string, {"a": 1}])').evaluate()).to.equal('a');
     });
 });
 

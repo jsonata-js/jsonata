@@ -15,7 +15,6 @@ const functions = (() => {
     var createSequence = utils.createSequence;
     var isSequence = utils.isSequence;
     var isFunction = utils.isFunction;
-    var isLambda = utils.isLambda;
     var isIterable = utils.isIterable;
     var getFunctionArity = utils.getFunctionArity;
     var deepEquals = utils.isDeepEqual;
@@ -1663,7 +1662,7 @@ const functions = (() => {
                 });
             });
             result = keys(merge);
-        } else if (arg !== null && typeof arg === 'object' && !(isLambda(arg))) {
+        } else if (arg !== null && typeof arg === 'object' && !isFunction(arg)) {
             utils.keys(arg).forEach(key => result.push(key));
         }
         return result;
@@ -1746,7 +1745,7 @@ const functions = (() => {
             arg.forEach(function (item) {
                 result = append(result, spread(item));
             });
-        } else if (arg !== null && typeof arg === 'object' && !isLambda(arg)) {
+        } else if (arg !== null && typeof arg === 'object' && !isFunction(arg)) {
             for (const key of utils.keys(arg)) {
                 var obj = Object.create(null);
                 obj[key] = arg[key];
