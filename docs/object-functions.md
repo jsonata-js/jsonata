@@ -7,7 +7,7 @@ sidebar_label: Object Functions
 ## `$keys()`
 __Signature:__ `$keys(object)`
 
-Returns an array containing the keys in the object.  If the argument is an array of objects, then the array returned contains a de-duplicated list of all the keys in all of the objects.  The order of the keys is not defined, because the key/value pairs of a JSON object are unordered.  As for a [result sequence](simple#result-sequences), if there is only one key, then the result is that key on its own, not in an array.
+Returns an array containing the keys in the object.  If the argument is an array of objects, then the array returned contains a de-duplicated list of all the keys in all of the objects.  The order of the keys is not defined, because the key/value pairs of a JSON object are unordered.  The results form a [result sequence](simple#result-sequences): a single result is returned on its own, not in an array, and if there are no results, then this function returns undefined.  To always get an array when there are results, add `[]` after the function call, as in `$keys(object)[]`.
 
 If `object` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `object`.  If `object` is undefined (e.g. a path that matches nothing), then this function returns undefined.  It also returns undefined if `object` is an empty object, or is not an object or an array of objects (e.g. a string or a function).
 
@@ -19,7 +19,7 @@ __Examples__
 ## `$lookup()`
 __Signature:__ `$lookup(object, key)`
 
-Returns the value associated with `key` in `object`. If the first argument is an array of objects, then all of the objects in the array are searched, and the values associated with all occurrences of `key` are returned.
+Returns the value associated with `key` in `object`. If the first argument is an array of objects, then all of the objects in the array are searched, and the values associated with all occurrences of `key` are returned.  The results form a [result sequence](simple#result-sequences): a single result is returned on its own, not in an array, and if there are no results, then this function returns undefined.  To always get an array when there are results, add `[]` after the function call, as in `$lookup(object, key)[]`.
 
 If `object` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `object`.  If `object` is undefined (e.g. a path that matches nothing), then this function returns undefined.  It also returns undefined if `object` doesn't have the key `key` (or none of the objects in the array has it), or is not an object or an array of objects.  A key whose value is `null` gives `null`.
 
@@ -31,7 +31,7 @@ __Examples__
 ## `$spread()`
 __Signature:__ `$spread(object)`
 
-Splits an `object` containing key/value pairs into an array of objects, each of which has a single key/value pair from the input `object`.  If the parameter is an array of objects, then the resultant array contains an object for every key/value pair in every object in the supplied array.  The order of the objects made from the key/value pairs of one object is not defined, because the key/value pairs of a JSON object are unordered.
+Splits an `object` containing key/value pairs into objects, each of which has a single key/value pair from the input `object`.  If the parameter is an array of objects, then the result contains an object for every key/value pair in every object in the supplied array.  The results form a [result sequence](simple#result-sequences): a single result is returned on its own, not in an array, and if there are no results, then this function returns undefined.  To always get an array when there are results, add `[]` after the function call, as in `$spread(object)[]`.  The order of the objects made from the key/value pairs of one object is not defined, because the key/value pairs of a JSON object are unordered.
 
 If `object` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `object`.  If `object` is undefined (e.g. a path that matches nothing), then this function returns undefined.  A value that is not an object, such as a string or a function, is returned unchanged, and values in the array that are not objects are included in the result unchanged.
 
@@ -61,7 +61,7 @@ See definition under [Higher-order functions](higher-order-functions#sift).
 ## `$each()`
 __Signature:__ `$each(object, function)`
 
-Returns an array containing the values returned by the `function` when applied to each key/value pair in the `object`.  The order of the values in the result is not defined, because the key/value pairs of a JSON object are unordered.
+Returns the values returned by the `function` when applied to each key/value pair in the `object`.  The results form a [result sequence](simple#result-sequences): a single result is returned on its own, not in an array, and if there are no results, then this function returns undefined.  To always get an array when there are results, add `[]` after the function call, as in `$each(object, function)[]`.  The order of the values in the result is not defined, because the key/value pairs of a JSON object are unordered.
 
 The `function` parameter will get invoked with two arguments:
 

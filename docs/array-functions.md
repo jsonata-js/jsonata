@@ -82,6 +82,11 @@ Returns an array containing all the values from the `array` parameter, but with 
 
 If `array` is a single value rather than an array, then that value is returned unchanged.  If `array` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
+The result takes the form of `array`.  If `array` is an array, from the input or an [array constructor](construction#array-constructors), then the result is an array.  If `array` is the values that a path selected, then the result is a [result sequence](simple#result-sequences), so a single value is returned on its own, not in an array:
+
+- `$distinct(["office", "office"])` => `["office"]`
+- `$distinct(Phone[type="office"].type)` => `"office"`
+
 __Examples__
 - `$distinct([1,2,3,3,4,3,5])` => `[1, 2, 3, 4, 5]`
 - `$distinct(Account.Order.Product.Description.Colour)` => `[ "Purple", "Orange", "Black" ]`

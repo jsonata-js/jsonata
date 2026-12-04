@@ -213,7 +213,7 @@ __Examples__
 ## `$match()`
 __Signature:__ `$match(str, pattern [, limit])`
 
-Applies the `str` string to the `pattern` [regular expression](regex) and returns an array of objects, with each object containing information about each occurrence of a match within `str`.
+Applies the `str` string to the `pattern` [regular expression](regex) and returns an object for each occurrence of a match within `str`, containing information about that match.  The results form a [result sequence](simple#result-sequences): a single result is returned on its own, not in an array, and if there are no results, then this function returns undefined.  To always get an array when there are results, add `[]` after the function call, as in `$match(str, pattern)[]`.
 
 Each object contains the following fields:
 
@@ -251,6 +251,10 @@ __Examples__
   }
 ]
 ```
+
+A single match is returned on its own:
+
+- `$match("abc", /b/)` => `{"match": "b", "index": 1, "groups": []}`
 
 ## `$replace()`
 __Signature:__ `$replace(str, pattern, replacement [, limit])`
