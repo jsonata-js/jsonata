@@ -1,46 +1,98 @@
 // Turn off ESLint for this file because it's sent down to users as-is.
 /* eslint-disable */
 window.addEventListener('load', function() {
-    function button(label, ariaLabel, icon, className) {
+    const copyIcon =
+      '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+      '<path fill="currentColor" d="M5 1h8a2 2 0 0 1 2 2v8h-1.5V3a.5.5 0 0 0-.5-.5H5z"/>' +
+      '<path fill="currentColor" d="M3 4h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 1.5a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5V6a.5.5 0 0 0-.5-.5z"/>' +
+      '</svg>';
+    const copiedIcon =
+      '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
+      '<path fill="currentColor" d="M6.2 11.6 2.6 8l1.1-1.1 2.5 2.5 6.1-6.1 1.1 1.1z"/>' +
+      '</svg>';
+
+    function writeToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function(resolve, reject) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-1000px';
+        document.body.appendChild(area);
+        area.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(area);
+        copied ? resolve() : reject();
+      });
+    }
+
+    function copyButton(label, getText) {
       const btn = document.createElement('button');
-      btn.classList.add('btnIcon', className);
+      btn.className = 'copyButton';
       btn.setAttribute('type', 'button');
-      btn.setAttribute('aria-label', ariaLabel);
-      btn.innerHTML =
-        '<div class="btnIcon__body">' +
-        icon +
-        '<strong class="btnIcon__label">' +
-        label +
-        '</strong>' +
-        '</div>';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      btn.innerHTML = copyIcon;
+      btn.addEventListener('click', function() {
+        writeToClipboard(getText()).then(function() {
+          btn.classList.add('copied');
+          btn.innerHTML = copiedIcon;
+          btn.setAttribute('aria-label', 'Copied');
+          btn.setAttribute('title', 'Copied');
+          setTimeout(function() {
+            btn.classList.remove('copied');
+            btn.innerHTML = copyIcon;
+            btn.setAttribute('aria-label', label);
+            btn.setAttribute('title', label);
+          }, 1500);
+        }, function() {});
+      });
       return btn;
     }
 
     function table() {
         const tbl = document.createElement('table');
         tbl.classList.add('jsonata-example');
-        tbl.innerHTML = 
+        tbl.innerHTML =
           '<tr><td>JSONata</td><td><pre><code></code></pre></td></tr>' +
           '<tr><td>Result</td><td><pre><code></code></pre></td></tr>';
         return tbl;
     }
-  
+
     function addTables(codeBlockSelector, tbl) {
       document.querySelectorAll(codeBlockSelector).forEach(function(code) {
         const tblCpy = tbl.cloneNode(true);
+        const expression = code.children[0].textContent;
         //       tbody         tr             td            pre           code
-        tblCpy.childNodes[0].childNodes[0].childNodes[1].childNodes[0].childNodes[0].innerText = code.children[0].textContent;
+        tblCpy.childNodes[0].childNodes[0].childNodes[1].childNodes[0].childNodes[0].innerText = expression;
         tblCpy.childNodes[0].childNodes[1].childNodes[1].childNodes[0].childNodes[0].innerText = code.children[1].textContent;
+        const cell = tblCpy.childNodes[0].childNodes[0].childNodes[1];
+        cell.classList.add('copyable');
+        cell.appendChild(copyButton('Copy the JSONata expression', function() { return expression; }));
         code.parentNode.insertBefore(tblCpy, code);
       });
     }
-  
-    const copyIcon =
-      '<svg width="12" height="12" viewBox="340 364 14 15" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M342 375.974h4v.998h-4v-.998zm5-5.987h-5v.998h5v-.998zm2 2.994v-1.995l-3 2.993 3 2.994v-1.996h5v-1.995h-5zm-4.5-.997H342v.998h2.5v-.997zm-2.5 2.993h2.5v-.998H342v.998zm9 .998h1v1.996c-.016.28-.11.514-.297.702-.187.187-.422.28-.703.296h-10c-.547 0-1-.452-1-.998v-10.976c0-.546.453-.998 1-.998h3c0-1.107.89-1.996 2-1.996 1.11 0 2 .89 2 1.996h3c.547 0 1 .452 1 .998v4.99h-1v-2.995h-10v8.98h10v-1.996zm-9-7.983h8c0-.544-.453-.996-1-.996h-1c-.547 0-1-.453-1-.998 0-.546-.453-.998-1-.998-.547 0-1 .452-1 .998 0 .545-.453.998-1 .998h-1c-.547 0-1 .452-1 .997z" fill-rule="evenodd"/></svg>';
-  
+
+    function addCodeBlockButtons() {
+      document.querySelectorAll('pre > code').forEach(function(code) {
+        const pre = code.parentNode;
+        if (pre.closest('.jsonata-example')) {
+          return;
+        }
+        const wrapper = document.createElement('div');
+        wrapper.className = 'copyable';
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+        wrapper.appendChild(copyButton('Copy', function() { return code.textContent.replace(/\n$/, ''); }));
+      });
+    }
+
     addTables(
       '.jsonata-ex',
       table(),
     );
-  
+    addCodeBlockButtons();
   });
