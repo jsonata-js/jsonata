@@ -580,7 +580,7 @@ const functions = (() => {
                 if (typeof matches !== 'undefined') {
                     while (typeof matches !== 'undefined' && (typeof limit === 'undefined' || count < limit)) {
                         result += str.substring(position, matches.start);
-                        var replacedWith = replacer.apply(self, [matches]);
+                        var replacedWith = replacer.apply(self, [Object.assign({index: matches.start}, matches)]);
                         if (isPromise(replacedWith)) {
                             replacedWith = await replacedWith;
                         }
