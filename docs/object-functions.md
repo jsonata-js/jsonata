@@ -63,11 +63,11 @@ __Signature:__ `$each(object, function)`
 
 Returns the values returned by the `function` when applied to each key/value pair in the `object`.  The results form a [result sequence](simple#result-sequences): a single result is returned on its own, not in an array, and if there are no results, then this function returns undefined.  To always get an array when there are results, add `[]` after the function call, as in `$each(object, function)[]`.  The order of the values in the result is not defined, because the key/value pairs of a JSON object are unordered.
 
-The `function` parameter will get invoked with two arguments:
+The function that is supplied as the second parameter must have the following signature:
 
-`function(value, name)`
+`function(value [, key [, object]])`
 
-where the `value` parameter is the value of each key/value pair in the object and `name` is its key.  The `name` parameter is optional.
+Each value in the input object is passed in as the first parameter in the supplied function.  The key (property name) of that value in the input object is passed in as the second parameter, if specified.  The whole input object is passed in as the third parameter, if specified.
 
 If `object` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `object`.  If `object` is undefined (e.g. a path that matches nothing), then this function returns undefined.  If the `function` returns undefined for a key/value pair, then the result has no value for that pair.
 
@@ -84,6 +84,7 @@ __Examples__
     ]
 
 - `$each({"a": 1, "b": 5, "c": 3}, function($v, $k) { $v > 2 ? $k })` => `["b", "c"]`
+- `$each({"a": 1, "b": 3}, function($v, $k, $o) { $v / $sum($o.*) })` => `[0.25, 0.75]`
 
 ## `$error()`
 __Signature:__ `$error([message])`

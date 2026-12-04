@@ -1,0 +1,29 @@
+[
+    {
+        "expr": "$each({'a': 1, 'b': 3}, function($v, $k, $o) { $o })",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            {
+                "a": 1,
+                "b": 3
+            },
+            {
+                "a": 1,
+                "b": 3
+            }
+        ]
+    },
+    {
+        "expr": "$sum($each({'a': 1, 'b': 3}, function($v, $k, $o) { $v / $sum($o.*) }))",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "expr": "$each({'a': 1}, function($v, $k, $o) { $k & '=' & $string($v) & ' of ' & $string($count($keys($o))) })",
+        "dataset": null,
+        "bindings": {},
+        "result": "a=1 of 1"
+    }
+]
