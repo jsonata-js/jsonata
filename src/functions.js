@@ -860,7 +860,7 @@ const functions = (() => {
 
         if (typeof limit === 'undefined' || limit > 0) {
             if (typeof separator === 'string') {
-                result = str.split(separator, limit);
+                result = separator === '' ? utils.stringToArray(str).slice(0, limit) : str.split(separator, limit);
             } else {
                 var count = 0;
                 var matches = await evaluateMatcher(separator, str);
