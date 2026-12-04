@@ -361,6 +361,8 @@ var jsonata = (function() {
                 if (!Array.isArray(res) || (res.cons && !expr.stages && !constructed)) {
                     res = [res];
                 }
+                var tuples = environment.base.createSequence();
+                tuples.tupleStream = true;
                 for (var bb = 0; bb < res.length; bb++) {
                     tuple = Object.create(null);
                     Object.assign(tuple, tupleBindings[ee]);
@@ -380,13 +382,15 @@ var jsonata = (function() {
                             tuple[expr.ancestor.label] = tupleBindings[ee]['@'];
                         }
                     }
-                    result.push(tuple);
+                    tuples.push(tuple);
+                }
+                if(expr.stages) {
+                    tuples = await evaluateStages(expr.stages, tuples, environment);
+                }
+                for (var tt = 0; tt < tuples.length; tt++) {
+                    result.push(tuples[tt]);
                 }
             }
-        }
-
-        if(expr.stages) {
-            result = await evaluateStages(expr.stages, result, environment);
         }
 
         return result;
