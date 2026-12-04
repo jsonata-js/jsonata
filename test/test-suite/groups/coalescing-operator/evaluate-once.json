@@ -1,0 +1,22 @@
+[
+    {
+        "expr": "($exists := function($x) { false }; 1 ?? 2)",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "expr": "($exists := 5; 1 ?? 2)",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "expr": "( $f := function($n) { ($n = 0 ? 'done') ?? $f($n - 1) }; $f(1000) )",
+        "dataset": null,
+        "bindings": {},
+        "timelimit": 1000,
+        "depth": 100,
+        "result": "done"
+    }
+]

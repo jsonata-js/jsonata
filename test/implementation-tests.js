@@ -2010,3 +2010,34 @@ describe("Concurrency tests", () => {
         ])
     })
 })
+
+describe("Tests that ?? and ?: evaluate their left side once", () => {
+    it("calls a function on the left of ?? once", async () => {
+        let calls = 0;
+        const result = await jsonata('$c() ?? "default"').evaluate({}, {c: () => { calls++; return "value"; }});
+        expect(result).to.equal("value");
+        expect(calls).to.equal(1);
+    });
+
+    it("calls a function on the left of ?: once", async () => {
+        let calls = 0;
+        const result = await jsonata('$c() ?: "default"').evaluate({}, {c: () => { calls++; return "value"; }});
+        expect(result).to.equal("value");
+        expect(calls).to.equal(1);
+    });
+
+    it("returns the value that ?: tested", async () => {
+        const values = [1, 0];
+        const result = await jsonata('$next() ?: "none"').evaluate({}, {next: () => values.shift()});
+        expect(result).to.equal(1);
+    });
+
+    it("evaluates the right of ?? only when the left is undefined", async () => {
+        let calls = 0;
+        const bindings = {d: () => { calls++; return "default"; }};
+        expect(await jsonata('"value" ?? $d()').evaluate({}, bindings)).to.equal("value");
+        expect(calls).to.equal(0);
+        expect(await jsonata('nothing ?? $d()').evaluate({}, bindings)).to.equal("default");
+        expect(calls).to.equal(1);
+    });
+});

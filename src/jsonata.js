@@ -474,6 +474,12 @@ var jsonata = (function() {
 
         //defer evaluation of RHS to allow short-circuiting
         var evalrhs = async () => await evaluate(expr.rhs, input, environment);
+        if (op === '??') {
+            return typeof lhs === 'undefined' ? await evalrhs() : lhs;
+        }
+        if (op === '?:') {
+            return fn.boolean(lhs) ? lhs : await evalrhs();
+        }
         if (op === "and" || op === "or") {
             try {
                 return await evaluateBooleanExpression(lhs, evalrhs, op);
