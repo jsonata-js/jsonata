@@ -270,7 +270,7 @@ The `replacement` parameter can either be a string or a function.  If it is a st
 - If the first digit after the `$` is greater than the number of captured groups, then the `$` and that digit are replaced by the empty string.
 - A literal `$` character must be written as `$$` in the `replacement` string.  A `$` that is not followed by a digit or another `$` is copied unchanged.
 
-If the `replacement` parameter is a function, then it is invoked for each match of the `pattern` regex.  The `replacement` function must take a single parameter, an object containing the `match` and `groups` fields described for [`$match()`](#match), and must return a string.  It is an error if it returns a value that isn't a string ([D3012](errors#d3012)).
+If the `replacement` parameter is a function, then it is invoked for each match of the `pattern` regex.  The `replacement` function must take a single parameter, the match object described for [`$match()`](#match), with the fields `match`, `index` and `groups`, and must return a string.  It is an error if it returns a value that isn't a string ([D3012](errors#d3012)).
 
 The optional `limit` parameter is a number that specifies the maximum number of replacements to make before stopping.  The remainder of the input beyond this limit will be copied to the output unchanged.  If `limit` is 0, `str` is returned unchanged.  It is an error if `limit` is negative ([D3011](errors#d3011)).
 
@@ -318,6 +318,11 @@ __Examples__
   $replace("temperature = 68F today", /(\d+)F/, $convert)
 )</div>
     <div>"temperature = 20C today"</div>
+  </div>
+
+  <div class="jsonata-ex">
+    <div>$replace("2026-12-04", /\d/, function($m) { $m.index &lt; 4 ? $m.match : "#" })</div>
+    <div>"2026-##-##"</div>
   </div>
 
 
