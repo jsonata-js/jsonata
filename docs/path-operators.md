@@ -193,7 +193,7 @@ The repeated combination of `%.%.` is used to access the grandparent and higher 
 This can be used to determine at which position in the sequence the current context item is.  `seq#$var` binds `$var` to the position (zero offset) of each item.  It can be used following any map, filter or order-by stage in the path.
 The variable is available for use within subsequent stages of the path (e.g. within filter predicates) and goes out of scope at the end of the path expression.
 
-Directly after a step, the position counts the values that the step selected from one context value, starting again from 0 for the next one, so for a step that selects the items of an array it is each item's index in its array.  After a filter, the position is in the filtered sequence, and after an order-by, in the sorted sequence.
+On a step, the position counts the values that the step selected from one context value, starting again from 0 for the next one, so for a step that selects the items of an array it is each item's index in its array.  After a filter on the step, the position counts the values that remain for each context value.  An order-by sorts everything that the path has selected into one sequence, so after an order-by the position is in that sorted sequence.
 
 It is an error if the right side of `#` isn't a variable ([S0214](errors#s0214)).
 
@@ -210,6 +210,7 @@ This returns an array containing an object for each book in the library where Ke
 - `Phone#$i[type='office'].$i` => `[ 1, 2 ]`
 - `Phone[type='office']#$i.$i` => `[ 0, 1 ]`
 - `Account.Order.Product#$i.$i` => `[ 0, 1, 0, 1 ]`
+- `Account.Order.Product[Price > 30]#$i.$i` => `[ 0, 0, 1 ]`
 - `Account.Order.Product^(>Price)#$i[$i < 2].SKU` => `[ "0406654603", "0406654608" ]`
 - `Account.Order#$o.Product.{'sku': SKU, 'order': $o}` => `[ { "sku": "0406654608", "order": 0 }, { "sku": "0406634348", "order": 0 }, { "sku": "040657863", "order": 1 }, { "sku": "0406654603", "order": 1 } ]`
 
