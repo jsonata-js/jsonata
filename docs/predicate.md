@@ -51,6 +51,12 @@ If this is a concern, then the expression can be modified to make it return an a
 
 Note that the `[]` can be placed on either side of a predicate, and on any step in the path expression.
 
+The `[]` makes the value an array for the rest of the expression as well as in the result, so a function sees an array: `$type(Address[].City)` is `"array"`.  But it doesn't build a new array, as an [array constructor](construction#array-constructors) does.  If a later step in a path selects the value, for example as the value of a field, then that step gives the single value again, whereas an array built by an array constructor stays an array:
+
+* `Phone{type: number[]}` returns `{ "home": [ "0203 544 1234" ], "office": [ "01962 001234", "01962 001235" ], "mobile": [ "077 7700 1234" ] }`
+* `Phone{type: number[]}.home` returns `"0203 544 1234"`
+* `Phone{type: [number]}.home` returns `[ "0203 544 1234" ]`
+
 ## Wildcards
 
 Use [`*`](path-operators#-wildcard) in place of a field name to select the values of all of the fields of an object.  As for any other step, values that are arrays are [flattened](simple#sequence-flattening) into the result, so `*` selects the items of the `Phone` and `Email` arrays rather than the arrays themselves.
