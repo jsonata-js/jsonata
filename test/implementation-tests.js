@@ -1664,6 +1664,36 @@ describe("Formatting NaN and infinity", () => {
     });
 });
 
+describe("Tests of UTF-8 in $base64encode and $base64decode", () => {
+    const decode = s => jsonata('$base64decode($s)').evaluate({}, {s});
+
+    it("replaces each invalid UTF-8 sequence with U+FFFD", async () => {
+        expect(await decode('/w==')).to.equal('\uFFFD');
+        expect(await decode('wg==')).to.equal('\uFFFD');
+        expect(await decode('gA==')).to.equal('\uFFFD');
+        expect(await decode('4ICA')).to.equal('\uFFFD\uFFFD\uFFFD');
+        expect(await decode('7aCA')).to.equal('\uFFFD\uFFFD\uFFFD');
+        expect(await decode('9JCAgA==')).to.equal('\uFFFD\uFFFD\uFFFD\uFFFD');
+        expect(await decode('w6nC')).to.equal('é\uFFFD');
+    });
+
+    it("encodes an unpaired surrogate as U+FFFD", async () => {
+        expect(await jsonata('$base64encode($s)').evaluate({}, {s: '\uD800'})).to.equal('77+9');
+    });
+
+    it("ignores characters outside the base 64 alphabet, and stops at padding", async () => {
+        expect(await decode('aGVs bG8=')).to.equal('hello');
+        expect(await decode('aGVsbG8')).to.equal('hello');
+        expect(await decode('aGk=aGk')).to.equal('hi');
+        expect(await decode('!!!')).to.equal('');
+    });
+
+    it("accepts the URL-safe alphabet", async () => {
+        expect(await decode('Pz8_')).to.equal('???');
+        expect(await decode('Pz8-')).to.equal('??>');
+    });
+});
+
 describe("Sorting large arrays", function() {
     // a user-defined comparator is called about 1.7 million times for 100,000 items
     this.timeout(30000);

@@ -611,49 +611,122 @@ const functions = (() => {
         return result;
     }
 
+    const base64Digits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+    /**
+     * Encode a string as UTF-8
+     * @param {String} str - string
+     * @returns {Array} The bytes of the UTF-8 encoding of the string
+     */
+    function utf8Encode(str) {
+        var bytes = [];
+        for (const char of str) {
+            var cp = char.codePointAt(0);
+            if (cp >= 0xD800 && cp <= 0xDFFF) {
+                cp = 0xFFFD;
+            }
+            if (cp < 0x80) {
+                bytes.push(cp);
+            } else if (cp < 0x800) {
+                bytes.push(0xC0 | cp >> 6, 0x80 | cp & 0x3F);
+            } else if (cp < 0x10000) {
+                bytes.push(0xE0 | cp >> 12, 0x80 | cp >> 6 & 0x3F, 0x80 | cp & 0x3F);
+            } else {
+                bytes.push(0xF0 | cp >> 18, 0x80 | cp >> 12 & 0x3F, 0x80 | cp >> 6 & 0x3F, 0x80 | cp & 0x3F);
+            }
+        }
+        return bytes;
+    }
+
+    /**
+     * Decode UTF-8 bytes to a string, replacing each invalid sequence with U+FFFD
+     * @param {Array} bytes - the bytes of a UTF-8 encoding
+     * @returns {String} The string that the bytes encode
+     */
+    function utf8Decode(bytes) {
+        var result = '';
+        var i = 0;
+        while (i < bytes.length) {
+            var lead = bytes[i++];
+            if (lead < 0x80) {
+                result += String.fromCharCode(lead);
+                continue;
+            }
+            var needed, cp, lower = 0x80, upper = 0xBF;
+            if (lead >= 0xC2 && lead <= 0xDF) {
+                needed = 1;
+                cp = lead & 0x1F;
+            } else if (lead >= 0xE0 && lead <= 0xEF) {
+                needed = 2;
+                cp = lead & 0x0F;
+                lower = lead === 0xE0 ? 0xA0 : 0x80;
+                upper = lead === 0xED ? 0x9F : 0xBF;
+            } else if (lead >= 0xF0 && lead <= 0xF4) {
+                needed = 3;
+                cp = lead & 0x07;
+                lower = lead === 0xF0 ? 0x90 : 0x80;
+                upper = lead === 0xF4 ? 0x8F : 0xBF;
+            } else {
+                result += '\uFFFD';
+                continue;
+            }
+            while (needed > 0 && i < bytes.length && bytes[i] >= lower && bytes[i] <= upper) {
+                cp = cp << 6 | bytes[i++] & 0x3F;
+                lower = 0x80;
+                upper = 0xBF;
+                needed--;
+            }
+            result += needed === 0 ? String.fromCodePoint(cp) : '\uFFFD';
+        }
+        return result;
+    }
+
     /**
      * Base64 encode a string
      * @param {String} str - string
-     * @returns {String} Base 64 encoding of the binary data
+     * @returns {String} Base 64 encoding of the UTF-8 encoding of the string
      */
     function base64encode(str) {
         // undefined inputs always return undefined
         if (typeof str === 'undefined') {
             return undefined;
         }
-        // Use btoa in a browser, or Buffer in Node.js
-
-        var btoa = typeof window !== 'undefined' ?
-            /* istanbul ignore next */ window.btoa :
-            function (str) {
-                // Simply doing `new Buffer` at this point causes Browserify to pull
-                // in the entire Buffer browser library, which is large and unnecessary.
-                // Using `global.Buffer` defeats this.
-                return new global.Buffer.from(str, 'binary').toString('base64'); // eslint-disable-line new-cap
-            };
-        return btoa(str);
+        var bytes = utf8Encode(str);
+        var result = '';
+        for (var i = 0; i < bytes.length; i += 3) {
+            var n = bytes[i] << 16 | (i + 1 < bytes.length ? bytes[i + 1] << 8 : 0) | (i + 2 < bytes.length ? bytes[i + 2] : 0);
+            result += base64Digits[n >> 18 & 0x3F] + base64Digits[n >> 12 & 0x3F] +
+                (i + 1 < bytes.length ? base64Digits[n >> 6 & 0x3F] : '=') +
+                (i + 2 < bytes.length ? base64Digits[n & 0x3F] : '=');
+        }
+        return result;
     }
 
     /**
      * Base64 decode a string
      * @param {String} str - string
-     * @returns {String} Base 64 encoding of the binary data
+     * @returns {String} The string whose UTF-8 encoding the base 64 string encodes
      */
     function base64decode(str) {
         // undefined inputs always return undefined
         if (typeof str === 'undefined') {
             return undefined;
         }
-        // Use btoa in a browser, or Buffer in Node.js
-        var atob = typeof window !== 'undefined' ?
-            /* istanbul ignore next */ window.atob :
-            function (str) {
-                // Simply doing `new Buffer` at this point causes Browserify to pull
-                // in the entire Buffer browser library, which is large and unnecessary.
-                // Using `global.Buffer` defeats this.
-                return new global.Buffer.from(str, 'base64').toString('binary'); // eslint-disable-line new-cap
-            };
-        return atob(str);
+        var bytes = [];
+        var bits = 0;
+        var count = 0;
+        for (var i = 0; i < str.length && str[i] !== '='; i++) {
+            var value = str[i] === '-' ? 62 : str[i] === '_' ? 63 : base64Digits.indexOf(str[i]);
+            if (value >= 0) {
+                bits = (bits << 6 | value) & 0xFFFF;
+                count += 6;
+                if (count >= 8) {
+                    count -= 8;
+                    bytes.push(bits >> count & 0xFF);
+                }
+            }
+        }
+        return utf8Decode(bytes);
     }
 
     /**
