@@ -1,0 +1,62 @@
+[
+    {
+        "expr": "$pad('x', 8, 'abc')",
+        "dataset": null,
+        "bindings": {},
+        "result": "xabcabca"
+    },
+    {
+        "expr": "$pad('x', -8, 'abc')",
+        "dataset": null,
+        "bindings": {},
+        "result": "abcabcax"
+    },
+    {
+        "expr": "$pad('x', 4, 'abc')",
+        "dataset": null,
+        "bindings": {},
+        "result": "xabc"
+    },
+    {
+        "expr": "$pad('x', 3, 'abcdef')",
+        "dataset": null,
+        "bindings": {},
+        "result": "xab"
+    },
+    {
+        "expr": "$pad('x', -5, 'ab')",
+        "dataset": null,
+        "bindings": {},
+        "result": "ababx"
+    },
+    {
+        "expr": "$pad('x', 4, '😀b')",
+        "dataset": null,
+        "bindings": {},
+        "result": "x😀b😀"
+    },
+    {
+        "expr": "$pad('😀', 3, '😁')",
+        "dataset": null,
+        "bindings": {},
+        "result": "😀😁😁"
+    },
+    {
+        "expr": "$pad('x', 5, '\\uD800')",
+        "dataset": null,
+        "bindings": {},
+        "result": "x\ud800\ud800\ud800\ud800"
+    },
+    {
+        "expr": "$pad('abc', 2, 'xy')",
+        "dataset": null,
+        "bindings": {},
+        "result": "abc"
+    },
+    {
+        "expr": "$pad('', 6, 'é')",
+        "dataset": null,
+        "bindings": {},
+        "result": "éééééé"
+    }
+]

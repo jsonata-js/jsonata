@@ -1,0 +1,26 @@
+[
+    {
+        "expr": "$length('a\\uD800b')",
+        "dataset": null,
+        "bindings": {},
+        "result": 3
+    },
+    {
+        "expr": "$length('\\uDC00\\uD800')",
+        "dataset": null,
+        "bindings": {},
+        "result": 2
+    },
+    {
+        "expr": "$length('\\uD800\\uDC00')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "expr": "$length('\\uD83D\\uDE00\\uD83D')",
+        "dataset": null,
+        "bindings": {},
+        "result": 2
+    }
+]
