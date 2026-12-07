@@ -2089,7 +2089,7 @@ const functions = (() => {
             }
 
             comp = async function (a, b) {
-                return a > b;
+                return typeof a === 'string' ? utils.compareStrings(a, b) > 0 : a > b;
             };
         } else {
             // for internal usage of functionSort (i.e. order-by syntax)

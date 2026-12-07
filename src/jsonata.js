@@ -832,6 +832,11 @@ var jsonata = (function() {
             };
         }
 
+        if (ltype === 'string') {
+            lhs = utils.compareStrings(lhs, rhs);
+            rhs = 0;
+        }
+
         switch (op) {
             case '<':
                 result = lhs < rhs;
@@ -1329,7 +1334,7 @@ var jsonata = (function() {
                 if(aa === bb) {
                     // both the same - move on to next term
                     continue;
-                } else if (aa < bb) {
+                } else if (atype === 'string' ? utils.compareStrings(aa, bb) < 0 : aa < bb) {
                     comp = -1;
                 } else {
                     comp = 1;
