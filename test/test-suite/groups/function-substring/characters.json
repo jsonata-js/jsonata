@@ -1,0 +1,74 @@
+[
+    {
+        "expr": "$substring('a😀bc', 1, 2)",
+        "dataset": null,
+        "bindings": {},
+        "result": "😀b"
+    },
+    {
+        "expr": "$substring('a😀b\\uD800c', -3)",
+        "dataset": null,
+        "bindings": {},
+        "result": "b\ud800c"
+    },
+    {
+        "expr": "$substring('\\uD800\\uDC00\\uD800', 1)",
+        "dataset": null,
+        "bindings": {},
+        "result": "\ud800"
+    },
+    {
+        "expr": "$substring('\\uDC00\\uD800a', 0, 2)",
+        "dataset": null,
+        "bindings": {},
+        "result": "\udc00\ud800"
+    },
+    {
+        "expr": "$substring('abcd', 1.5, 1.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": "bc"
+    },
+    {
+        "expr": "$substring('abcd', -1.5, 1)",
+        "dataset": null,
+        "bindings": {},
+        "result": ""
+    },
+    {
+        "expr": "$substring('abcd', -2.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": "cd"
+    },
+    {
+        "expr": "$substring('abcd', 2.7)",
+        "dataset": null,
+        "bindings": {},
+        "result": "cd"
+    },
+    {
+        "expr": "$substring('abcd', 5)",
+        "dataset": null,
+        "bindings": {},
+        "result": ""
+    },
+    {
+        "expr": "$substring('abcd', -10, 2)",
+        "dataset": null,
+        "bindings": {},
+        "result": "ab"
+    },
+    {
+        "expr": "$substring('abcd', 1, 10)",
+        "dataset": null,
+        "bindings": {},
+        "result": "bcd"
+    },
+    {
+        "expr": "$substring('abcd', -3, -1)",
+        "dataset": null,
+        "bindings": {},
+        "result": ""
+    }
+]
