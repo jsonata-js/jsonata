@@ -353,25 +353,27 @@ __Examples__
 ## `$base64encode()`
 __Signature:__ `$base64encode(str)`
 
-Converts an ASCII string to a base 64 representation. Each character in the string is treated as a byte of binary data. This requires that all characters in the string are in the 0x00 to 0xFF range, which includes all characters in URI encoded strings. Unicode characters outside of that range are not supported.
+Converts the string `str` to the base 64 encoding of its UTF-8 bytes.  An ASCII character is one byte, and any other character is two, three or four bytes.
 
 If `str` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `str`.  If `str` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__
 
 - `$base64encode("myuser:mypass")` => `"bXl1c2VyOm15cGFzcw=="`
+- `$base64encode("Grüße")` => `"R3LDvMOfZQ=="`
 
 
 ## `$base64decode()`
 __Signature:__ `$base64decode(str)`
 
-Converts base 64 encoded bytes to a string, using a UTF-8 Unicode codepage.
+Decodes the base 64 string `str` to bytes, and returns the string that those bytes encode in UTF-8.
 
 If `str` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `str`.  If `str` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__
 
 - `$base64decode("bXl1c2VyOm15cGFzcw==")` => `"myuser:mypass"`
+- `$base64decode("44OB44O844K6")` => `"チーズ"`
 
 ## `$encodeUrlComponent()`
 __Signature:__ `$encodeUrlComponent(str)`
