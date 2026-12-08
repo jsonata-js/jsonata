@@ -1,3 +1,8 @@
+#### 2.3.2 Maintenance Release
+
+Security and robustness:
+- `$pad` makes exactly the padding it needs, and `$length` and `$substring` count characters without making an array of them, so that a long pad string or a long string can't exhaust memory and stop the process (GHSA-5x6m-5jx3-q68p)
+
 #### 2.3.1 Maintenance Release
 
 Security and robustness:
