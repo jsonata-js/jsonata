@@ -69,7 +69,7 @@ __Signature:__ `$substringBefore(str, chars)`
 
 Returns the substring before the first occurrence of the character sequence `chars` in `str`.  If `str` does not contain `chars`, then this function returns `str`.
 
-If `str` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `str`.  If `str` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `str` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `str`.  If `str` or `chars` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 It is an error if `str` or `chars` is not a string ([T0410](errors#t0410)).
 
@@ -82,7 +82,7 @@ __Signature:__ `$substringAfter(str, chars)`
 
 Returns the substring after the first occurrence of the character sequence `chars` in `str`.  If `str` does not contain `chars`, then this function returns `str`.
 
-If `str` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `str`.  If `str` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `str` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `str`.  If `str` or `chars` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 It is an error if `str` or `chars` is not a string ([T0410](errors#t0410)).
 
@@ -270,11 +270,11 @@ The `replacement` parameter can either be a string or a function.  If it is a st
 - If the first digit after the `$` is greater than the number of captured groups, then the `$` and that digit are replaced by the empty string.
 - A literal `$` character must be written as `$$` in the `replacement` string.  A `$` that is not followed by a digit or another `$` is copied unchanged.
 
-If the `replacement` parameter is a function, then it is invoked for each match of the `pattern` regex.  The `replacement` function must take a single parameter, the match object described for [`$match()`](#match), with the fields `match`, `index` and `groups`, and must return a string.  It is an error if it returns a value that isn't a string ([D3012](errors#d3012)).
+If the `replacement` parameter is a function, then it is invoked for each match of the `pattern`, whether it is a string or a regex.  The `replacement` function must take a single parameter, the match object described for [`$match()`](#match), with the fields `match`, `index` and `groups` (which is empty if `pattern` is a string), and must return a string.  It is an error if it returns a value that isn't a string ([D3012](errors#d3012)).
 
 The optional `limit` parameter is a number that specifies the maximum number of replacements to make before stopping.  The remainder of the input beyond this limit will be copied to the output unchanged.  If `limit` is 0, `str` is returned unchanged.  It is an error if `limit` is negative ([D3011](errors#d3011)).
 
-If `str` is not specified (i.e. this function is invoked with only `pattern` and `replacement`, or with `pattern`, `replacement` and `limit`), then the context value is used as the value of `str`.  If `str` or `pattern` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `str` is not specified (i.e. this function is invoked with only `pattern` and `replacement`, or with `pattern`, `replacement` and `limit`), then the context value is used as the value of `str`.  If `str`, `pattern` or `replacement` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 It is an error if `str` is not a string, or if `limit` is not a number ([T0410](errors#t0410)).
 
@@ -323,6 +323,11 @@ __Examples__
   <div class="jsonata-ex">
     <div>$replace("2026-12-04", /\d/, function($m) { $m.index &lt; 4 ? $m.match : "#" })</div>
     <div>"2026-##-##"</div>
+  </div>
+
+  <div class="jsonata-ex">
+    <div>$replace("abcb", "b", function($m) { "[" & $m.index & "]" })</div>
+    <div>"a[1]c[3]"</div>
   </div>
 
 

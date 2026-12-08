@@ -167,7 +167,7 @@ Each value in the input object is passed in as the first parameter in the suppli
 
 If `object` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `object`.  If `object` is undefined (e.g. a path that matches nothing), then this function returns undefined.  If no key/value pairs satisfy the predicate, then this function returns undefined, rather than an empty object.
 
-It is an error if `object` is not an object ([T0410](errors#t0410)).
+It is an error if `object` is not an object, or if `function` is not given ([T0410](errors#t0410)).
 
 __Examples__
 - `$sift({"a": 1, "b": 0}, $boolean)` => `{"a": 1}`
