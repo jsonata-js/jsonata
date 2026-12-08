@@ -570,7 +570,7 @@ For example, `$formatBase(100, 1)`.
 
 `The argument of the toMillis function must be an ISO 8601 formatted timestamp. Given {{value}}`
 
-For example, `$toMillis("yesterday")`.
+The timestamp isn't in the ISO 8601 format, or its date or time doesn't exist, as in `$toMillis("2018-02-30")`. For example, `$toMillis("yesterday")`.
 
 ### D3120
 
@@ -661,3 +661,9 @@ For example, `$decodeUrl("%")`.
 `A width modifier in a date/time picture string cannot be greater than 100: {{value}}`
 
 For example, `$fromMillis(0, "[Y,101]")`.
+
+### D3143
+
+`The timezone must be in the format ±HHMM or ±HH:MM, with hours from 00 to 23 and minutes from 00 to 59: {{value}}`
+
+The timezone argument of `$fromMillis()` or `$now()` isn't in the format ±HHMM or ±HH:MM. For example, `$fromMillis(0, "[H01]", "Z")`.
