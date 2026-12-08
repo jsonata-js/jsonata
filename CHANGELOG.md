@@ -1,3 +1,8 @@
+#### 1.8.13 Maintenance Release
+
+Backport of the `$pad` fix from 2.3.2:
+- `$pad` makes exactly the padding it needs, and `$length` and `$substring` count characters without making an array of them, so that a long pad string or a long string can't exhaust memory and stop the process (GHSA-5x6m-5jx3-q68p)
+
 #### 1.8.12 Maintenance Release
 
 Backport of the remaining transform hardening from 2.3.0, and of the `$spread` fix from 2.3.1:
