@@ -390,7 +390,7 @@ An object constructor tried to set one of the keys that JSONata uses to mark fun
 
 `The location in a transform expression can only match objects in the copy that is being transformed`
 
-A transform's location matched an object that isn't part of the copy being transformed, such as the value of a variable. For example, `($o := {"b": {}}; {"a": $o} ~> |$o.b|{"c": 1}|)`.
+A transform's location matched an object that isn't part of the copy being transformed, such as the value of a variable, or a value that isn't an object, such as a string, when the update sets a property on it. For example, `($o := {"b": {}}; {"a": $o} ~> |$o.b|{"c": 1}|)`.
 
 ### D2005
 
