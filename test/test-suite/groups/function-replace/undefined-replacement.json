@@ -1,0 +1,16 @@
+[
+    {
+        "description": "an undefined replacement gives undefined, rather than inserting the text undefined",
+        "expr": "$replace('xundefinedy', 'd', nothing)",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "an undefined replacement gives undefined with a regex",
+        "expr": "$replace('abc', /b/, nothing)",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    }
+]

@@ -238,7 +238,7 @@ const functions = (() => {
      */
     function substringBefore(str, chars) {
         // undefined inputs always return undefined
-        if (typeof str === 'undefined') {
+        if (typeof str === 'undefined' || typeof chars === 'undefined') {
             return undefined;
         }
 
@@ -258,7 +258,7 @@ const functions = (() => {
      */
     function substringAfter(str, chars) {
         // undefined inputs always return undefined
-        if (typeof str === 'undefined') {
+        if (typeof str === 'undefined' || typeof chars === 'undefined') {
             return undefined;
         }
 
@@ -392,7 +392,8 @@ const functions = (() => {
         if(isPromise(result)) {
             result = await result;
         }
-        if(result && !(typeof result.start === 'number' || result.end === 'number' || Array.isArray(result.groups) || isFunction(result.next))) {
+        if(typeof result !== 'undefined' && !(result !== null && typeof result.match === 'string' && typeof result.start === 'number' &&
+            typeof result.end === 'number' && Array.isArray(result.groups) && isFunction(result.next))) {
             // the matcher function didn't return the correct structure
             throw {
                 code: "T1010",
@@ -480,7 +481,7 @@ const functions = (() => {
      */
     async function replace(str, pattern, replacement, limit) {
         // undefined inputs always return undefined
-        if (typeof str === 'undefined' || typeof pattern === 'undefined') {
+        if (typeof str === 'undefined' || typeof pattern === 'undefined' || typeof replacement === 'undefined') {
             return undefined;
         }
 
@@ -569,7 +570,19 @@ const functions = (() => {
                 var index = str.indexOf(pattern, position);
                 while (index !== -1 && (typeof limit === 'undefined' || count < limit)) {
                     result += str.substring(position, index);
-                    result += replacement;
+                    if (typeof replacement === 'string') {
+                        result += replacement;
+                    } else {
+                        var substitute = await replacer.apply(self, [{match: pattern, index: index, groups: []}]);
+                        if (typeof substitute !== 'string') {
+                            throw {
+                                code: "D3012",
+                                stack: (new Error()).stack,
+                                value: substitute
+                            };
+                        }
+                        result += substitute;
+                    }
                     position = index + pattern.length;
                     count++;
                     index = str.indexOf(pattern, position);

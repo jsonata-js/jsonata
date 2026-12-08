@@ -1,0 +1,9 @@
+[
+    {
+        "description": "an undefined chars gives undefined, rather than searching for the text undefined",
+        "expr": "$substringBefore('xundefinedy', nothing)",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    }
+]

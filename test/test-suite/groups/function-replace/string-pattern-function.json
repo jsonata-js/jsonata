@@ -1,0 +1,30 @@
+[
+    {
+        "description": "a function replacement is called for each occurrence of a string pattern, with the match and its index",
+        "expr": "$replace('abcb', 'b', function($m) { '[' & $m.match & $string($m.index) & ']' })",
+        "dataset": null,
+        "bindings": {},
+        "result": "a[b1]c[b3]"
+    },
+    {
+        "description": "a string pattern has no groups",
+        "expr": "$replace('abcb', 'b', function($m) { $string($count($m.groups)) })",
+        "dataset": null,
+        "bindings": {},
+        "result": "a0c0"
+    },
+    {
+        "description": "the limit applies to a function replacement with a string pattern",
+        "expr": "$replace('abcb', 'b', function($m) { 'x' }, 1)",
+        "dataset": null,
+        "bindings": {},
+        "result": "axcb"
+    },
+    {
+        "description": "a function replacement must return a string with a string pattern too",
+        "expr": "$replace('abcb', 'b', function($m) { 5 })",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3012"
+    }
+]
