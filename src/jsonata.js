@@ -417,6 +417,9 @@ var jsonata = (function() {
      */
     async function evaluateFilter(predicate, input, environment, chained) {
         var results = environment.base.createSequence();
+        if (typeof input === 'undefined') {
+            return results;
+        }
         if( input && input.tupleStream) {
             results.tupleStream = true;
         }
@@ -568,9 +571,17 @@ var jsonata = (function() {
         switch (expr.value) {
             case '-':
                 result = await evaluate(expr.expression, input, environment);
+                var numeric;
+                try {
+                    numeric = typeof result !== 'undefined' && isNumeric(result);
+                } catch (err) {
+                    err.position = expr.position;
+                    err.token = expr.value;
+                    throw err;
+                }
                 if(typeof result === 'undefined') {
                     result = undefined;
-                } else if (isNumeric(result)) {
+                } else if (numeric) {
                     result = -result;
                 } else {
                     throw {
@@ -996,12 +1007,11 @@ var jsonata = (function() {
         };
         // group the input sequence by 'key' expression
         if (!Array.isArray(input)) {
-            options: environment.base.options,
             input = focus.createSequence(input);
         }
         // if the array is empty, add an undefined entry to enable literal JSON object to be generated
-        if (input.length === 0 && !reduce) {
-            input.push(undefined);
+        if (input.length === 0) {
+            input.push(reduce ? {'@': undefined} : undefined);
         }
 
         for(var itemIndex = 0; itemIndex < input.length; itemIndex++) {
@@ -1473,6 +1483,13 @@ var jsonata = (function() {
                                 stack: (new Error()).stack,
                                 position: expr.update.position,
                                 value: isFunction(update) ? undefined : update
+                            };
+                        }
+                        if (Object(match) !== match && utils.keys(update).length > 0) {
+                            throw {
+                                code: "D1014",
+                                stack: (new Error()).stack,
+                                position: expr.position
                             };
                         }
                         // merge the update.  A property named __proto__ is set with defineProperty so that it
@@ -2159,7 +2176,7 @@ var jsonata = (function() {
         "T0410": "Argument {{index}} of function {{token}} does not match function signature",
         "T0411": "Context value is not a compatible type with argument {{index}} of function {{token}}",
         "T0412": "Argument {{index}} of function {{token}} must be an array of {{type}}",
-        "D1001": "Number out of range: {{value}}",
+        "D1001": "Number out of range: {{{value}}}",
         "D1002": "Cannot negate a non-numeric value: {{value}}",
         "T1003": "Key in object structure must evaluate to a string; got: {{value}}",
         "D1004": "Regular expression matches zero length string",

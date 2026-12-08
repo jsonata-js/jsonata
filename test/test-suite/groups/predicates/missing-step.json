@@ -1,0 +1,40 @@
+[
+    {
+        "description": "a predicate after a step that matches nothing in one of the objects adds nothing",
+        "expr": "[{'a': 1}, {}].a[true]",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "description": "so it is not counted",
+        "expr": "$count([{'a': 1}, {}].a[true])",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "description": "with an array in the other object",
+        "expr": "[{'a': [1, 2]}, {}].a[true]",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            1,
+            2
+        ]
+    },
+    {
+        "description": "with an index binding",
+        "expr": "[{'a': 1}, {}]#$i.a[true]",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "description": "a predicate on an undefined variable is undefined",
+        "expr": "$x[true]",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    }
+]

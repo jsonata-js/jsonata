@@ -1,0 +1,20 @@
+[
+    {
+        "description": "a group-by over nothing with a binding makes an object of its literal keys",
+        "expr": "[1][false]#$i{'a': 1}",
+        "dataset": null,
+        "bindings": {},
+        "result": {
+            "a": 1
+        }
+    },
+    {
+        "description": "as it does without a binding",
+        "expr": "[1][false]{'a': 1}",
+        "dataset": null,
+        "bindings": {},
+        "result": {
+            "a": 1
+        }
+    }
+]
