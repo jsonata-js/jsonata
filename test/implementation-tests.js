@@ -1096,6 +1096,19 @@ describe("Security backports from 2.3.0", () => {
     });
 });
 
+describe("Tests of the memory that $pad uses", function() {
+    this.timeout(10000);
+
+    it("makes exactly the padding it needs from a pad string of several characters", async () => {
+        const start = Date.now();
+        const padded = await jsonata("$pad('', 10000000, 'ABCDEFGHIJKLMNO')").evaluate({});
+        expect(padded.length).to.equal(10000000);
+        expect(padded.slice(0, 3)).to.equal('ABC');
+        expect(padded.slice(-3)).to.equal('HIJ');
+        expect(Date.now() - start).to.be.below(1000);
+    });
+});
+
 describe("Test that yield platform specific results", () => {
     // Platform specific
     describe("$sqrt(10) * $sqrt(10)", function() {
