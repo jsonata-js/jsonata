@@ -29,6 +29,7 @@ var jsonata = (function() {
     var isArrayOfNumbers = utils.isArrayOfNumbers;
     var isSequence = utils.isSequence;
     var isFunction = utils.isFunction;
+    var anonymousFunction = Symbol('anonymous function');
     var isLambda = utils.isLambda;
     var isIterable = utils.isIterable;
     var isPromise = utils.isPromise;
@@ -487,7 +488,7 @@ var jsonata = (function() {
                 if (typeof err.position === 'undefined') {
                     err.position = expr.position;
                 }
-                if (typeof err.token === 'undefined') {
+                if (typeof err.token === 'undefined' && err[anonymousFunction] !== true) {
                     err.token = op;
                 }
                 throw err;
@@ -1150,6 +1151,9 @@ var jsonata = (function() {
         // The RHS is the expression to evaluate
         // The LHS is the name of the variable to bind to - should be a VARIABLE token (enforced by parser)
         var value = await evaluate(expr.rhs, input, environment);
+        if (isLambda(value) && typeof value.token === 'undefined') {
+            value.token = expr.lhs.value;
+        }
         environment.bind(expr.lhs.value, value);
         return value;
     }
@@ -1497,7 +1501,9 @@ var jsonata = (function() {
             return result;
         };
 
-        return defineFunction(transformer, '<(oa):o>');
+        var transform = defineFunction(transformer, '<(oa):o>');
+        transform.token = 'transform';
+        return transform;
     }
 
     var chainAST = parser('function($f, $g) { function($x){ $g($f($x)) } }');
@@ -1528,18 +1534,44 @@ var jsonata = (function() {
                 };
             }
 
-            if(isFunction(lhs)) {
-                // this is function chaining (func1 ~> func2)
-                // λ($f, $g) { λ($x){ $g($f($x)) } }
-                var chain = await evaluate(chainAST, null, environment);
-                result = await apply(chain, [lhs, func], null, environment);
-            } else {
-                result = await apply(func, [lhs], null, environment);
+            try {
+                if(isFunction(lhs)) {
+                    // this is function chaining (func1 ~> func2)
+                    // λ($f, $g) { λ($x){ $g($f($x)) } }
+                    var chain = await evaluate(chainAST, null, environment);
+                    result = await apply(chain, [lhs, func], null, environment);
+                } else {
+                    result = await apply(func, [lhs], null, environment);
+                }
+            } catch (err) {
+                if (typeof err.position === 'undefined') {
+                    err.position = expr.position;
+                }
+                throw err;
             }
 
         }
 
         return result;
+    }
+
+    /**
+     * The name that a function call invokes, if the procedure is a name or a literal rather than another expression
+     * @param {Object} procedure - The procedure of the function call
+     * @returns {*} The name, or undefined
+     */
+    function procedureName(procedure) {
+        switch (procedure.type) {
+            case 'path':
+                return procedure.steps[0].value;
+            case 'variable':
+            case 'string':
+            case 'number':
+            case 'value':
+                return procedure.value;
+            default:
+                return undefined;
+        }
     }
 
     /**
@@ -1588,11 +1620,12 @@ var jsonata = (function() {
             }
         }
         // apply the procedure
-        var procName = expr.procedure.type === 'path' ? expr.procedure.steps[0].value : expr.procedure.value;
+        var procName = procedureName(expr.procedure);
         try {
             if(typeof proc === 'object') {
-                proc.token = procName;
-                proc.position = expr.position;
+                if (proc._jsonata_function !== true && typeof procName !== 'undefined') {
+                    proc.token = procName;
+                }
             }
             result = await apply(proc, evaluatedArgs, input, environment);
         } catch (err) {
@@ -1600,7 +1633,7 @@ var jsonata = (function() {
                 // add the position field to the error
                 err.position = expr.position;
             }
-            if (!err.token) {
+            if (!err.token && err[anonymousFunction] !== true) {
                 // and the function identifier
                 err.token = procName;
             }
@@ -1624,17 +1657,43 @@ var jsonata = (function() {
             // trampoline loop - this gets invoked as a result of tail-call optimization
             // the function returned a tail-call thunk
             // unpack it, evaluate its arguments, and apply the tail call
-            var next = await evaluate(result.body.procedure, result.input, result.environment);
-            if(result.body.procedure.type === 'variable') {
-                next.token = result.body.procedure.value;
+            var procedure = result.body.procedure;
+            var next = await evaluate(procedure, result.input, result.environment);
+            if (typeof next === 'undefined' && procedure.type === 'path' && result.environment.lookup(procedure.steps[0].value)) {
+                throw {
+                    code: "T1005",
+                    stack: (new Error()).stack,
+                    position: result.body.position,
+                    token: procedure.steps[0].value
+                };
             }
-            next.position = result.body.procedure.position;
+            var callable = isFunction(next);
+            if (callable) {
+                if(procedure.type === 'variable' && next._jsonata_function !== true) {
+                    next.token = procedure.value;
+                }
+            }
             var evaluatedArgs = [];
             for(var ii = 0; ii < result.body.arguments.length; ii++) {
                 evaluatedArgs.push(await evaluate(result.body.arguments[ii], result.input, result.environment));
             }
+            if (!callable) {
+                throw {
+                    code: "T1006",
+                    stack: (new Error()).stack,
+                    position: result.body.position,
+                    token: procedureName(procedure)
+                };
+            }
 
-            result = await applyInner(next, evaluatedArgs, input, environment);
+            try {
+                result = await applyInner(next, evaluatedArgs, input, environment);
+            } catch (err) {
+                if (typeof err.position === 'undefined') {
+                    err.position = procedure.position;
+                }
+                throw err;
+            }
         }
         return result;
     }
@@ -1691,10 +1750,13 @@ var jsonata = (function() {
             }
         } catch(err) {
             if(proc) {
-                if (typeof err.token == 'undefined' && typeof proc.token !== 'undefined') {
-                    err.token = proc.token;
+                if (typeof err.token == 'undefined' && err[anonymousFunction] !== true) {
+                    if (typeof proc.token !== 'undefined') {
+                        err.token = proc.token;
+                    } else if (isLambda(proc)) {
+                        err[anonymousFunction] = true;
+                    }
                 }
-                err.position = proc.position || err.position;
             }
             throw err;
         }
@@ -1989,6 +2051,9 @@ var jsonata = (function() {
         var bindings = Object.create(null);
         const newFrame = {
             bind: function (name, value) {
+                if (value && value._jsonata_function === true && typeof value.token === 'undefined') {
+                    value.token = name;
+                }
                 bindings[name] = value;
             },
             lookup: function (name) {
@@ -2218,6 +2283,9 @@ var jsonata = (function() {
     function populateMessage(err) {
         var template = errorCodes[err.code];
         if(typeof template !== 'undefined') {
+            if (typeof err.token === 'undefined') {
+                template = template.replace('function {{token}}', 'an anonymous function');
+            }
             // if there are any handlebars, replace them with the field references
             // triple braces - replace with value
             // double braces - replace with json stringified value

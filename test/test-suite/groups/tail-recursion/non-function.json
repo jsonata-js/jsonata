@@ -1,0 +1,98 @@
+[
+    {
+        "description": "a tail call to an undefined variable is an error, as a direct call is",
+        "expr": "($f := function() { $nothing() }; $f())",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T1006",
+            "token": "nothing",
+            "position": 29
+        }
+    },
+    {
+        "description": "and so is a tail call to a number",
+        "expr": "($x := 5; $f := function() { $x() }; $f())",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T1006",
+            "token": "x",
+            "position": 32
+        }
+    },
+    {
+        "description": "or to a string",
+        "expr": "($f := function() { 'a'() }; $f())",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T1006",
+            "token": "a",
+            "position": 24
+        }
+    },
+    {
+        "description": "or to a field of the input",
+        "expr": "($f := function() { nothing() }; $f())",
+        "data": {
+            "nothing": 1
+        },
+        "bindings": {},
+        "error": {
+            "code": "T1006",
+            "token": "nothing",
+            "position": 28
+        }
+    },
+    {
+        "description": "or to a name that is neither a field nor a variable",
+        "expr": "($f := function() { nothingatall() }; $f())",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T1006",
+            "token": "nothingatall",
+            "position": 33
+        }
+    },
+    {
+        "description": "a tail call to the name of a variable without its $ suggests the variable",
+        "expr": "($f := function() { sum() }; $f())",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T1005",
+            "token": "sum",
+            "position": 24
+        }
+    },
+    {
+        "description": "including at the end of a recursion",
+        "expr": "($f := function($n) { $n = 0 ? $g() : $f($n - 1) }; $f(3))",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T1006",
+            "token": "g",
+            "position": 34
+        }
+    },
+    {
+        "description": "the arguments are evaluated first",
+        "expr": "($f := function() { $nothing($error('first')) }; $f())",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D3137",
+            "token": "error"
+        }
+    },
+    {
+        "description": "a tail call to a function is unchanged",
+        "expr": "($f := function() { $string(1) }; $f())",
+        "dataset": null,
+        "bindings": {},
+        "result": "1"
+    }
+]

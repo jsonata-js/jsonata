@@ -1,0 +1,35 @@
+[
+    {
+        "description": "an error in the function names the function, not $map",
+        "expr": "$map([1], $uppercase)",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "uppercase",
+            "index": 1
+        }
+    },
+    {
+        "description": "a built-in function bound to another name is named by its own name",
+        "expr": "($b := $boolean; $b(1, 2))",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "boolean",
+            "index": 2
+        }
+    },
+    {
+        "description": "and so is one called by another name in a tail call",
+        "expr": "($b := $boolean; $f := function() { $b(1, 2) }; $f())",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "boolean",
+            "index": 2
+        }
+    }
+]

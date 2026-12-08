@@ -342,6 +342,40 @@ describe("Tests that use the $clone() function", () => {
     });
 });
 
+describe("Tests that an error names the function it comes from, whatever was evaluated before", () => {
+    it("names the comparator of $sort after an expression has called it by another name", async () => {
+        await expect(jsonata('($b := $boolean; $b(1, 2))').evaluate({})).to.be.rejected;
+        let error;
+        try {
+            await jsonata('$sort([3, 1, 2], $boolean)').evaluate({});
+        } catch (err) {
+            error = err;
+        }
+        expect(error.token).to.equal('boolean');
+    });
+
+    it("gives an error the position of its own call when another evaluation calls the same function meanwhile", async () => {
+        const wait = ms => () => new Promise(resolve => setTimeout(resolve, ms));
+        // $single raises D3138 after awaiting its callbacks, while the second evaluation calls $single elsewhere
+        const first = jsonata('$single([1, 2], function($v) { ($w(); true) })').evaluate(null, {w: wait(20)});
+        const second = jsonata('($w(); 1 + $single([5]))').evaluate(null, {w: wait(5)});
+        const [error, result] = await Promise.all([first.then(() => undefined, err => err), second]);
+        expect(result).to.equal(6);
+        expect(error).to.deep.contain({code: "D3138", position: 8});
+    });
+
+    it("names the comparator of $sort after an expression has called it by another name in a tail call", async () => {
+        await expect(jsonata('($b := $boolean; $f := function() { $b(1, 2) }; $f())').evaluate({})).to.be.rejected;
+        let error;
+        try {
+            await jsonata('$sort([3, 1, 2], $boolean)').evaluate({});
+        } catch (err) {
+            error = err;
+        }
+        expect(error.token).to.equal('boolean');
+    });
+});
+
 describe("Tests that bind Javascript functions", () => {
     // These involve binding of functions
     describe("Override implementation of $now()", function() {
