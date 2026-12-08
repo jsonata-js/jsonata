@@ -1,0 +1,44 @@
+[
+    {
+        "description": "a hexadecimal number followed by other characters is not a number",
+        "expr": "$number('0x12xyz')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3030"
+    },
+    {
+        "description": "a binary number after other characters is not a number",
+        "expr": "$number('abc0b1')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3030"
+    },
+    {
+        "description": "an octal number followed by other characters is not a number",
+        "expr": "$number('0o17x')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3030"
+    },
+    {
+        "description": "a hexadecimal number",
+        "expr": "$number('0x1F')",
+        "dataset": null,
+        "bindings": {},
+        "result": 31
+    },
+    {
+        "description": "an octal number",
+        "expr": "$number('0o17')",
+        "dataset": null,
+        "bindings": {},
+        "result": 15
+    },
+    {
+        "description": "a binary number",
+        "expr": "$number('0b101')",
+        "dataset": null,
+        "bindings": {},
+        "result": 5
+    }
+]

@@ -1255,7 +1255,12 @@ const functions = (() => {
 
         }
 
-        var result = value.toString(radix);
+        var result;
+        if (radix === 10) {
+            result = (value < 0 ? '-' : '') + utils.decimalDigitsToString(utils.decimalDigits(value), 0);
+        } else {
+            result = value.toString(radix);
+        }
 
         return result;
     }
@@ -1278,7 +1283,7 @@ const functions = (() => {
             result = arg;
         } else if (typeof arg === 'string' && /^-?[0-9]+(\.[0-9]+)?([Ee][-+]?[0-9]+)?$/.test(arg) && !isNaN(parseFloat(arg)) && isFinite(arg)) {
             result = parseFloat(arg);
-        } else if (typeof arg === 'string' && /^(0[xX][0-9A-Fa-f]+)|(0[oO][0-7]+)|(0[bB][0-1]+)$/.test(arg)) {
+        } else if (typeof arg === 'string' && /^(0[xX][0-9A-Fa-f]+|0[oO][0-7]+|0[bB][0-1]+)$/.test(arg)) {
             result = Number(arg);
         } else if (arg === true) {
             // boolean true casts to 1
@@ -1362,6 +1367,10 @@ const functions = (() => {
             return undefined;
         }
 
+        if (typeof precision !== 'undefined') {
+            precision = precision < 0 ? Math.ceil(precision) : Math.floor(precision);
+        }
+        var original = arg;
         if (precision) {
             // shift the decimal place - this needs to be done in a string since multiplying
             // by a power of ten can introduce floating point precision errors which mess up
@@ -1370,7 +1379,10 @@ const functions = (() => {
             // Shift
             var value = arg.toString().split('e');
             arg = +(value[0] + 'e' + (value[1] ? (+value[1] + precision) : precision));
-
+            if (!isFinite(arg)) {
+                // the number has no digits that far after the decimal point
+                return original;
+            }
         }
 
         // round up to nearest int
@@ -1430,7 +1442,7 @@ const functions = (() => {
         var result;
 
         // undefined inputs always return undefined
-        if (typeof arg === 'undefined') {
+        if (typeof arg === 'undefined' || typeof exp === 'undefined') {
             return undefined;
         }
 

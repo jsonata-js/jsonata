@@ -1,0 +1,51 @@
+[
+    {
+        "description": "a precision that is not an integer is truncated",
+        "expr": "$round(123.456, 1.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": 123.5
+    },
+    {
+        "description": "a negative precision that is not an integer is truncated",
+        "expr": "$round(123.456, -1.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": 120
+    },
+    {
+        "description": "a precision truncated to 0 rounds to an integer",
+        "expr": "$round(123.456, 0.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": 123
+    },
+    {
+        "description": "a precision beyond the digits of the number leaves it as it is",
+        "expr": "$round(123.456, 400)",
+        "dataset": null,
+        "bindings": {},
+        "result": 123.456
+    },
+    {
+        "description": "a precision beyond the digits of a negative number leaves it as it is",
+        "expr": "$round(-123.456, 400)",
+        "dataset": null,
+        "bindings": {},
+        "result": -123.456
+    },
+    {
+        "description": "a large negative precision rounds to 0",
+        "expr": "$round(123.456, -400)",
+        "dataset": null,
+        "bindings": {},
+        "result": 0
+    },
+    {
+        "description": "a large number has no digits after the decimal point",
+        "expr": "$round(1e300, 10)",
+        "dataset": null,
+        "bindings": {},
+        "result": 1e+300
+    }
+]

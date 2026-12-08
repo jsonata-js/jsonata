@@ -1,0 +1,100 @@
+[
+    {
+        "description": "digits followed by a letter are not a decimal number",
+        "expr": "$parseInteger('12x', '0')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "letters are not a decimal number",
+        "expr": "$parseInteger('abc', '0')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "an empty string is not a decimal number",
+        "expr": "$parseInteger('', '0')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "a negative decimal number",
+        "expr": "$parseInteger('-12', '0')",
+        "dataset": null,
+        "bindings": {},
+        "result": -12
+    },
+    {
+        "description": "an ordinal number needs its suffix",
+        "expr": "$parseInteger('123', '0;o')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "the suffix of an ordinal number can be in either case",
+        "expr": "$parseInteger('123RD', '0;o')",
+        "dataset": null,
+        "bindings": {},
+        "result": 123
+    },
+    {
+        "description": "digits are not letters",
+        "expr": "$parseInteger('12', 'a')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "letters are read in either case",
+        "expr": "$parseInteger('abc', 'A')",
+        "dataset": null,
+        "bindings": {},
+        "result": 731
+    },
+    {
+        "description": "letters are read in either case, with a lower case picture",
+        "expr": "$parseInteger('ABC', 'a')",
+        "dataset": null,
+        "bindings": {},
+        "result": 731
+    },
+    {
+        "description": "zero is formatted in letters as an empty string",
+        "expr": "$parseInteger('', 'A')",
+        "dataset": null,
+        "bindings": {},
+        "result": 0
+    },
+    {
+        "description": "roman numerals are read in either case",
+        "expr": "$parseInteger('mcm', 'I')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1900
+    },
+    {
+        "description": "roman numerals are read in either case, with a lower case picture",
+        "expr": "$parseInteger('MCM', 'i')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1900
+    },
+    {
+        "description": "Z is not a roman numeral",
+        "expr": "$parseInteger('MCMZ', 'I')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "every word must be part of a number",
+        "expr": "$parseInteger('twelve foo', 'w')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    }
+]

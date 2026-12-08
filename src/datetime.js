@@ -1576,9 +1576,52 @@ const dateTime = (function () {
 
         const formatSpec = analyseIntegerPicture(picture);
         const matchSpec = generateMatcher(formatSpec);
-        // TODO validate input using matchParts
-        const result = matchSpec.parse(value);
+        const text = integerText(value, formatSpec);
+        if (typeof text === 'undefined') {
+            return undefined;
+        }
+        const result = matchSpec.parse(text);
+        if (result === Infinity || result === -Infinity) {
+            throw {
+                code: 'D1001',
+                stack: (new Error()).stack,
+                value: result
+            };
+        }
         return result;
+    }
+
+    /**
+     * Checks that a string is written in the format of an integer picture, and returns it as the parser of that format reads it
+     * @param {string} value - the string
+     * @param {Object} formatSpec - the analysed integer picture
+     * @returns {string|undefined} - the string, with letters and roman numerals in the case of the picture, or undefined if
+     * it isn't in the format of the picture
+     */
+    function integerText(value, formatSpec) {
+        switch (formatSpec.primary) {
+            case formats.LETTERS:
+            case formats.ROMAN: {
+                // letters and roman numerals are read in either case, and zero is formatted as an empty string
+                const text = formatSpec.case === tcase.UPPER ? value.toUpperCase() : value.toLowerCase();
+                const pattern = formatSpec.primary === formats.LETTERS ? /^[a-z]*$/i : /^[mdclxvi]*$/i;
+                return pattern.test(text) ? text : undefined;
+            }
+            case formats.WORDS:
+                return value.toLowerCase().split(/,\s|\sand\s|[\s\\-]/).every(word => word in wordValues) ? value : undefined;
+            default: {
+                // decimal digits, with any grouping separators, and the ordinal suffix if the picture has one
+                let digits = value;
+                if (formatSpec.ordinal) {
+                    if (ordinalSuffixes.indexOf(canonicalize(value.substring(value.length - 2))) === -1) {
+                        return undefined;
+                    }
+                    digits = value.substring(0, value.length - 2);
+                }
+                digits = toAsciiDigits(removeGroupingSeparators(digits, formatSpec), formatSpec.zeroCode);
+                return /^-?[0-9]+$/.test(digits) ? value : undefined;
+            }
+        }
     }
 
     /**
