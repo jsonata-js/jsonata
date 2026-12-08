@@ -1,0 +1,37 @@
+[
+    {
+        "description": "Z is a zero offset with the t modifier (#867)",
+        "expr": "$toMillis('2018-01-01T10:00:00Z', '[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01][Z01:01t]')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1514800800000
+    },
+    {
+        "description": "an offset is still read with the t modifier",
+        "expr": "$toMillis('2018-01-01T10:00:00+01:00', '[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01][Z01:01t]')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1514797200000
+    },
+    {
+        "description": "without the t modifier, Z is not a timezone",
+        "expr": "$toMillis('2018-01-01T10:00:00Z', '[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01][Z01:01]')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "Z is a zero offset for [z] with the t modifier",
+        "expr": "$toMillis('10:00 z', '[H01]:[m01] [z01:01t]') - $toMillis('10:00 GMT+01:00', '[H01]:[m01] [z01:01t]')",
+        "dataset": null,
+        "bindings": {},
+        "result": 3600000
+    },
+    {
+        "description": "what $fromMillis writes with the t modifier can be read back",
+        "expr": "( $p := '[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01][Z01:01t]'; $toMillis($fromMillis(1514800800000, $p), $p) )",
+        "dataset": null,
+        "bindings": {},
+        "result": 1514800800000
+    }
+]

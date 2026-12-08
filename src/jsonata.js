@@ -2206,7 +2206,8 @@ var jsonata = (function() {
         "D3139": "The $single() function expected exactly 1 matching result.  Instead it matched 0.",
         "D3140": "Malformed URL passed to ${{{functionName}}}(): {{value}}",
         "D3141": "{{{message}}}",
-        "D3142": "A width modifier in a date/time picture string cannot be greater than 100: {{value}}"
+        "D3142": "A width modifier in a date/time picture string cannot be greater than 100: {{value}}",
+        "D3143": "The timezone must be in the format \u00b1HHMM or \u00b1HH:MM, with hours from 00 to 23 and minutes from 00 to 59: {{value}}"
     };
 
     /**

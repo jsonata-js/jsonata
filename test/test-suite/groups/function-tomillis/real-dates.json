@@ -1,0 +1,149 @@
+[
+    {
+        "description": "a date and time without an offset is in UTC",
+        "expr": "$toMillis('2018-01-01T10:00:00')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1514800800000
+    },
+    {
+        "description": "with fractional seconds and without an offset, it is in UTC",
+        "expr": "$toMillis('2018-01-01T10:00:00.5')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1514800800500
+    },
+    {
+        "description": "an offset without a colon",
+        "expr": "$toMillis('2018-01-01T10:00:00+0100')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1514797200000
+    },
+    {
+        "description": "the 30th of February is not a date",
+        "expr": "$toMillis('2018-02-30')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3110"
+    },
+    {
+        "description": "there is no 13th month",
+        "expr": "$toMillis('2018-13-01')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3110"
+    },
+    {
+        "description": "there is no month 0 or day 0 (#740)",
+        "expr": "$toMillis('0000-00-00T00:00:00.000Z')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3110"
+    },
+    {
+        "description": "2018 is not a leap year",
+        "expr": "$toMillis('2018-02-29')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3110"
+    },
+    {
+        "description": "2016 is a leap year",
+        "expr": "$toMillis('2016-02-29')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1456704000000
+    },
+    {
+        "description": "1900 is not a leap year",
+        "expr": "$toMillis('1900-02-29')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3110"
+    },
+    {
+        "description": "2000 is a leap year",
+        "expr": "$toMillis('2000-02-29')",
+        "dataset": null,
+        "bindings": {},
+        "result": 951782400000
+    },
+    {
+        "description": "April has 30 days",
+        "expr": "$toMillis('2018-04-31')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3110"
+    },
+    {
+        "description": "24:00:00 is the end of the day",
+        "expr": "$toMillis('2018-01-01T24:00:00Z')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1514851200000
+    },
+    {
+        "description": "there is no hour 25",
+        "expr": "$toMillis('2018-01-01T25:00:00Z')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3110"
+    },
+    {
+        "description": "fractional seconds without a time",
+        "expr": "$toMillis('2018-01-01.5')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3110"
+    },
+    {
+        "description": "with a picture, a date that does not exist matches nothing",
+        "expr": "$toMillis('2018-13-01', '[Y0001]-[M01]-[D01]')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "with a picture, the 30th of February matches nothing",
+        "expr": "$toMillis('2018-02-30', '[Y0001]-[M01]-[D01]')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "with a picture, 24:00 is the end of the day",
+        "expr": "$toMillis('2018-02-28 24:00', '[Y0001]-[M01]-[D01] [H01]:[m01]')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1519862400000
+    },
+    {
+        "description": "with a picture, there is no 24:30",
+        "expr": "$toMillis('2018-02-28 24:30', '[Y0001]-[M01]-[D01] [H01]:[m01]')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "with a picture, there is no minute 60",
+        "expr": "$toMillis('2018-02-28 10:60', '[Y0001]-[M01]-[D01] [H01]:[m01]')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "a year has no 400th day",
+        "expr": "$toMillis('2018-400', '[Y0001]-[d001]')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "a leap year has a 366th day",
+        "expr": "$toMillis('2016-366', '[Y0001]-[d001]')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1483142400000
+    }
+]

@@ -1466,6 +1466,24 @@ describe("Test that yield platform specific results", () => {
     });
 });
 
+describe("Tests that $toMillis reads a timestamp without an offset in UTC, whatever the timezone of the host", () => {
+    it("gives the same result in New York and in Kolkata", async () => {
+        const timezone = process.env.TZ;
+        try {
+            for (const zone of ['America/New_York', 'Asia/Kolkata']) {
+                process.env.TZ = zone;
+                expect(await jsonata("$toMillis('2018-01-01T10:00:00')").evaluate({})).to.equal(Date.UTC(2018, 0, 1, 10));
+            }
+        } finally {
+            if (timezone === undefined) {
+                delete process.env.TZ;
+            } else {
+                process.env.TZ = timezone;
+            }
+        }
+    });
+});
+
 describe("Formatting numbers >= 1e21", () => {
     // JavaScript numbers are IEEE-754 doubles, and Number.prototype.toString()
     // switches to exponent notation from 1e21. These tests check that

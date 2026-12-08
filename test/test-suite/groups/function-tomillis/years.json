@@ -1,0 +1,58 @@
+[
+    {
+        "description": "a year read with four digits is that year",
+        "expr": "$fromMillis($toMillis('0050-01-01', '[Y0001]-[M01]-[D01]'))",
+        "dataset": null,
+        "bindings": {},
+        "result": "0050-01-01T00:00:00.000Z"
+    },
+    {
+        "description": "the same as without a picture",
+        "expr": "$toMillis('0050-01-01', '[Y0001]-[M01]-[D01]')",
+        "dataset": null,
+        "bindings": {},
+        "result": -60589296000000
+    },
+    {
+        "description": "year 4 is a leap year",
+        "expr": "$fromMillis($toMillis('0004-02-29', '[Y0001]-[M01]-[D01]'))",
+        "dataset": null,
+        "bindings": {},
+        "result": "0004-02-29T00:00:00.000Z"
+    },
+    {
+        "description": "year 0 is a leap year",
+        "expr": "$fromMillis($toMillis('0000-02-29', '[Y0001]-[M01]-[D01]'))",
+        "dataset": null,
+        "bindings": {},
+        "result": "0000-02-29T00:00:00.000Z"
+    },
+    {
+        "description": "a day of year 50",
+        "expr": "$fromMillis($toMillis('0050-032', '[Y0001]-[d001]'))",
+        "dataset": null,
+        "bindings": {},
+        "result": "0050-02-01T00:00:00.000Z"
+    },
+    {
+        "description": "a year read with three digits is that year",
+        "expr": "$fromMillis($toMillis('050', '[Y001]'))",
+        "dataset": null,
+        "bindings": {},
+        "result": "0050-01-01T00:00:00.000Z"
+    },
+    {
+        "description": "a year read with two digits is in 1900 to 1999",
+        "expr": "$fromMillis($toMillis('23-11-14', '[Y01]-[M01]-[D01]'))",
+        "dataset": null,
+        "bindings": {},
+        "result": "1923-11-14T00:00:00.000Z"
+    },
+    {
+        "description": "a year of 50 read with [Y] is 1950",
+        "expr": "$fromMillis($toMillis('50-01-01', '[Y]-[M01]-[D01]'))",
+        "dataset": null,
+        "bindings": {},
+        "result": "1950-01-01T00:00:00.000Z"
+    }
+]
