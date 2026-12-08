@@ -17,7 +17,6 @@ const functions = (() => {
     var isPromise = utils.isPromise;
     var getFunctionArity = utils.getFunctionArity;
     var deepEquals = utils.isDeepEqual;
-    var stringToArray = utils.stringToArray;
 
     /**
      * Sum function
@@ -151,22 +150,84 @@ const functions = (() => {
             return undefined;
         }
 
-        var strArray = stringToArray(str);
-        var strLength = strArray.length;
+        var strLength = codePointLength(str);
 
         if (strLength + start < 0) {
             start = 0;
         }
 
+        var end = strLength;
         if (typeof length !== 'undefined') {
             if (length <= 0) {
                 return '';
             }
-            var end = start >= 0 ? start + length : strLength + start + length;
-            return strArray.slice(start, end).join('');
+            end = start >= 0 ? start + length : strLength + start + length;
         }
 
-        return strArray.slice(start).join('');
+        var from = sliceIndex(start, strLength);
+        var to = sliceIndex(end, strLength);
+        return from < to ? codePointSubstring(str, from, to) : '';
+    }
+
+    /**
+     * Returns the index that Array.prototype.slice uses for a start or end argument
+     * @param {number} index - the argument, which counts back from the end if it is negative
+     * @param {number} length - the length of the array
+     * @returns {number} - the index, from 0 to the length
+     */
+    function sliceIndex(index, length) {
+        index = index < 0 ? Math.ceil(index) : Math.floor(index);
+        return index < 0 ? Math.max(length + index, 0) : Math.min(index, length);
+    }
+
+    /**
+     * Returns the number of UTF-16 code units taken by the character at a position in a string
+     * @param {string} str - the string
+     * @param {number} offset - the position, in code units, of the character
+     * @returns {number} - 2 if a surrogate pair starts at the position, otherwise 1
+     */
+    function charUnits(str, offset) {
+        var code = str.charCodeAt(offset);
+        if (code >= 0xD800 && code <= 0xDBFF) {
+            var next = str.charCodeAt(offset + 1);
+            if (next >= 0xDC00 && next <= 0xDFFF) {
+                return 2;
+            }
+        }
+        return 1;
+    }
+
+    /**
+     * Returns the number of characters (Unicode code points) in a string, counting an unpaired surrogate as a
+     * character, as iterating over the string does
+     * @param {string} str - the string
+     * @returns {number} - the number of characters
+     */
+    function codePointLength(str) {
+        var count = 0;
+        for (var offset = 0; offset < str.length; offset += charUnits(str, offset)) {
+            count++;
+        }
+        return count;
+    }
+
+    /**
+     * Returns the characters (Unicode code points) of a string from one index up to, but not including, another
+     * @param {string} str - the string
+     * @param {number} from - the index of the first character, at least 0
+     * @param {number} to - the index after the last character, greater than from and at most the number of characters
+     * @returns {string} - the characters
+     */
+    function codePointSubstring(str, from, to) {
+        var begin = 0;
+        var offset = 0;
+        for (var index = 0; index < to; index++) {
+            if (index === from) {
+                begin = offset;
+            }
+            offset += charUnits(str, offset);
+        }
+        return str.substring(begin, offset);
     }
 
     /**
@@ -248,7 +309,7 @@ const functions = (() => {
             return undefined;
         }
 
-        return stringToArray(str).length;
+        return codePointLength(str);
     }
 
     /**
@@ -306,10 +367,8 @@ const functions = (() => {
                     value: padLength
                 };
             }
-            var padding = (new Array(padLength + 1)).join(char);
-            if (char.length > 1) {
-                padding = substring(padding, 0, padLength);
-            }
+            var charLength = length(char);
+            var padding = char.repeat(Math.floor(padLength / charLength)) + substring(char, 0, padLength % charLength);
             if (width > 0) {
                 result = str + padding;
             } else {
