@@ -38,6 +38,8 @@ If `object` is not specified (i.e. this function is invoked with no arguments), 
 __Examples__
 - `$spread({"a": 1, "b": 2})` => `[{"a": 1}, {"b": 2}]`
 - `$spread([{"a": 1}, {"b": 2, "c": 3}])` => `[{"a": 1}, {"b": 2}, {"c": 3}]`
+- `$spread([{"a": 1}])` => `{"a": 1}`
+- `$spread([{"a": 1}])[]` => `[{"a": 1}]`
 - `$spread("Hello World")` => `"Hello World"`
 
 ## `$merge()`
