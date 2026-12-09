@@ -168,6 +168,12 @@ For example, `Phone^(type)@$p`.
 
 The [parent operator](path-operators#-parent) `%` can only be used in a path that has navigated down through the parent it refers to. For example, `%`.
 
+### S0219
+
+`The symbol {{token}} cannot follow a grouping expression in a step`
+
+A group-by must be the last part of a step, so it can't be followed by a [positional variable binding](path-operators#-positional-variable-binding) `#`, a [context variable binding](path-operators#-context-variable-binding) `@` or an [order-by](path-operators#---order-by) `^(...)`. To bind or sort the grouped object, put the step in parentheses, e.g. `([1, 2, 3]{"n": $})#$i`. For example, `[1, 2, 3]{"n": $}#$i`.
+
 ### S0301
 
 `Empty regular expressions are not allowed`

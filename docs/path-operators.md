@@ -100,7 +100,7 @@ The order-by operator binds less tightly than the map operator, so it sorts the 
 
 A [positional variable](#-positional-variable-binding) bound before an order-by keeps the position the item had before it was sorted; one bound directly after it gives the position in the sorted sequence.
 
-It is an error if some of the values of a sort expression are numbers and some are strings ([T2007](errors#t2007)), or if any value is of another type, such as a Boolean or `null` ([T2008](errors#t2008)).  It is also an error if a [context variable binding](#-context-variable-binding) follows an order-by ([S0216](errors#s0216)).
+It is an error if some of the values of a sort expression are numbers and some are strings ([T2007](errors#t2007)), or if any value is of another type, such as a Boolean or `null` ([T2008](errors#t2008)).  It is also an error if a [context variable binding](#-context-variable-binding) follows an order-by ([S0216](errors#s0216)), or if an order-by directly follows a [group-by](#---reduce) ([S0219](errors#s0219)).
 
 __Examples__
 
@@ -126,7 +126,7 @@ When there is more than one key/value pair, each pair groups the items separatel
 
 The reduce operator binds less tightly than the map operator, so it groups the result of the whole path to its left (see [Operator Precedence](operator-precedence)).  Placed directly after the map operator, as in `Phone.{type: number}`, the braces are an [object constructor](construction#object-constructors) instead, which creates one object for each context value.  The reduce step ends its path: a map operator after it starts a new path, which is applied to the grouped object.
 
-It is an error if a key isn't a string ([T1003](errors#t1003)), or if two different key/value pairs give the same key ([D1009](errors#d1009)).  It is also an error if a predicate ([S0209](errors#s0209)) or a second group-by ([S0210](errors#s0210)) directly follows the reduce step.
+It is an error if a key isn't a string ([T1003](errors#t1003)), or if two different key/value pairs give the same key ([D1009](errors#d1009)).  It is also an error if a predicate ([S0209](errors#s0209)), a second group-by ([S0210](errors#s0210)), a [positional](#-positional-variable-binding) or [context](#-context-variable-binding) variable binding, or an [order-by](#---order-by) ([S0219](errors#s0219)) directly follows the reduce step.  To filter, bind or sort the grouped object, put the path in parentheses, as in `(Phone{type: number})[0]`.
 
 __Examples__
 
@@ -195,7 +195,7 @@ The variable is available for use within subsequent stages of the path (e.g. wit
 
 On a step, the position counts the values that the step selected from one context value, starting again from 0 for the next one, so for a step that selects the items of an array it is each item's index in its array.  After a filter on the step, the position counts the values that remain for each context value.  An order-by sorts everything that the path has selected into one sequence, so after an order-by the position is in that sorted sequence.
 
-It is an error if the right side of `#` isn't a variable ([S0214](errors#s0214)).
+It is an error if the right side of `#` isn't a variable ([S0214](errors#s0214)), or if `#` directly follows a [group-by](#---reduce) ([S0219](errors#s0219)).
 
 __Examples__
 
@@ -229,7 +229,7 @@ For example, `library.loans@$l.books@$b[$l.isbn=$b.isbn]` returns the books that
 
 This operator can be used to perform data joins within a path because of its ability to do cross-referencing across objects.  A predicate or an order-by can follow the binding, as in `books@$b[$l.isbn=$b.isbn]` in the example below.
 
-`@` can only be used directly following a map stage, not a filter or order-by stage: it is an error if it follows a predicate ([S0215](errors#s0215)) or an order-by ([S0216](errors#s0216)).  It is also an error if its right side isn't a variable ([S0214](errors#s0214)).
+`@` can only be used directly following a map stage, not a filter or order-by stage: it is an error if it follows a predicate ([S0215](errors#s0215)), an order-by ([S0216](errors#s0216)) or a [group-by](#---reduce) ([S0219](errors#s0219)).  It is also an error if its right side isn't a variable ([S0214](errors#s0214)).
 
 __Examples__
 
