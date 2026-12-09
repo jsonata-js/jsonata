@@ -1,0 +1,63 @@
+[
+    {
+        "description": "a limit that is not an integer is truncated, with a string separator",
+        "expr": "$split('a,b,c,d', ',', 2.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "a",
+            "b"
+        ]
+    },
+    {
+        "description": "and with a regex",
+        "expr": "$split('a,b,c,d', /,/, 2.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "a",
+            "b"
+        ]
+    },
+    {
+        "description": "a limit below 1 gives no pieces, with a string separator",
+        "expr": "$split('a,b,c', ',', 0.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": []
+    },
+    {
+        "description": "and with a regex",
+        "expr": "$split('a,b,c', /,/, 0.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": []
+    },
+    {
+        "description": "a limit beyond the range of 32 bits does not wrap around",
+        "expr": "$split('a,b,c', ',', 4294967297)",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "a",
+            "b",
+            "c"
+        ]
+    },
+    {
+        "description": "a zero-length match after the limit is not an error",
+        "expr": "$split('abc', /x*/, 1)",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            ""
+        ]
+    },
+    {
+        "description": "a zero-length match within the limit is still an error",
+        "expr": "$split('abc', /x*/, 2)",
+        "dataset": null,
+        "bindings": {},
+        "code": "D1004"
+    }
+]

@@ -1967,7 +1967,7 @@ var jsonata = (function() {
             };
         }
         try {
-            var result = await evaluate(ast, input, this.environment);
+            var result = await evaluate(ast, input, createFrame(this.environment));
         } catch(err) {
             // error evaluating the expression passed to $eval
             populateMessage(err);

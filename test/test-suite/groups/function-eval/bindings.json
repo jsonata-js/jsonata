@@ -1,0 +1,23 @@
+[
+    {
+        "description": "a binding in the evaluated expression stays in it",
+        "expr": "($eval('$y := 5'); $y)",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "and does not change a variable of the caller",
+        "expr": "($y := 1; $eval('$y := 5'); $y)",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "description": "the evaluated expression can read the variables of the caller",
+        "expr": "($y := 1; $eval('$y + 1'))",
+        "dataset": null,
+        "bindings": {},
+        "result": 2
+    }
+]

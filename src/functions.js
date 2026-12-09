@@ -449,6 +449,7 @@ const functions = (() => {
                 index: 3
             };
         }
+        limit = integerLimit(limit);
 
         var result = this.createSequence();
 
@@ -462,8 +463,8 @@ const functions = (() => {
                         index: matches.start,
                         groups: matches.groups
                     });
-                    matches = await evaluateMatcher(matches.next);
                     count++;
+                    matches = typeof limit === 'undefined' || count < limit ? await evaluateMatcher(matches.next) : undefined;
                 }
             }
         }
@@ -506,6 +507,7 @@ const functions = (() => {
                 index: 4
             };
         }
+        limit = integerLimit(limit);
 
         var replacer;
         if (typeof replacement === 'string') {
@@ -610,7 +612,7 @@ const functions = (() => {
                         }
                         position = matches.start + matches.match.length;
                         count++;
-                        matches = await evaluateMatcher(matches.next);
+                        matches = typeof limit === 'undefined' || count < limit ? await evaluateMatcher(matches.next) : undefined;
                     }
                     result += str.substring(position);
                 } else {
@@ -847,6 +849,19 @@ const functions = (() => {
     }
 
     /**
+     * Returns a limit on the number of matches as a whole number: a limit that isn't an integer is truncated, and one
+     * too large for String.prototype.split, which would otherwise wrap it, is no limit
+     * @param {number} [limit] - the limit, which is not negative
+     * @returns {number|undefined} - the whole number, or undefined for no limit
+     */
+    function integerLimit(limit) {
+        if (typeof limit === 'undefined' || limit > 4294967295) {
+            return undefined;
+        }
+        return Math.floor(limit);
+    }
+
+    /**
      * Split a string into an array of substrings
      * @param {String} str - string
      * @param {String} separator - the token or regex that splits the string
@@ -868,6 +883,7 @@ const functions = (() => {
                 index: 3
             };
         }
+        limit = integerLimit(limit);
 
         var result = [];
 
@@ -882,8 +898,8 @@ const functions = (() => {
                     while (typeof matches !== 'undefined' && (typeof limit === 'undefined' || count < limit)) {
                         result.push(str.substring(start, matches.start));
                         start = matches.end;
-                        matches = await evaluateMatcher(matches.next);
                         count++;
+                        matches = typeof limit === 'undefined' || count < limit ? await evaluateMatcher(matches.next) : undefined;
                     }
                     if (typeof limit === 'undefined' || count < limit) {
                         result.push(str.substring(start));
