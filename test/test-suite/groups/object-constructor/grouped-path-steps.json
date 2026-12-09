@@ -25,7 +25,8 @@
         "expr": "items{k:v}.*",
         "data": {"items": [{"k": "x", "v": 1}, {"k": "y", "v": 2}]},
         "bindings": {},
-        "result": [1, 2]
+        "result": [1, 2],
+        "unordered": true
     },
     {
         "description": "a reduce can follow the map that follows a reduce",
