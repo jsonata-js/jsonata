@@ -336,7 +336,7 @@ These are found during evaluation, for other reasons.
 
 `Number out of range: {{value}}`
 
-An operand of an arithmetic operator is a number that JSON can't represent, such as the result of a calculation that overflowed. For example, `10e300 * 10e300 * 2`.
+A calculation gave a number too large for JSON to represent, such as the result of an arithmetic operator or a function, or a division by zero. It is also an error if an operand is an infinite number passed in from JavaScript. For example, `1e308 * 10`.
 
 ### D1002
 
@@ -414,7 +414,7 @@ For example, `$pad("x", 2e7)`.
 
 `Attempting to invoke string function on Infinity or NaN`
 
-Infinity and NaN can't be cast to a string, because JSON can't represent them. For example, `$string(1/0)`.
+Infinity and NaN can't be cast to a string, because JSON can't represent them. For example, `$string(0/0)`.
 
 ### D3010
 

@@ -27,7 +27,7 @@ Returns the arithmetic sum of an array of numbers.
 
 If `array` is a single number rather than an array, then it is treated as an array containing that number.  If `array` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
-It is an error if `array` contains an item that isn't a number ([T0412](errors#t0412)).
+It is an error if `array` contains an item that isn't a number ([T0412](errors#t0412)), or if the sum is too large for a number ([D1001](errors#d1001)).
 
 __Examples__
 
