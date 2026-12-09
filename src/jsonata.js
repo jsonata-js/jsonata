@@ -758,6 +758,13 @@ var jsonata = (function() {
                 result = lhs % rhs;
                 break;
         }
+        if (result === Infinity || result === -Infinity) {
+            throw {
+                code: "D1001",
+                stack: (new Error()).stack,
+                value: result
+            };
+        }
         return result;
     }
 

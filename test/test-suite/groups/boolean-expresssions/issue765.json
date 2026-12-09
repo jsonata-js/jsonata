@@ -109,46 +109,6 @@
         "dataset": null
     },
     {
-        "description": "#765: and identifies left boolean conversion errors",
-        "expr": "(1e308 * 10) and true",
-        "error": {
-            "code": "D1001",
-            "token": "and",
-            "position": 16
-        },
-        "dataset": null
-    },
-    {
-        "description": "#765: and identifies right boolean conversion errors",
-        "expr": "true and (1e308 * 10)",
-        "error": {
-            "code": "D1001",
-            "token": "and",
-            "position": 8
-        },
-        "dataset": null
-    },
-    {
-        "description": "#765: or identifies left boolean conversion errors",
-        "expr": "(1e308 * 10) or false",
-        "error": {
-            "code": "D1001",
-            "token": "or",
-            "position": 15
-        },
-        "dataset": null
-    },
-    {
-        "description": "#765: or identifies right boolean conversion errors",
-        "expr": "false or (1e308 * 10)",
-        "error": {
-            "code": "D1001",
-            "token": "or",
-            "position": 8
-        },
-        "dataset": null
-    },
-    {
         "description": "#765: and still short-circuits",
         "expr": "false and $contains([''], '')",
         "result": false,

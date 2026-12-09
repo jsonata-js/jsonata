@@ -33,7 +33,15 @@ const functions = (() => {
         args.forEach(function (num) {
             total += num;
         });
-        return total;
+        var result = total;
+        if (result === Infinity || result === -Infinity) {
+            throw {
+                code: "D1001",
+                stack: (new Error()).stack,
+                value: result
+            };
+        }
+        return result;
     }
 
     /**
@@ -93,7 +101,21 @@ const functions = (() => {
         args.forEach(function (num) {
             total += num;
         });
-        return total / args.length;
+        var result = total / args.length;
+        if (result === Infinity || result === -Infinity) {
+            result = 0;
+            args.forEach(function (num) {
+                result += num / args.length;
+            });
+        }
+        if (result === Infinity || result === -Infinity) {
+            throw {
+                code: "D1001",
+                stack: (new Error()).stack,
+                value: result
+            };
+        }
+        return result;
     }
 
     /**

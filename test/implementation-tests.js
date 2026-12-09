@@ -910,14 +910,14 @@ describe("Tests that are specific to a Javascript runtime", () => {
 
     describe("template string: evaluation error reports the embedded expression, not an & operator", function() {
         it("should throw error", function() {
-            return expect(jsonata("«{1/0}»").evaluate())
+            return expect(jsonata("«{$inf}»").evaluate(undefined, {inf: Infinity}))
                 .to.eventually.be.rejected.to.deep.contain({ position: 2, code: "D3001", token: "{" });
         });
     });
 
     describe("template string: evaluation error reports the embedded expression that failed", function() {
         it("should throw error", function() {
-            return expect(jsonata("«{1} and {2} and {1/0}»").evaluate())
+            return expect(jsonata("«{1} and {2} and {$inf}»").evaluate(undefined, {inf: Infinity}))
                 .to.eventually.be.rejected.to.deep.contain({ position: 18, code: "D3001", token: "{" });
         });
     });
@@ -1905,6 +1905,33 @@ describe("Tests that $each and $sift only read an object's own properties", () =
         const result = await expr.evaluate(input);
         // only 'first' is kept; 'secret' is skipped rather than kept with its inherited value
         expect(result).to.deep.equal({first: 1});
+    });
+});
+
+describe("Tests of an infinite number from JavaScript, which an expression can't make", () => {
+    const bindings = {inf: Infinity};
+    const rejects = (expr, error) => expect(jsonata(expr).evaluate(undefined, bindings)).to.eventually.be.rejected.to.deep.contain(error);
+
+    it("#765: and identifies left boolean conversion errors", function() {
+        return rejects('$inf and true', {code: "D1001", token: "and", position: 8});
+    });
+    it("#765: and identifies right boolean conversion errors", function() {
+        return rejects('true and $inf', {code: "D1001", token: "and", position: 8});
+    });
+    it("#765: or identifies left boolean conversion errors", function() {
+        return rejects('$inf or false', {code: "D1001", token: "or", position: 7});
+    });
+    it("#765: or identifies right boolean conversion errors", function() {
+        return rejects('false or $inf', {code: "D1001", token: "or", position: 8});
+    });
+    it("can't be converted to a string", function() {
+        return rejects('$string($inf)', {code: "D3001"});
+    });
+    it("is out of range in $sum", function() {
+        return rejects('$sum([1, $inf])', {code: "D1001", token: "sum"});
+    });
+    it("is out of range in $average", function() {
+        return rejects('$average([1, $inf])', {code: "D1001", token: "average"});
     });
 });
 
