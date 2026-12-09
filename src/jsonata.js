@@ -49,8 +49,8 @@ var jsonata = (function() {
     async function evaluate(expr, input, environment) {
         var result;
 
-        environment.base.depth++;
-        environment.base.guardrails();
+        environment.stack.depth++;
+        environment.base.guardrails(environment.stack.depth);
         var entryCallback = environment.lookup(Symbol.for('jsonata.__evaluate_entry'));
         if(entryCallback) {
             await entryCallback(expr, input, environment);
@@ -145,7 +145,7 @@ var jsonata = (function() {
 
         }
 
-        environment.base.depth--;
+        environment.stack.depth--;
 
         return result;
     }
@@ -563,7 +563,7 @@ var jsonata = (function() {
                 let generators = await Promise.all(expr.expressions
                     .map(async (item, idx) => {
                         environment.isParallelCall = idx > 0
-                        return [item, await evaluate(item, input, environment)]
+                        return [item, await evaluate(item, input, createParallelFrame(environment))]
                     }));
                 for (let generator of generators) {
                     var [item, value] = generator;
@@ -637,7 +637,7 @@ var jsonata = (function() {
                 var value = input[key];
                 if(Array.isArray(value)) {
                     value = flatten(value);
-                    results = fn.append.call(focus, results, value);
+                    results = isSequence(results) ? fn.append.call(focus, results, value) : appendInPlace(focus, results, value);
                 } else {
                     results.push(value);
                 }
@@ -1021,7 +1021,13 @@ var jsonata = (function() {
                         }
 
                         // append it as an array
-                        groups[key].data = fn.append.call(focus, groups[key].data, item);
+                        var group = groups[key];
+                        if (group.appended) {
+                            appendInPlace(focus, group.data, item);
+                        } else {
+                            group.appended = typeof group.data !== 'undefined' && typeof item !== 'undefined';
+                            group.data = fn.append.call(focus, group.data, item);
+                        }
                     } else {
                         groups[key] = entry;
                     }
@@ -1041,7 +1047,7 @@ var jsonata = (function() {
                 env = createFrameFromTuple(environment, tuple);
             }
             environment.isParallelCall = idx > 0
-            return [key, await evaluate(expr.lhs[entry.exprIndex][1], context, env)];
+            return [key, await evaluate(expr.lhs[entry.exprIndex][1], context, createParallelFrame(env))];
         }));
 
         for (let generator of generators) {
@@ -1063,13 +1069,44 @@ var jsonata = (function() {
             options: environment.base.options,
             createSequence: environment.base.createSequence
         };
+        var appended = Object.create(null);
         Object.assign(result, tupleStream[0]);
         for(var ii = 1; ii < tupleStream.length; ii++) {
             for(const prop of utils.keys(tupleStream[ii])) {
-                result[prop] = fn.append.call(focus, result[prop], tupleStream[ii][prop]);
+                var value = tupleStream[ii][prop];
+                if (appended[prop]) {
+                    appendInPlace(focus, result[prop], value);
+                } else {
+                    appended[prop] = typeof result[prop] !== 'undefined' && typeof value !== 'undefined';
+                    result[prop] = fn.append.call(focus, result[prop], value);
+                }
             }
         }
         return result;
+    }
+
+    /**
+     * Append a value to an array that an earlier append made, as fn.append would but without copying the array
+     * @param {Object} focus - Options and createSequence of the evaluation
+     * @param {Array} array - Array that nothing else refers to
+     * @param {*} value - Value to append
+     * @returns {Array} The array
+     */
+    function appendInPlace(focus, array, value) {
+        if (typeof value !== 'undefined') {
+            var items = Array.isArray(value) ? value : [value];
+            if (focus.options && array.length + items.length > focus.options.sequence) {
+                throw {
+                    code: "D2015",
+                    stack: (new Error()).stack,
+                    value: focus.options.sequence
+                };
+            }
+            for (var ii = 0; ii < items.length; ii++) {
+                array.push(items[ii]);
+            }
+        }
+        return array;
     }
 
     /**
@@ -1121,7 +1158,7 @@ var jsonata = (function() {
             throw {
                 code: "D2015",
                 stack: (new Error()).stack,
-                value: size
+                value: environment.base.options.sequence
             };
         }
 
@@ -1650,7 +1687,7 @@ var jsonata = (function() {
             }
 
             if (isLambda(proc)) {
-                result = await applyProcedure(proc, validatedArgs);
+                result = await applyProcedure(proc, validatedArgs, environment);
             } else if (proc && proc._jsonata_function === true) {
                 var focus = {
                     environment: environment,
@@ -1789,11 +1826,13 @@ var jsonata = (function() {
      * Apply procedure
      * @param {Object} proc - Procedure
      * @param {Array} args - Arguments
+     * @param {Object} environment - Environment of the caller
      * @returns {*} Result of procedure
      */
-    async function applyProcedure(proc, args) {
+    async function applyProcedure(proc, args, environment) {
         var result;
         var env = createFrame(proc.environment);
+        env.stack = environment.stack;
         Array.prototype.forEach.call(proc.arguments, function (param, index) {
             env.bind(param.value, args[index]);
         });
@@ -2008,10 +2047,26 @@ var jsonata = (function() {
                 framePushCallback(enclosingEnvironment, newFrame);
             }
             newFrame.base = enclosingEnvironment.base;
+            newFrame.stack = enclosingEnvironment.stack;
         }
        
 
         return newFrame
+    }
+
+    /**
+     * Create a frame for one of the evaluations that run in parallel, with its own count of the stack depth if it is limited
+     * @param {Object} environment - Environment
+     * @returns {Object} Frame that shares the bindings of the environment
+     */
+    function createParallelFrame(environment) {
+        var options = environment.base.options;
+        if (options && options.stack > 0) {
+            var frame = Object.create(environment);
+            frame.stack = {depth: environment.stack.depth};
+            return frame;
+        }
+        return environment;
     }
 
     // Function registration
@@ -2316,8 +2371,8 @@ var jsonata = (function() {
 
                 if (options && (options.timeout || options.stack)) {
                     const time = Date.now();
-                    exec_env.guardrails = function() {
-                        if (options.stack > 0 && exec_env.depth > options.stack) {
+                    exec_env.guardrails = function(depth) {
+                        if (options.stack > 0 && depth > options.stack) {
                             // stack too deep
                             throw {
                                 code: 'D1011',
@@ -2339,7 +2394,7 @@ var jsonata = (function() {
                     exec_env.guardrails = function() {};
                 }
                 exec_env.base = exec_env;
-                exec_env.depth = 0;
+                exec_env.stack = {depth: 0};
 
                 if(options && options.RegexEngine) {
                     exec_env.RegexEngine = options.RegexEngine;
