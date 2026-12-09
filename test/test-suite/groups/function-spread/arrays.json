@@ -1,0 +1,108 @@
+[
+    {
+        "description": "an array that gives one object returns it on its own, as an object with one key does",
+        "expr": "$spread([{'a': 1}])",
+        "dataset": null,
+        "bindings": {},
+        "result": {
+            "a": 1
+        }
+    },
+    {
+        "description": "however many items the array has",
+        "expr": "$spread([{'a': 1}, {}])",
+        "dataset": null,
+        "bindings": {},
+        "result": {
+            "a": 1
+        }
+    },
+    {
+        "description": "including in a nested array",
+        "expr": "$spread([[{'a': 1}]])",
+        "dataset": null,
+        "bindings": {},
+        "result": {
+            "a": 1
+        }
+    },
+    {
+        "description": "and so does an array of one value that is not an object",
+        "expr": "$spread(['x'])",
+        "dataset": null,
+        "bindings": {},
+        "result": "x"
+    },
+    {
+        "description": "an array that gives no objects is undefined, as an empty object is",
+        "expr": "$spread([{}])",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "however many items the array has",
+        "expr": "$spread([{}, {}])",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "and so is an empty array",
+        "expr": "$spread([])",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "a path that matches an array of one object gives the same as one that matches the object",
+        "expr": "$spread(items)",
+        "data": {
+            "items": [
+                {
+                    "a": 1
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": 1
+        }
+    },
+    {
+        "description": "which is",
+        "expr": "$spread(item)",
+        "data": {
+            "item": {
+                "a": 1
+            }
+        },
+        "bindings": {},
+        "result": {
+            "a": 1
+        }
+    },
+    {
+        "description": "empty brackets keep the result in an array",
+        "expr": "$spread([{'a': 1}])[]",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            {
+                "a": 1
+            }
+        ]
+    },
+    {
+        "description": "values that are not objects are included unchanged",
+        "expr": "$spread([1, {'a': 1}])",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            1,
+            {
+                "a": 1
+            }
+        ]
+    }
+]

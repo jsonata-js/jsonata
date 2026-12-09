@@ -1884,6 +1884,13 @@ describe("Tests that $spread is consistent with the wildcards for functions", ()
     });
 });
 
+describe("Tests of $spread with an array from JavaScript", () => {
+    it("leaves out an undefined item, as the array constructor does", async function() {
+        const result = await jsonata('$spread(a)').evaluate({a: [undefined, {b: 1}]});
+        expect(result).to.deep.equal({b: 1});
+    });
+});
+
 describe("Tests that $each and $sift only read an object's own properties", () => {
     // $each and $sift list the keys once, then read each value while the callbacks run.  A callback can
     // delete a key, so the value must be read as an own property, not looked up along the prototype chain.
