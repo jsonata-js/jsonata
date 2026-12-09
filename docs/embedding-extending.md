@@ -39,7 +39,7 @@ See [Error Codes](errors) for the fields of the error object and what each `code
 
 ### expression.evaluate(input[, bindings[, callback]])
 
-Run the compiled JSONata expression against `input` and return a Promise that resolves to the result.
+Run the compiled JSONata expression against `input` and return a Promise that resolves to the result, or to `undefined` if the result is [undefined](simple#undefined).
 
 ```javascript
 var result = await expression.evaluate({example: [{value: 4}, {value: 7}, {value: 13}]});

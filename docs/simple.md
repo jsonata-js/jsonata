@@ -8,7 +8,7 @@ To support the extraction of values from a JSON structure, a location path synta
 
 ## Navigating JSON Objects
 
-A JSON object is an associative array (a.k.a. map or hash). The location path syntax to navigate into an arbitrarily deeply nested structure of JSON objects comprises the field names separated by dot '.' delimiters. The expression returns the JSON value referenced after navigating to the last step in the location path.  If during the navigation of the location path, a field is not found, then the expression returns nothing (represented by JavaScript _undefined_).  No errors are thrown as a result of non-existing data in the input document.
+A JSON object is an associative array (a.k.a. map or hash). The location path syntax to navigate into an arbitrarily deeply nested structure of JSON objects comprises the field names separated by dot '.' delimiters. The expression returns the JSON value referenced after navigating to the last step in the location path.  If during the navigation of the location path, a field is not found, then the expression is [undefined](#undefined).  No errors are thrown as a result of non-existing data in the input document.
 
 The following sample JSON document is used by examples throughout this documentation, unless another document is shown:
 
@@ -92,7 +92,7 @@ Here are some example expressions and their results when applied to the above JS
     <div>null</div>
   </div>
 
-- Path not found.  Returns nothing (i.e. JavaScript _undefined_)
+- Path not found.  The result is undefined
   <div class="jsonata-ex">
     <div>Other.Nothing</div>
     <div></div>
@@ -139,7 +139,7 @@ If no index is specified for an array (i.e. no square brackets after the field r
     <div>{ "type": "office", "number": "01962 001235" }</div>
   </div>
 
-- Doesn't exist - returns nothing
+- Doesn't exist - the result is undefined
   <div class="jsonata-ex">
     <div>Phone[8]</div>
     <div></div>
@@ -183,7 +183,7 @@ If no index is specified for an array (i.e. no square brackets after the field r
 
 A location path can match any number of values. The values it matches form a _result sequence_, and what the expression returns depends on how many values are in it:
 
-- No values: the expression returns nothing (JavaScript _undefined_)
+- No values: the expression is [undefined](#undefined)
   <div class="jsonata-ex">
     <div>Phone[type='fax'].number</div>
     <div></div>
@@ -235,9 +235,17 @@ When a step in a path is applied to more than one value, its results are combine
 
 Flattening removes only one level of nesting: arrays inside the arrays that a step returns are kept. See [Sequences](processing#sequences) for the precise rules.
 
+## Undefined
+
+An expression that has no value is _undefined_.  A path that matches nothing is undefined, and so is a variable that hasn't been assigned a value, and a function or operator that has no result for its arguments, such as [`$uppercase()`](string-functions#uppercase) of an undefined string.  Undefined is the same as an _empty sequence_, a [sequence](processing#sequences) with no values.
+
+Being undefined isn't an error.  The expressions that use an undefined value usually leave it out, as the next section shows, and if the whole expression is undefined, then it has no result.
+
+Undefined is different from `null`, which is a JSON value: `[null]` is an array that contains `null`, but `[Other.Nothing]` is an empty array.
+
 ## Empty sequences and singleton sequences
 
-A path that matches nothing gives an _empty sequence_. This isn't an error; instead, the expressions that use it leave it out:
+A path that matches nothing gives an _empty sequence_, which is [undefined](#undefined).  The expressions that use it leave it out:
 
 - An object constructor leaves out the key/value pair
   <div class="jsonata-ex">
@@ -257,7 +265,7 @@ A path that matches nothing gives an _empty sequence_. This isn't an error; inst
     <div>"Fax: "</div>
   </div>
 
-An [arithmetic operator](numeric-operators) with an empty operand returns nothing, e.g. `Age + Other.Nothing`.  The [comparison operators](comparison-operators) `=`, `!=` and `in` with an empty operand return `false`: both `Other.Nothing = 1` and `Other.Nothing != 1` are `false`.  The other comparison operators, such as `<`, return nothing. Most functions return nothing when an argument is empty, e.g. `$uppercase(Other.Nothing)`, but some don't: `$count(Other.Nothing)` is `0`. To test for an empty sequence, use [`$exists()`](boolean-functions#exists); to replace it with a default value, use the [coalescing operator](other-operators#-coalescing) `??`.
+An [arithmetic operator](numeric-operators) with an undefined operand is undefined, e.g. `Age + Other.Nothing`.  The [comparison operators](comparison-operators) `=`, `!=` and `in` with an undefined operand return `false`: both `Other.Nothing = 1` and `Other.Nothing != 1` are `false`.  The other comparison operators, such as `<`, are undefined. Most functions return undefined when an argument is undefined, e.g. `$uppercase(Other.Nothing)`, but some don't: `$count(Other.Nothing)` is `0`. To test whether a value is undefined, use [`$exists()`](boolean-functions#exists); to replace it with a default value, use the [coalescing operator](other-operators#-coalescing) `??`.
 
 A path that matches one value gives a _singleton sequence_, which is treated as the value itself. So a path that matches one value can be used wherever a single value is expected:
 

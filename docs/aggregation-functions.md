@@ -9,7 +9,7 @@ __Signature:__ `$count(array)`
 
 Returns the number of items in the `array` parameter.  Unlike the other aggregation functions, it counts items of any type, not only numbers.
 
-If `array` is a single value rather than an array, then it is treated as an array containing that value, so this function returns `1`.  If `array` is undefined (e.g. a path that matches nothing), then this function returns `0`.
+If `array` is a single value rather than an array, then it is treated as an array containing that value, so this function returns `1`.  If `array` is [undefined](simple#undefined) (e.g. a path that matches nothing), then this function returns `0`.
 
 It is an error if this function is invoked with more than one argument ([T0410](errors#t0410)).
 

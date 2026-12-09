@@ -16,7 +16,7 @@ Array constructors can also be used within location paths for making multiple se
 
 The expressions in an array constructor are evaluated in the current context, and their results are added to the new array in order:
 
-- a result that is undefined adds nothing, so `[Other.Nothing]` gives an empty array, the same as `[]`;
+- a result that is [undefined](simple#undefined) adds nothing, so `[Other.Nothing]` gives an empty array, the same as `[]`;
 - a result that is a [sequence](processing#sequences) of values, or an array selected from the input, adds each of its values, so `[Phone.type]` gives a flat array of the four types;
 - a result that is an array built by an array constructor is added as a single item, so `[1, [2, 3]]` keeps the inner array.
 

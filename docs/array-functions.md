@@ -15,7 +15,7 @@ __Signature:__ `$append(array1, array2)`
 
 Returns an array containing the values in `array1` followed by the values in `array2`.  If either parameter is a single value rather than an array, then it is treated as an array containing that value.
 
-If either parameter is undefined (e.g. a path that matches nothing), then the other parameter is returned as it is, without being put into an array.
+If either parameter is [undefined](simple#undefined) (e.g. a path that matches nothing), then the other parameter is returned as it is, without being put into an array.
 
 __Examples__
 - `$append([1,2,3], [4,5,6])` => `[1,2,3,4,5,6]`

@@ -6,7 +6,7 @@ sidebar_label: Boolean Operators
 
 ## `and` (Boolean AND)
 
-The 'and' operator returns Boolean `true` if both operands evaluate to `true`.  If either operand is not a Boolean, then it is first cast to a Boolean using the rules of the [`$boolean()`](boolean-functions#boolean) function.  An undefined operand (e.g. a path that matches nothing) is treated as `false`.  The result is always a Boolean.
+The 'and' operator returns Boolean `true` if both operands evaluate to `true`.  If either operand is not a Boolean, then it is first cast to a Boolean using the rules of the [`$boolean()`](boolean-functions#boolean) function.  An [undefined](simple#undefined) operand (e.g. a path that matches nothing) is treated as `false`.  The result is always a Boolean.
 
 If the LHS is `false` (or is cast to `false`), the RHS is not evaluated, so an error that it would raise is not raised.
 

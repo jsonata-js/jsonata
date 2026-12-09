@@ -16,7 +16,7 @@ The dot operator performs the following logic:
 
 - The expression on the LHS is evaluated to produce an array of values.
   - If it evaluates to a single value, that is treated as equivalent to an array containing that single value.
-  - If it is undefined (e.g. a path that matches nothing) or an empty array, then the result of the operator expression is undefined.
+  - If it is [undefined](simple#undefined) (e.g. a path that matches nothing) or an empty array, then the result of the operator expression is undefined.
 - For each value in the LHS array in turn:
   - The value is known as the _context_ and is used as the basis for any relative path expression on the RHS.  It is also accessible in the RHS expression using the `$` symbol.
   - The RHS expression is evaluated to produce a value or array of values (or undefined).  These values are appended to a combined array of results for the operator as a whole.

@@ -34,7 +34,7 @@ __Signature:__ `$fromMillis(number [, picture [, timezone]])`
 
 Converts the `number` representing milliseconds since the Unix *Epoch* (1 January, 1970 UTC) to a formatted string representation of the timestamp as specified by the `picture` string.  A negative `number` is a time before the Epoch.
 
-If the optional `picture` parameter is omitted, then the timestamp is formatted in the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.  This is the picture string `[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01].[f001][Z01:01t]`, so a timestamp in UTC ends in `Z`.  To format a timestamp in ISO 8601 in another `timezone`, pass `()` (undefined) as the `picture`.
+If the optional `picture` parameter is omitted, then the timestamp is formatted in the [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format.  This is the picture string `[Y0001]-[M01]-[D01]T[H01]:[m01]:[s01].[f001][Z01:01t]`, so a timestamp in UTC ends in `Z`.  To format a timestamp in ISO 8601 in another `timezone`, pass `()` ([undefined](simple#undefined)) as the `picture`.
 
 If the optional `picture` string is supplied, then the timestamp is formatted according to the representation specified in that string.  The behaviour of this function is consistent with the two-argument version of the XPath/XQuery function [fn:format-dateTime](https://www.w3.org/TR/xpath-functions-31/#func-format-dateTime) as defined in the XPath F&O 3.1 specification.  The picture string parameter defines how the timestamp is formatted and has the [same syntax](https://www.w3.org/TR/xpath-functions-31/#date-picture-string) as fn:format-dateTime, which is described below.
 

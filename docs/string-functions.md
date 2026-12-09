@@ -16,7 +16,7 @@ Casts the `arg` parameter to a string using the following casting rules:
 
 If `prettify` is `true`, then "prettified" JSON is produced, with one line per field or array item, and each line indented by two spaces for each level of nesting.
 
-If `arg` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `arg`.  If `arg` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `arg` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `arg`.  If `arg` is [undefined](simple#undefined) (e.g. a path that matches nothing), then this function returns undefined.
 
 It is an error if `prettify` is not a Boolean ([T0410](errors#t0410)).
 

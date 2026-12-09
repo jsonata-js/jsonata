@@ -7,7 +7,7 @@ sidebar_label: Object Functions
 ## `$keys()`
 __Signature:__ `$keys(object)`
 
-Returns an array containing the keys in the object.  If the argument is an array of objects, then the array returned contains a de-duplicated list of all the keys in all of the objects.  The order of the keys is not defined, because the key/value pairs of a JSON object are unordered.  The results form a [result sequence](simple#result-sequences): a single result is returned on its own, not in an array, and if there are no results, then this function returns undefined.  To always get an array when there are results, add `[]` after the function call, as in `$keys(object)[]`.
+Returns an array containing the keys in the object.  If the argument is an array of objects, then the array returned contains a de-duplicated list of all the keys in all of the objects.  The order of the keys is not defined, because the key/value pairs of a JSON object are unordered.  The results form a [result sequence](simple#result-sequences): a single result is returned on its own, not in an array, and if there are no results, then this function returns [undefined](simple#undefined).  To always get an array when there are results, add `[]` after the function call, as in `$keys(object)[]`.
 
 If `object` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `object`.  If `object` is undefined (e.g. a path that matches nothing), then this function returns undefined.  It also returns undefined if `object` is an empty object, or is not an object or an array of objects (e.g. a string or a function).
 

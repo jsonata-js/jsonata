@@ -24,7 +24,7 @@ Casts the argument to a Boolean using the following rules:
 | object: non-empty | `true` |
 | function | `false` |
 
-If `arg` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `arg`.  If `arg` is undefined (e.g. a path that matches nothing), then this function returns undefined, not `false`.
+If `arg` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `arg`.  If `arg` is [undefined](simple#undefined) (e.g. a path that matches nothing), then this function returns undefined, not `false`.
 
 It is an error if this function is invoked with more than one argument ([T0410](errors#t0410)).
 

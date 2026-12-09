@@ -33,7 +33,7 @@ evaluates to
 4
 ```
 
-If `array` is an empty array, then this function returns undefined.
+If `array` is an empty array, then this function returns [undefined](simple#undefined).
 
 A value for which `function` returns undefined has no result, so it is the number of results, rather than the number of values in `array`, that decides whether `$map` returns an array, a single value or undefined, as for a [result sequence](simple#result-sequences).  To return an array even when there is only one result, add `[]` after the function call.
 

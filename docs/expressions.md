@@ -74,7 +74,7 @@ Consider the following JSON document:
 
 ## Comparison expressions
 
-Often used in predicates, for comparison of two values.  Returns Boolean `true` or `false`, except that `<`, `<=`, `>` and `>=` return undefined if either operand is undefined, e.g. a path that matches nothing (see [Comparison Operators](comparison-operators)). Supported operators:
+Often used in predicates, for comparison of two values.  Returns Boolean `true` or `false`, except that `<`, `<=`, `>` and `>=` return [undefined](simple#undefined) if either operand is undefined, e.g. a path that matches nothing (see [Comparison Operators](comparison-operators)). Supported operators:
 
 - `=` equals
 - `!=` not equals

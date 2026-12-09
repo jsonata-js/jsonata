@@ -8,7 +8,7 @@ Examples that start with `Account` use the [Invoice sample](simple#invoice-sampl
 
 ## `&` (Concatenation)
 
-The string concatenation operator is used to join the string values of the operands into a single resultant string.  If either or both of the operands are not strings, then they are first cast to string using the rules of the [`$string()`](string-functions#string) function.  An undefined operand (e.g. a path that matches nothing) is treated as an empty string, so the result is always a string.
+The string concatenation operator is used to join the string values of the operands into a single resultant string.  If either or both of the operands are not strings, then they are first cast to string using the rules of the [`$string()`](string-functions#string) function.  An [undefined](simple#undefined) operand (e.g. a path that matches nothing) is treated as an empty string, so the result is always a string.
 
 `&` has the same [precedence](operator-precedence) as `+` and `-`, so a calculation in a concatenation needs parentheses: `"Total: " & 1 + 2` is an error.
 

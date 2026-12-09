@@ -15,7 +15,7 @@ Casts the `arg` parameter to a number using the following casting rules:
    - Boolean `true` casts to `1`, Boolean `false` casts to `0`
    - All other values cause an error to be thrown.
 
-If `arg` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `arg`.  If `arg` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `arg` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `arg`.  If `arg` is [undefined](simple#undefined) (e.g. a path that matches nothing), then this function returns undefined.
 
 It is an error if `arg` is a string that isn't in one of these forms, or that represents a number too large to be held as a JSON number, such as `"10e500"` ([D3030](errors#d3030)).  It is an error if `arg` is not a number, string or Boolean, e.g. `null`, an array, an object or a function ([T0410](errors#t0410)).
 

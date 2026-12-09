@@ -8,7 +8,7 @@ sidebar_label: Comparison Operators
 
 The equality operator returns Boolean `true` if both operands are the same (type and value).  Otherwise it returns `false`.  Values of different types are never equal, so `"3" = 3` is `false`.  Arrays and objects are checked for deep equality: arrays must have the same values in the same order, and objects must have the same key/value pairs, in any order.
 
-If either operand is undefined (e.g. a path that matches nothing), the result is `false`, even if both operands are undefined.
+If either operand is [undefined](simple#undefined) (e.g. a path that matches nothing), the result is `false`, even if both operands are undefined.
 
 __Examples__
 

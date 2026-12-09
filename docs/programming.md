@@ -121,7 +121,7 @@ This is equivalent to:
 
 `$exists(expr1) ? expr1 : expr2`
 
-The coalescing operator is useful for providing fallback values only when the left-hand side is undefined (e.g. a path that matches nothing), but not for other values with an effective Boolean value of `false` like `0`, `false`, `''` or `null`. It avoids having to evaluate the expression twice and explicitly use the `$exists` function as you would with the ternary operator.
+The coalescing operator is useful for providing fallback values only when the left-hand side is [undefined](simple#undefined) (e.g. a path that matches nothing), but not for other values with an effective Boolean value of `false` like `0`, `false`, `''` or `null`. It avoids having to evaluate the expression twice and explicitly use the `$exists` function as you would with the ternary operator.
 
 __Examples__
 

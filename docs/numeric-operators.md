@@ -8,7 +8,7 @@ The arithmetic operators `+`, `-`, `*`, `/` and `%` work on numbers. A string is
 
 ## `+` (Addition)
 
-The addition operator adds the operands to produce the numerical sum.  It is an error if the LHS is defined and is not a number ([T2001](errors#t2001)), or if the RHS is defined and is not a number ([T2002](errors#t2002)).  Otherwise, if either operand is undefined (e.g. a path that matches nothing), the result is undefined.
+The addition operator adds the operands to produce the numerical sum.  It is an error if the LHS is defined and is not a number ([T2001](errors#t2001)), or if the RHS is defined and is not a number ([T2002](errors#t2002)).  Otherwise, if either operand is [undefined](simple#undefined) (e.g. a path that matches nothing), the result is undefined.
 
 __Examples__
 

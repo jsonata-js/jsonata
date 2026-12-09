@@ -24,7 +24,7 @@ JSONata has been designed foremost as a query language, whereby a path expressio
 
 The sequence flattening rules are as follows:
 
-1. An __empty sequence__ is a sequence with no values, such as the result of a path that matches nothing.  It is undefined, and it won't appear in the output of any expression. If it is associated with an object property (key/value) pair in a result object, then that object will not have that property.
+1. An __empty sequence__ is a sequence with no values, such as the result of a path that matches nothing.  It is [undefined](simple#undefined), and it won't appear in the output of any expression. If it is associated with an object property (key/value) pair in a result object, then that object will not have that property.
 
 2. A __singleton sequence__ is a sequence containing a single value.  It is considered equivalent to that value itself, and the output from any expression or sub-expression will be that value without any surrounding structure.
 
