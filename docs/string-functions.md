@@ -223,7 +223,7 @@ Each object contains the following fields:
 
 A [custom matcher](regex#writing-a-custom-matcher) function can be used in place of a regex; it is an error if it doesn't return a match object ([T1010](errors#t1010)).
 
-The optional `limit` parameter is a number that specifies the maximum number of matches to return.  It is an error if `limit` is negative ([D3040](errors#d3040)).
+The optional `limit` parameter is a number that specifies the maximum number of matches to return.  If it is not an integer, its fractional part is ignored.  It is an error if `limit` is negative ([D3040](errors#d3040)).
 
 If `str` is not specified (i.e. this function is invoked with only `pattern`, or `pattern` and `limit`), then the context value is used as the value of `str`.  If `str` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
@@ -261,7 +261,7 @@ __Signature:__ `$replace(str, pattern, replacement [, limit])`
 
 Finds occurrences of `pattern` within `str` and replaces them with `replacement`.
 
-The `pattern` parameter can either be a string or a [regular expression](regex) (regex).  If it is a string, it specifies the substring(s) within `str` which should be replaced.  It is an error if it is the empty string ([D3010](errors#d3010)).  If it is a regex, it is used to find the substrings to replace, and it is an error if any match after the first one is the empty string ([D1004](errors#d1004)).  A [custom matcher](regex#writing-a-custom-matcher) function can be used in place of a regex; it is an error if it doesn't return a match object ([T1010](errors#t1010)).
+The `pattern` parameter can either be a string or a [regular expression](regex) (regex).  If it is a string, it specifies the substring(s) within `str` which should be replaced.  It is an error if it is the empty string ([D3010](errors#d3010)).  If it is a regex, it is used to find the substrings to replace, and it is an error if any match after the first one, up to the `limit`, is the empty string ([D1004](errors#d1004)).  A [custom matcher](regex#writing-a-custom-matcher) function can be used in place of a regex; it is an error if it doesn't return a match object ([T1010](errors#t1010)).
 
 The `replacement` parameter can either be a string or a function.  If it is a string, it specifies the sequence of characters that replace the substring(s) that are matched by `pattern`.  If `pattern` is a regex, then the `replacement` string can refer to the characters that were matched by the regex as well as any of the captured groups using a `$` followed by a number `N`:
 
@@ -272,7 +272,7 @@ The `replacement` parameter can either be a string or a function.  If it is a st
 
 If the `replacement` parameter is a function, then it is invoked for each match of the `pattern`, whether it is a string or a regex.  The `replacement` function must take a single parameter, the match object described for [`$match()`](#match), with the fields `match`, `index` and `groups` (which is empty if `pattern` is a string), and must return a string.  It is an error if it returns a value that isn't a string ([D3012](errors#d3012)).
 
-The optional `limit` parameter is a number that specifies the maximum number of replacements to make before stopping.  The remainder of the input beyond this limit will be copied to the output unchanged.  If `limit` is 0, `str` is returned unchanged.  It is an error if `limit` is negative ([D3011](errors#d3011)).
+The optional `limit` parameter is a number that specifies the maximum number of replacements to make before stopping.  The remainder of the input beyond this limit will be copied to the output unchanged.  If `limit` is 0, `str` is returned unchanged, and if it is not an integer, its fractional part is ignored.  It is an error if `limit` is negative ([D3011](errors#d3011)).
 
 If `str` is not specified (i.e. this function is invoked with only `pattern` and `replacement`, or with `pattern`, `replacement` and `limit`), then the context value is used as the value of `str`.  If `str`, `pattern` or `replacement` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
@@ -334,7 +334,7 @@ __Examples__
 ## `$eval()`
 __Signature:__ `$eval(expr [, context])`
 
-Parses and evaluates the string `expr`, which contains literal JSON or a JSONata expression, using the current context as the context for evaluation.
+Parses and evaluates the string `expr`, which contains literal JSON or a JSONata expression, using the current context as the context for evaluation.  The expression can use the variables that are in scope where `$eval()` is called, but a variable that it binds isn't visible outside it.
 
 Optionally override the context by specifying the second parameter, `context`.  If `context` is an array, then the expression is evaluated once, with the whole array as its context.
 
