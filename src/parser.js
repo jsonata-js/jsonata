@@ -1268,7 +1268,7 @@ const parser = (() => {
                                 step = result.steps[result.steps.length - 1];
                                 type = 'stages';
                             }
-                            if (typeof step.group !== 'undefined') {
+                            if (typeof step.group !== 'undefined' || typeof result.group !== 'undefined') {
                                 throw {
                                     code: "S0209",
                                     stack: (new Error()).stack,
@@ -1328,6 +1328,14 @@ const parser = (() => {
                             if (result.type !== 'path') {
                                 result = {type: 'path', steps: [result]};
                             }
+                            if (typeof result.group !== 'undefined' || typeof result.steps[result.steps.length - 1].group !== 'undefined') {
+                                throw {
+                                    code: "S0219",
+                                    stack: (new Error()).stack,
+                                    position: expr.position,
+                                    token: expr.value
+                                };
+                            }
                             var sortStep = {type: 'sort', position: expr.position};
                             sortStep.terms = expr.rhs.map(function (terms) {
                                 var expression = processAST(terms.expression);
@@ -1371,6 +1379,14 @@ const parser = (() => {
                                     position: expr.position
                                 };
                             }
+                            if (typeof step.group !== 'undefined' || typeof result.group !== 'undefined') {
+                                throw {
+                                    code: "S0219",
+                                    stack: (new Error()).stack,
+                                    position: expr.position,
+                                    token: expr.value
+                                };
+                            }
                             if(expr.keepArray) {
                                 step.keepArray = true;
                             }
@@ -1388,6 +1404,14 @@ const parser = (() => {
                                     step.stages = step.predicate;
                                     delete step.predicate;
                                 }
+                            }
+                            if (typeof step.group !== 'undefined' || typeof result.group !== 'undefined') {
+                                throw {
+                                    code: "S0219",
+                                    stack: (new Error()).stack,
+                                    position: expr.position,
+                                    token: expr.value
+                                };
                             }
                             if (typeof step.stages === 'undefined') {
                                 step.index = expr.rhs.value;

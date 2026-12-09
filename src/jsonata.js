@@ -2147,6 +2147,7 @@ var jsonata = (function() {
         "S0215": "A context variable binding must precede any predicates on a step",
         "S0216": "A context variable binding must precede the 'order-by' clause on a step",
         "S0217": "The object representing the 'parent' cannot be derived from this expression",
+        "S0219": "The symbol {{token}} cannot follow a grouping expression in a step",
         "S0301": "Empty regular expressions are not allowed",
         "S0302": "No terminating / in regular expression",
         "S0402": "Choice groups containing parameterized types are not supported",
