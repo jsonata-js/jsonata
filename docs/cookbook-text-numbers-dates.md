@@ -17,7 +17,7 @@ To make each customer's full name, join their first and last names with a space 
 
 The [`&`](other-operators#-concatenation) operator joins the strings on either side of it into one string.  The expression in parentheses is a step in the path, so it is evaluated once for each customer, with that customer as the context, and the result has a name for each customer.
 
-`&` also converts a number to a string, and treats an undefined value as an empty string, so it can build a message from fields of any type.  To list the products that are running low, with the number left:
+`&` also converts a number to a string, and treats an [undefined](simple#undefined) value as an empty string, so it can build a message from fields of any type.  To list the products that are running low, with the number left:
 
 <div class="jsonata-ex">
   <div>products[stock &lt; 5].(name &amp; ": " &amp; stock &amp; " left")</div>

@@ -238,7 +238,7 @@ To find each customer's first order, select the customer's orders and take the f
 
 Inside the parentheses, `orders[customer = $c.id]` selects the orders of the customer bound to `$c`, and `[0]` selects the first of them (see [Get the first, last or nth item](cookbook-finding-data#get-the-first-last-or-nth-item)).  [`$substring()`](string-functions#substring) keeps the date part of the time the order was placed.  Sun Li has no orders, so the step selects nothing for her, and she isn't in the result.
 
-To keep the customers who have no orders, select the first order inside an object instead.  Sun Li's object has no `first` field, because its value is undefined:
+To keep the customers who have no orders, select the first order inside an object instead.  Sun Li's object has no `first` field, because its value is [undefined](simple#undefined):
 
 <div class="jsonata-ex">
   <div>customers@$c.{

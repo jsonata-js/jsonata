@@ -166,7 +166,7 @@ A path that matches one value returns that value on its own, not in an array.  S
 ]</div>
 </div>
 
-Without `[]`, the `skus` of order A1002 would be the string `"KNF-CHEF"`, so a program that reads the result would have to handle both a string and an array.  Empty square brackets after a step don't filter anything: they make the path return an array even when it matches only one value (see [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence)).  A path that matches nothing is still undefined.
+Without `[]`, the `skus` of order A1002 would be the string `"KNF-CHEF"`, so a program that reads the result would have to handle both a string and an array.  Empty square brackets after a step don't filter anything: they make the path return an array even when it matches only one value (see [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence)).  A path that matches nothing is still [undefined](simple#undefined).
 
 `[]` works in the same way when the whole result must be an array.  Only one product costs more than £60, but the result is an array:
 

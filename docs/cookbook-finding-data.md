@@ -72,7 +72,7 @@ To find the pans that are in stock, join the two conditions with `and`.
 
 [`and`](boolean-operators#and-boolean-and) is true if the conditions on both sides of it are true, and [`or`](boolean-operators#or-boolean-or) is true if either of them is.  When you combine `and` with `or`, use parentheses to group the conditions, as in `(stock = 0 or price > 50) and category = "pans"`.  Only one pan is in stock, so the result is its name rather than an array.
 
-To find the products that can still be sold, those that are in stock and aren't discontinued, test whether `discontinued` is true and reverse the test with [`$not()`](boolean-functions#not).  Most products have no `discontinued` field, and a comparison with a missing field is false, so `discontinued = true` is false for them and `$not()` makes it true.  `$not(discontinued)` on its own wouldn't work: for a missing field it returns undefined, which a predicate treats as false.
+To find the products that can still be sold, those that are in stock and aren't discontinued, test whether `discontinued` is true and reverse the test with [`$not()`](boolean-functions#not).  Most products have no `discontinued` field, and a comparison with a missing field is false, so `discontinued = true` is false for them and `$not()` makes it true.  `$not(discontinued)` on its own wouldn't work: for a missing field it returns [undefined](simple#undefined), which a predicate treats as false.
 
 <div class="jsonata-ex">
   <div>products[stock &gt; 0 and $not(discontinued = true)].name</div>

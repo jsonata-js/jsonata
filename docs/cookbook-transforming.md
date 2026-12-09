@@ -211,7 +211,7 @@ To rename some of the settings for another system, and keep the rest as they are
 }</div>
 </div>
 
-[`$each()`](object-functions#each) calls the function for each key/value pair of `settings`, and the function makes an object with a single pair.  Its key is the new name from `$names`.  Where `$names` has none, `$lookup()` gives undefined, and the [`??`](other-operators#-coalescing) operator uses the old name instead.  [`$merge()`](object-functions#merge) then combines these objects into one, as in [Turn name/value pairs back into an object](cookbook-shaping-results#turn-namevalue-pairs-back-into-an-object).  The order of the keys in the result isn't defined.
+[`$each()`](object-functions#each) calls the function for each key/value pair of `settings`, and the function makes an object with a single pair.  Its key is the new name from `$names`.  Where `$names` has none, `$lookup()` gives [undefined](simple#undefined), and the [`??`](other-operators#-coalescing) operator uses the old name instead.  [`$merge()`](object-functions#merge) then combines these objects into one, as in [Turn name/value pairs back into an object](cookbook-shaping-results#turn-namevalue-pairs-back-into-an-object).  The order of the keys in the result isn't defined.
 
 To rename a field of every object that a transform selects, add the field under its new name and delete the old one:
 

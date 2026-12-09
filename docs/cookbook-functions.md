@@ -42,7 +42,7 @@ To make a function report an error when it is given the wrong type of argument, 
   <div>error T0410: Argument 1 of function "fullName" does not match function signature</div>
 </div>
 
-The [signature](programming#function-signatures) `<o:s>`, between the parameters and the body, says that the function takes one object and returns a string, although only the arguments are checked, not the result.  They are checked before the body is evaluated, and if they don't match, the expression fails with the error [T0410](errors#t0410), which says which argument is wrong.  Without the signature, the function would quietly return a single space: for a string, `$customer.firstName` and `$customer.lastName` are undefined, and [`&`](other-operators#-concatenation) joins them as empty strings.
+The [signature](programming#function-signatures) `<o:s>`, between the parameters and the body, says that the function takes one object and returns a string, although only the arguments are checked, not the result.  They are checked before the body is evaluated, and if they don't match, the expression fails with the error [T0410](errors#t0410), which says which argument is wrong.  Without the signature, the function would quietly return a single space: for a string, `$customer.firstName` and `$customer.lastName` are [undefined](simple#undefined), and [`&`](other-operators#-concatenation) joins them as empty strings.
 
 A `-` after a type means that the argument can be left out, and the context value is used in its place.  The function can then be a step in a path:
 

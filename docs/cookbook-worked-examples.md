@@ -59,7 +59,7 @@ To make the invoice for order A1006, list its lines with their prices, then work
 - `$product` is a lookup table of the products by SKU: the [group-by](path-operators#---reduce) `products{sku: $}` puts each product under its `sku`, as in [Build a lookup table, then use it](cookbook-joins#build-a-lookup-table-then-use-it).
 - `$lines` has a row for each line of the order.  The block in parentheses is evaluated for each line: it finds the line's product with [`$lookup()`](object-functions#lookup), and makes an object with the product's name and price and the amount for the line.  The `[]` at the end keeps the rows in an array even for an order with one line, as in [Always return an array, even for one match](cookbook-shaping-results#always-return-an-array-even-for-one-match).
 - `$subtotal` is the total of the amounts, from [`$sum()`](aggregation-functions#sum).
-- `$rate` is the discount rate of the order's coupon, from `coupons`.  An order with no coupon has no `coupon` field, so `$lookup()` gives undefined, and [`??`](other-operators#-coalescing) makes the rate 0.
+- `$rate` is the discount rate of the order's coupon, from `coupons`.  An order with no coupon has no `coupon` field, so `$lookup()` gives [undefined](simple#undefined), and [`??`](other-operators#-coalescing) makes the rate 0.
 - `$discount` is rounded to the penny with [`$round()`](numeric-functions#round), and `$goods` is the value of the goods after the discount.
 - `$delivery` uses the [conditional operator](other-operators#--conditional): it is 0 if the goods come to at least `settings.freeDeliveryOver`, and `settings.deliveryCharge` otherwise.
 - `$vat` is the VAT on the goods and the delivery, at `settings.vatRate`.
