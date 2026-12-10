@@ -105,6 +105,47 @@ Here are some example expressions and their results when applied to the above JS
   </div>
 
 
+### Wildcards
+
+Use [`*`](path-operators#-wildcard) in place of a field name to select the values of all of the fields of an object.  As for any other step, values that are arrays are [flattened](#sequence-flattening) into the result, so `*` selects the items of the `Phone` and `Email` arrays rather than the arrays themselves.
+
+JSON doesn't define an order for the fields of an object, so the order of the values that `*` selects isn't defined either.  This implementation returns them in the order of the fields in the input, but other implementations of JSONata may not.
+
+#### Examples
+
+- Select the values of all the fields of `Address`
+  <div class="jsonata-ex">
+    <div>Address.*</div>
+    <div>[ "Hursley Park", "Winchester", "SO21 2JN" ]</div>
+  </div>
+
+- Select the `Postcode` value of any child object
+  <div class="jsonata-ex">
+    <div>*.Postcode</div>
+    <div>"SO21 2JN"</div>
+  </div>
+
+- Select the values of any field, and the items of any array, whose `type` is `"home"`
+  <div class="jsonata-ex">
+    <div>*[type='home']</div>
+    <div>[
+  { "type": "home", "number": "0203 544 1234" },
+  { "type": "home", "address": [ "freddy@my-social.com", "frederic.smith@very-serious.com" ] }
+]</div>
+  </div>
+
+### Descendants
+
+Use the [descendant wildcard](path-operators#-descendants) `**` instead of `*` to traverse all descendants (a multi-level wildcard).
+
+#### Examples
+
+- Select all `Postcode` values, regardless of how deeply nested they are in the structure
+  <div class="jsonata-ex">
+    <div>**.Postcode</div>
+    <div>[ "SO21 2JN", "E1 6RF" ]</div>
+  </div>
+
 ## Navigating JSON Arrays
 
 JSON arrays are used when an ordered collection of values is required.  Each value in the array is associated with an index (position) rather than a name, so in order to address individual values in an array, extra syntax is required to specify the index.  This is done using square brackets after the field name of the array.  If the square brackets contain a number, or an expression that evaluates to a number, then the number represents the index of the value to select.  Indexes are zero offset, i.e. the first value in an array `arr` is `arr[0]`.  If the number is not an integer, then it is rounded _down_ to an integer.  If the expression in square brackets is non-numeric, or is an expression that doesn't evaluate to a number, then it is treated as a [predicate](predicate#predicates).
@@ -201,7 +242,22 @@ A location path can match any number of values. The values it matches form a _re
     <div>[ "01962 001234", "01962 001235" ]</div>
   </div>
 
-To return an array even when only one value matches, add `[]` to a step in the path, e.g. `Phone[type='mobile'].number[]` returns `[ "077 7700 1234" ]`. See [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence).
+### Always returning an array
+
+A program that uses the result of an expression may need it in the same form whatever the number of values that a path matches. To make a path return an array even when it matches a single value, add empty square brackets `[]` to a step of the path:
+
+- `Address[].City` => `["Winchester"]`
+- `Phone[0][].number` => `["0203 544 1234"]`
+- `Phone[][type='home'].number` => `["0203 544 1234"]`
+- `Phone[type='office'].number[]` => `["01962 001234", "01962 001235"]`
+
+The `[]` can be placed on either side of a predicate, and on any step of the path.
+
+The `[]` makes the value an array for the rest of the expression as well as in the result, so a function sees an array: `$type(Address[].City)` is `"array"`.  But it doesn't build a new array, as an [array constructor](construction#array-constructors) does.  If a later step in a path selects the value, for example as the value of a field, then that step gives the single value again, whereas an array built by an array constructor stays an array:
+
+- `Phone{type: number[]}` => `{ "home": [ "0203 544 1234" ], "office": [ "01962 001234", "01962 001235" ], "mobile": [ "077 7700 1234" ] }`
+- `Phone{type: number[]}.home` => `"0203 544 1234"`
+- `Phone{type: [number]}.home` => `[ "0203 544 1234" ]`
 
 ## Sequence flattening
 
@@ -276,6 +332,20 @@ A path that matches one value gives a _singleton sequence_, which is treated as 
   </div>
 
 The same function given the two office numbers raises a [type error](errors#t0410), because its first argument must be one string, not an array: `$substringBefore(Phone[type='office'].number, " ")`.
+
+A single value can also be used where an array is expected, as if it were an array that contains only that value:
+
+- A step applies to a single value as it does to each item of an array, so a path works in the same way whether a field holds one object or an array of objects: `Address.City` and `Phone.number` are written alike.
+- An index or a predicate applies to a single value as to an array of one item.
+- A function parameter that takes an array accepts a single value (see [Function signatures](programming#function-signatures)).
+
+But an array that contains one value is still an array, whether it is the value of a field in the input or is built by an [array constructor](construction#array-constructors), so it isn't equal to the value, and arithmetic on it is an error ([T2001](errors#t2001)).
+
+__Examples__
+
+- `Address.City[0]` => `"Winchester"`
+- `$count(Address.City)` => `1`
+- `[1] = 1` => `false`
 
 ## Top level arrays, nested arrays and array flattening
 
