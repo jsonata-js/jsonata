@@ -204,7 +204,7 @@ Tom has no phone number, so his `phone` is undefined.  To show `"no phone"` inst
 
 The [coalescing operator](other-operators#-coalescing) `??` returns the value on its left if it is defined, and otherwise the value on its right.  It replaces only an undefined value, so a phone number that was an empty string or `null` would be kept.  To replace those too, use the [default operator](other-operators#-defaultelvis) `?:`, which replaces any value that [casts](boolean-functions#boolean) to `false`.
 
-To supply the default for each customer, put it in a step of the path, in [parentheses](composition#parenthesized-expressions-and-blocks), so that it is evaluated once for each customer.  `customers.phone ?? "no phone"` wouldn't work: the path gives the three phone numbers that there are, which are defined, so the default isn't used.
+To supply the default for each customer, put it in a step of the path, in [parentheses](composition#a-step-in-parentheses), so that it is evaluated once for each customer.  `customers.phone ?? "no phone"` wouldn't work: the path gives the three phone numbers that there are, which are defined, so the default isn't used.
 
 <div class="jsonata-ex">
   <div>customers.(phone ?? "no phone")</div>

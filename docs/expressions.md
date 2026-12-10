@@ -22,7 +22,7 @@ __Examples__
     <div>"Fred Smith"</div>
   </div>
 
-- Concatenates the `Street` and `City` from the `Address` object with a comma separator. Note the use of [parentheses](composition#parenthesized-expressions-and-blocks)
+- Concatenates the `Street` and `City` from the `Address` object with a comma separator. Note the use of [parentheses](composition#a-step-in-parentheses)
   <div class="jsonata-ex">
     <div>Address.(Street & ', ' & City)</div>
     <div>"Hursley Park, Winchester"</div>

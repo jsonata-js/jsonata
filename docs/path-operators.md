@@ -244,7 +244,7 @@ This performs an 'inner join' between objects in the loans array and objects in 
 - `Email@$e.Phone[type=$e.type].number` => `"0203 544 1234"`
 - `Phone@$p.Email@$e[$p.type=$e.type].{'number': $p.number, 'email': $e.address}` => `{ "number": "0203 544 1234", "email": [ "freddy@my-social.com", "frederic.smith@very-serious.com" ] }`
 
-[Block expressions](composition#parenthesized-expressions-and-blocks) can be used to widen the scope of the data cross-referencing as shown in this example:
+[Parentheses around a path](composition#grouping) can be used to widen the scope of the data cross-referencing as shown in this example:
 
 ```
 (library.loans)@$l.(catalog.books)@$b[$l.isbn=$b.isbn].{

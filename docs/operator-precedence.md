@@ -6,7 +6,7 @@ sidebar_label: Operator Precedence
 
 When an expression contains more than one operator, the operators with the higher precedence are applied first. For example, `1 + 2 * 3` is `7`, because `*` has a higher precedence than `+`. Operators with the same precedence are applied from left to right, so `10 - 4 - 3` is `3`. The exception is `:=`, which is applied from right to left, so `($a := $b := 5; $a + $b)` is `10`.
 
-[Parentheses](composition#parenthesized-expressions-and-blocks) apply the operators inside them first, so `(1 + 2) * 3` is `9`.
+[Parentheses](composition#grouping) apply the operators inside them first, so `(1 + 2) * 3` is `9`.
 
 The operators, from the highest precedence to the lowest:
 
