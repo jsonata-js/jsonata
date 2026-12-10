@@ -12,7 +12,7 @@ As [previously observed](simple#result-sequences), when a location path matches 
 
 It is possible to build extra structure into the resultant array by specifying the construction of arrays (or [objects](#object-constructors)) within the location path expression.  At any point in a location path where a field reference is expected, a pair of square brackets `[]` can be inserted to specify that the results of the expression within those brackets should be contained within a new array in the output.  Commas are used to separate multiple expressions within the array constructor.
 
-Array constructors can also be used within location paths for making multiple selections without the broad brush use of [wildcards](predicate#wildcards).
+Array constructors can also be used within location paths for making multiple selections without the broad brush use of [wildcards](simple#wildcards).
 
 The expressions in an array constructor are evaluated in the current context, and their results are added to the new array in order:
 
@@ -22,7 +22,7 @@ The expressions in an array constructor are evaluated in the current context, an
 
 The [range operator](numeric-operators#-range) can be used inside an array constructor, e.g. `[1..5]`.
 
-When an array constructor is the last step of a path, the context values of that step each produce their own array, and these arrays aren't flattened into the result, as the examples below show.  If there is only one context value, the result is its array; add `[]` to the path to get an array that contains it instead (see [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence)).
+When an array constructor is the last step of a path, the context values of that step each produce their own array, and these arrays aren't flattened into the result, as the examples below show.  If there is only one context value, the result is its array; add `[]` to the path to get an array that contains it instead (see [Always returning an array](simple#always-returning-an-array)).
 
 A predicate can follow an array constructor to select from the new array, e.g. `[1, 2, [3, 4]][-1]` gives `[3, 4]`.
 
@@ -100,7 +100,7 @@ __Examples__
 }</div>
   </div>
 
-- Combines the key/value pairs into a single object.  In this case, for consistency, all numbers are grouped into arrays. See [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence) for more details.
+- Combines the key/value pairs into a single object.  In this case, for consistency, all numbers are grouped into arrays. See [Always returning an array](simple#always-returning-an-array) for more details.
   <div class="jsonata-ex">
     <div>Phone{type: number[]}</div>
     <div>{
