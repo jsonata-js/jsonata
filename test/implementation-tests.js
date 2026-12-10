@@ -1121,6 +1121,24 @@ describe("Test that yield platform specific results", () => {
     });
 });
 
+describe("Tests of the time that matching the arguments to a signature takes", function() {
+    const args = Array(60).fill('1').join(', ');
+
+    it("rejects many arguments for a signature of many + parameters at once", function() {
+        const expr = jsonata(`(function($a)<n+n+n+n+n+n+n+n+s:n>{1})(${args}, true)`);
+        expect(function () {
+            expr.evaluate();
+        }).to.throw().to.deep.contain({code: "T0410", index: 61, value: true});
+    });
+
+    it("and for a signature of many ? parameters", function() {
+        const expr = jsonata(`(function($a)<${'n?'.repeat(40)}s:n>{1})(${args}, true)`);
+        expect(function () {
+            expr.evaluate();
+        }).to.throw().to.deep.contain({code: "T0410"});
+    });
+});
+
 describe("Tests that include infinite recursion", () => {
     describe("stack overflow - infinite recursive function - non-tail call", function() {
         it("should throw error", function() {
