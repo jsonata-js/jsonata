@@ -152,7 +152,8 @@ const signature = (() => {
                 return '(' + param.regex + ')';
             }).join('') +
             '$';
-        var regex = new RegExp(regexStr);
+        new RegExp(regexStr);
+        var atoms = params.map(toAtom);
         var getSymbol = function (value) {
             var symbol;
             if (utils.isFunction(value)) {
@@ -188,26 +189,18 @@ const signature = (() => {
         };
 
         var throwValidationError = function (badArgs, badSig) {
-            // to figure out where this went wrong we need apply each component of the
-            // regex to each argument until we get to the one that fails to match
-            var partialPattern = '^';
-            var goodTo = 0;
-            for (var index = 0; index < params.length; index++) {
-                partialPattern += params[index].regex;
-                var match = badSig.match(partialPattern);
-                if (match === null) {
-                    // failed here
-                    throw {
-                        code: "T0410",
-                        stack: (new Error()).stack,
-                        value: badArgs[goodTo],
-                        index: goodTo + 1
-                    };
+            // the error is at the first argument that the parameters before it can't take
+            var low = 0;
+            var high = atoms.length;
+            while (low < high) {
+                var middle = Math.floor((low + high) / 2);
+                if (matchAtoms(atoms.slice(0, middle + 1), badSig, false) === null) {
+                    high = middle;
+                } else {
+                    low = middle + 1;
                 }
-                goodTo = match[0].length;
             }
-            // if it got this far, it's probably because of extraneous arguments (we
-            // haven't added the trailing '$' in the regex yet.
+            var goodTo = low === 0 ? 0 : matchAtoms(atoms.slice(0, low), badSig, false).join('').length;
             throw {
                 code: "T0410",
                 stack: (new Error()).stack,
@@ -223,13 +216,13 @@ const signature = (() => {
                 args.forEach(function (arg) {
                     suppliedSig += getSymbol(arg);
                 });
-                var isValid = regex.exec(suppliedSig);
+                var isValid = matchAtoms(atoms, suppliedSig, true);
                 if (isValid) {
                     var validatedArgs = [];
                     var argIndex = 0;
                     params.forEach(function (param, index) {
                         var arg = args[argIndex];
-                        var match = isValid[index + 1];
+                        var match = isValid[index];
                         if (match === '') {
                             if (param.context && param.contextRegex) {
                                 // substitute context value for missing arg
@@ -309,6 +302,134 @@ const signature = (() => {
                 throwValidationError(args, suppliedSig);
             }
         };
+    }
+
+    /**
+     * Describes the regular expression of a parameter as an atom: a bitmask of the symbols that it accepts, how many it
+     * takes, and whether it takes as few as it can (lazy) rather than as many
+     * @param {Object} param - the parameter
+     * @returns {Object} the atom
+     */
+    function toAtom(param) {
+        var bracketed = param.regex.charAt(0) === '[';
+        var end = bracketed ? param.regex.indexOf(']') + 1 : 1;
+        var quantifier = param.regex.substring(end);
+        var symbols = bracketed ? param.regex.substring(1, end - 1) : param.regex.charAt(0);
+        var mask = 0;
+        for (var i = 0; i < symbols.length; i++) {
+            mask |= symbolBit(symbols, i);
+        }
+        return {
+            mask: mask,
+            min: quantifier.charAt(0) === '?' ? 0 : 1,
+            max: quantifier.charAt(0) === '+' ? Infinity : 1,
+            lazy: quantifier.charAt(1) === '?'
+        };
+    }
+
+    /**
+     * Matches the symbols of the arguments to atoms as the regular expression of the atoms would, but without
+     * backtracking: each atom takes the longest run of symbols (or the shortest, if it is lazy) that leaves a match for
+     * the atoms after it
+     * @param {Array} atoms - the atoms
+     * @param {string} symbols - the symbols of the arguments
+     * @param {boolean} toEnd - true if the atoms must match all of the symbols
+     * @returns {Array|null} the symbols that each atom matched, or null if the atoms don't match
+     */
+    function matchAtoms(atoms, symbols, toEnd) {
+        var matched = takeRuns(atoms, symbols, toEnd);
+        if (matched === null) {
+            var fits = fitTable(atoms, symbols, toEnd);
+            if (fits[0][0]) {
+                matched = takeRuns(atoms, symbols, toEnd, fits);
+            }
+        }
+        return matched;
+    }
+
+    /**
+     * Gives each atom in turn the run of symbols that it prefers: the longest, or the shortest if it is lazy, or, given a
+     * table of where the atoms fit, the longest or shortest that leaves a match for the atoms after it
+     * @param {Array} atoms - the atoms
+     * @param {string} symbols - the symbols of the arguments
+     * @param {boolean} toEnd - true if the atoms must match all of the symbols
+     * @param {Array} [fits] - the table that fitTable makes
+     * @returns {Array|null} the symbols that each atom took, or null if they don't match
+     */
+    function takeRuns(atoms, symbols, toEnd, fits) {
+        var matched = [];
+        var start = 0;
+        for (var i = 0; i < atoms.length; i++) {
+            var atom = atoms[i];
+            var longest = start;
+            while (longest - start < atom.max && accepts(atom, symbols, longest)) {
+                longest++;
+            }
+            if (longest - start < atom.min) {
+                return null;
+            }
+            var end = atom.lazy ? start + atom.min : longest;
+            while (fits && !fits[i + 1][end]) {
+                end += atom.lazy ? 1 : -1;
+            }
+            matched.push(symbols.substring(start, end));
+            start = end;
+        }
+        return !toEnd || start === symbols.length ? matched : null;
+    }
+
+    /**
+     * Makes a table of where atoms fit: for each atom, and each position in the symbols, whether that atom and the
+     * atoms after it match the symbols from that position
+     * @param {Array} atoms - the atoms
+     * @param {string} symbols - the symbols of the arguments
+     * @param {boolean} toEnd - true if the atoms must match all of the symbols
+     * @returns {Array} for each atom, and one more for the end, a Uint8Array of the positions
+     */
+    function fitTable(atoms, symbols, toEnd) {
+        var length = symbols.length;
+        var fits = new Array(atoms.length + 1);
+        fits[atoms.length] = new Uint8Array(length + 1);
+        for (var p = 0; p <= length; p++) {
+            fits[atoms.length][p] = !toEnd || p === length ? 1 : 0;
+        }
+        for (var i = atoms.length - 1; i >= 0; i--) {
+            var atom = atoms[i];
+            var run = 0;
+            var nextFit = length + 1;
+            var nextFitAfter = length + 1;
+            fits[i] = new Uint8Array(length + 1);
+            for (p = length; p >= 0; p--) {
+                nextFitAfter = nextFit;
+                if (fits[i + 1][p]) {
+                    nextFit = p;
+                }
+                run = accepts(atom, symbols, p) ? run + 1 : 0;
+                fits[i][p] = (atom.min === 0 ? nextFit : nextFitAfter) <= p + Math.min(atom.max, run) ? 1 : 0;
+            }
+        }
+        return fits;
+    }
+
+    /**
+     * Tests whether an atom accepts the symbol at a position
+     * @param {Object} atom - the atom
+     * @param {string} symbols - the symbols of the arguments
+     * @param {number} position - the position
+     * @returns {boolean} true if there is a symbol at the position, and the atom accepts it
+     */
+    function accepts(atom, symbols, position) {
+        return position < symbols.length && (atom.mask & symbolBit(symbols, position)) !== 0;
+    }
+
+    /**
+     * Gives the bit of a symbol, a lowercase letter, in the bitmasks of atoms
+     * @param {string} symbols - symbols
+     * @param {number} position - the position of the symbol
+     * @returns {number} the bit
+     */
+    function symbolBit(symbols, position) {
+        return 1 << (symbols.charCodeAt(position) - 97);
     }
 
     return parseSignature;
