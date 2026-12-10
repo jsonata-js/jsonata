@@ -1,0 +1,68 @@
+[
+    {
+        "description": "a path whose first step is an empty array constructor matches nothing, so it is undefined",
+        "expr": "[].a",
+        "data": {},
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "however many steps follow",
+        "expr": "[].a.b",
+        "data": {},
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "whatever they are",
+        "expr": "[].{'x': 1}",
+        "data": {},
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "as a path that matches nothing is, such as Other.Nothing.$count()",
+        "expr": "[].$count()",
+        "data": {},
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "and empty brackets do not make it an array",
+        "expr": "[].a[]",
+        "data": {},
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "so an object constructor leaves out its key",
+        "expr": "{'x': [].a}",
+        "data": {},
+        "bindings": {},
+        "result": {}
+    },
+    {
+        "description": "as it does for an array constructor that makes an empty array inside one",
+        "expr": "[[]].a",
+        "data": {},
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "a path whose array constructor has items is unchanged",
+        "expr": "[{'a': 1}].a",
+        "data": {},
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "description": "whatever the steps that follow",
+        "expr": "[1, 2].$string()",
+        "data": {},
+        "bindings": {},
+        "result": [
+            "1",
+            "2"
+        ]
+    }
+]

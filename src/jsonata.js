@@ -197,6 +197,9 @@ var jsonata = (function() {
             }
 
             if (!isTupleStream && (typeof resultSequence === 'undefined' || resultSequence.length === 0)) {
+                if (ii < expr.steps.length - 1) {
+                    resultSequence = environment.base.createSequence();
+                }
                 break;
             }
 
