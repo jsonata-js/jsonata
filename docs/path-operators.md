@@ -94,7 +94,7 @@ orders the products primarily by decreasing price, but for products of the same 
 
 The sort expression(s) can be any valid JSONata expression that evaluates to a number or a string.  If it evaluates to a string then the array is sorted in order of unicode codepoint.
 
-Each sort expression is evaluated for each item, with that item as the context, and its values must be all numbers or all strings.  In ascending order, the items for which a sort expression is undefined (e.g. because the field is missing) are placed after all of the others.  Items that the sort expressions rank the same keep the order they had in the input sequence.
+Each sort expression is evaluated for each item, with that item as the context, and its values must be all numbers or all strings.  In both ascending and descending order, the items for which a sort expression is undefined (e.g. because the field is missing) are placed after all of the others.  Items that the sort expressions rank the same keep the order they had in the input sequence.
 
 The order-by operator binds less tightly than the map operator, so it sorts the result of the whole path to its left (see [Operator Precedence](operator-precedence)).  The path can continue after it, and a predicate after it applies to the sorted sequence, so `Account.Order.Product^(Price)[0]` selects the cheapest product.
 

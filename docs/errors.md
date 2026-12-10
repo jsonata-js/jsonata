@@ -212,7 +212,7 @@ An argument has a type that the function's [signature](programming#function-sign
 
 `Context value is not a compatible type with argument {{index}} of function {{token}}`
 
-The function was called without the argument, so it took the context value instead, and the context value has a type that the argument doesn't allow. For example, `[5].$uppercase()`.
+The function was called without the argument, so it took the context value instead, and the context value has a type that the argument doesn't allow. It is also raised when an argument has the wrong type, if the arguments would fit the function's signature with the context value in front of them: `5` can't be the separator of `$split("a", 5)`, but `"a"` and `5` can be the separator and the limit, so the call takes the context value as the string. For example, `[5].$uppercase()`.
 
 ### T0412
 
