@@ -1,0 +1,163 @@
+[
+    {
+        "description": "u accepts a string",
+        "expr": "(function($x)<u:u>{$x})('a')",
+        "dataset": null,
+        "bindings": {},
+        "result": "a"
+    },
+    {
+        "description": "a number",
+        "expr": "(function($x)<u:u>{$x})(1)",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "description": "a Boolean",
+        "expr": "(function($x)<u:u>{$x})(true)",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "or null",
+        "expr": "(function($x)<u:u>{$x})(null)",
+        "dataset": null,
+        "bindings": {},
+        "result": null
+    },
+    {
+        "description": "but not an object",
+        "expr": "(function($x)<u:u>{$x})({})",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410"
+        }
+    },
+    {
+        "description": "or an array",
+        "expr": "(function($x)<u:u>{$x})([1])",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410"
+        }
+    },
+    {
+        "description": "u can be part of a choice",
+        "expr": "(function($x)<(uo):s>{$type($x)})('a')",
+        "dataset": null,
+        "bindings": {},
+        "result": "string"
+    },
+    {
+        "description": "with the other types of the choice",
+        "expr": "(function($x)<(uo):s>{$type($x)})({})",
+        "dataset": null,
+        "bindings": {},
+        "result": "object"
+    },
+    {
+        "description": "and nothing else",
+        "expr": "(function($x)<(uo):s>{$type($x)})([1])",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410"
+        }
+    },
+    {
+        "description": "and so can j, which is not a function",
+        "expr": "(function($x)<(j):s>{$type($x)})($string)",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410"
+        }
+    },
+    {
+        "description": "and x, which is anything",
+        "expr": "(function($x)<(x):s>{$type($x)})($string)",
+        "dataset": null,
+        "bindings": {},
+        "result": "function"
+    },
+    {
+        "description": "a<x> accepts an array of anything",
+        "expr": "(function($x)<a<x>:n>{$count($x)})([1, 'a', {}, [2], $string])",
+        "dataset": null,
+        "bindings": {},
+        "result": 5
+    },
+    {
+        "description": "a<j> accepts an array of JSON values",
+        "expr": "(function($x)<a<j>:n>{$count($x)})([1, 'a', null, {}, [2]])",
+        "dataset": null,
+        "bindings": {},
+        "result": 5
+    },
+    {
+        "description": "but not one that contains a function",
+        "expr": "(function($x)<a<j>:n>{$count($x)})([1, $string])",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0412",
+            "type": "JSON values"
+        }
+    },
+    {
+        "description": "a<u> accepts an array of Booleans, numbers, strings and nulls",
+        "expr": "(function($x)<a<u>:n>{$count($x)})([1, 'a', true, null])",
+        "dataset": null,
+        "bindings": {},
+        "result": 4
+    },
+    {
+        "description": "but not one that contains an object",
+        "expr": "(function($x)<a<u>:n>{$count($x)})([{}])",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0412",
+            "type": "Booleans, numbers, strings or nulls"
+        }
+    },
+    {
+        "description": "an empty array has no items to check",
+        "expr": "(function($x)<a<u>:n>{$count($x)})([])",
+        "dataset": null,
+        "bindings": {},
+        "result": 0
+    },
+    {
+        "description": "a single value of the type is passed as an array that contains it",
+        "expr": "(function($x)<a<u>:a>{$x})('a')",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "a"
+        ]
+    },
+    {
+        "description": "and a single value of another type is an error",
+        "expr": "(function($x)<a<u>:a>{$x})({})",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0412",
+            "type": "Booleans, numbers, strings or nulls"
+        }
+    },
+    {
+        "description": "as for a type that is not a union",
+        "expr": "(function($x)<a<s>:a>{$x})('a')",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "a"
+        ]
+    }
+]
