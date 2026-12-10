@@ -55,6 +55,8 @@ The `: <expr_F>` part is optional.  If it is left out and `<test_expr>` is not `
 
 Conditionals can be chained, as in `<test1> ? <expr1> : <test2> ? <expr2> : <expr3>`.  See [Operator Precedence](operator-precedence) for how far `<expr_T>` and `<expr_F>` extend.
 
+[Conditional logic](conditional-logic) compares this operator with `?:` and `??`.
+
 __Examples__
 
 - `Price < 50 ? "Cheap" : "Expensive"`
@@ -66,7 +68,7 @@ __Examples__
 
 The default (or "elvis") operator returns the LHS if it has an effective Boolean value of `true`, otherwise it returns the RHS. This is useful for providing fallback values when an expression may evaluate to a value with an effective Boolean value of `false` (such as `null`, `false`, `0`, `''`, or `undefined`).
 
-The effective Boolean value is given by the rules of the [`$boolean()`](boolean-functions#boolean) function, so an empty array or object, an array whose members all cast to `false` (such as `[0]`), and a function also give the RHS.  When the LHS is returned, it is returned as it is, not cast to a Boolean.
+The effective Boolean value is given by the rules of the [`$boolean()`](boolean-functions#boolean) function, so an empty array or object, an array whose members all cast to `false` (such as `[0]`), and a function also give the RHS.  When the LHS is returned, it is returned as it is, not cast to a Boolean.  [Which to use](conditional-logic#which-to-use) compares it with `??`.
 
 __Syntax__
 
@@ -82,7 +84,7 @@ __Examples__
 
 ## `??` (Coalescing)
 
-The coalescing operator returns the LHS if it is defined, otherwise it returns the RHS. This is useful for providing fallback values only when the LHS is undefined (e.g. a path that matches nothing), but not for other values with an effective Boolean value of `false` like `0`, `false`, `''` or `null`.
+The coalescing operator returns the LHS if it is defined, otherwise it returns the RHS. This is useful for providing fallback values only when the LHS is undefined (e.g. a path that matches nothing), but not for other values with an effective Boolean value of `false` like `0`, `false`, `''` or `null`.  [Which to use](conditional-logic#which-to-use) compares it with `?:`.
 
 __Syntax__
 
