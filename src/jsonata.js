@@ -266,7 +266,8 @@ var jsonata = (function() {
 
         result = environment.base.createSequence();
 
-        for(var ii = 0; ii < input.length; ii++) {
+        var count = expr.type === 'parent' && input.length > 0 ? 1 : input.length;
+        for(var ii = 0; ii < count; ii++) {
             var res = await evaluate(expr, input[ii], environment);
             if(expr.stages) {
                 for(var ss = 0; ss < expr.stages.length; ss++) {
@@ -368,6 +369,13 @@ var jsonata = (function() {
                     Object.assign(tuple, tupleBindings[ee]);
                     if(res.tupleStream) {
                         Object.assign(tuple, res[bb]);
+                        if (expr.focus) {
+                            tuple[expr.focus] = res[bb]['@'];
+                            tuple['@'] = tupleBindings[ee]['@'];
+                        }
+                        if (expr.index) {
+                            tuple[expr.index] = bb;
+                        }
                     } else {
                         if (expr.focus) {
                             tuple[expr.focus] = res[bb];
@@ -1421,7 +1429,12 @@ var jsonata = (function() {
             }
             var result = await apply(cloneFunction, [obj], null, environment);
             var matches = await evaluate(expr.pattern, result, environment);
+            var frames;
             if(typeof matches !== 'undefined') {
+                if (matches && matches.tupleStream) {
+                    frames = matches.map(tuple => createFrameFromTuple(environment, tuple));
+                    matches = matches.map(tuple => tuple['@']);
+                }
                 if(!Array.isArray(matches)) {
                     matches = [matches];
                 }
@@ -1446,7 +1459,8 @@ var jsonata = (function() {
                 for(var ii = 0; ii < matches.length; ii++) {
                     var match = matches[ii];
                     // evaluate the update value for each match
-                    var update = await evaluate(expr.update, match, environment);
+                    var frame = frames ? frames[ii] : environment;
+                    var update = await evaluate(expr.update, match, frame);
                     // update must be an object
                     var updateType = typeof update;
                     if(updateType !== 'undefined') {
@@ -1477,7 +1491,7 @@ var jsonata = (function() {
 
                     // delete, if specified, must be an array of strings (or single string)
                     if(typeof expr.delete !== 'undefined') {
-                        var deletions = await evaluate(expr.delete, match, environment);
+                        var deletions = await evaluate(expr.delete, match, frame);
                         if(typeof deletions !== 'undefined') {
                             var val = deletions;
                             if (!Array.isArray(deletions)) {
