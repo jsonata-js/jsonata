@@ -1,0 +1,56 @@
+[
+    {
+        "description": "the objects in a nested array are searched",
+        "expr": "$lookup([[{'a': 1}], {'a': 2}], 'a')",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            1,
+            2
+        ]
+    },
+    {
+        "description": "at any depth",
+        "expr": "$lookup([[[{'a': 1}]]], 'a')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "description": "such as the arrays of arrays in the input",
+        "expr": "$lookup(matrix, 'c')",
+        "data": {
+            "matrix": [
+                [
+                    {
+                        "a": 1
+                    },
+                    {
+                        "b": 2
+                    }
+                ],
+                [
+                    {
+                        "c": 3
+                    }
+                ]
+            ]
+        },
+        "bindings": {},
+        "result": 3
+    },
+    {
+        "description": "items that are not objects are ignored",
+        "expr": "$lookup([1, {'a': 1}, 'x', null], 'a')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "description": "so an array that has no objects is undefined",
+        "expr": "$lookup([[1], ['x']], 'a')",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    }
+]
