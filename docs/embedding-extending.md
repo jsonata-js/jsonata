@@ -75,11 +75,13 @@ The error object contains information about the nature of the run-time error, fo
 
 See [Error Codes](errors) for what each `code` means.
 
-If `callback(err, value)` is supplied, `expression.evaluate()` calls it with `null` and the result when the evaluation succeeds.  `expression.evaluate()` still returns a Promise, and if the evaluation fails, the Promise is rejected with the error.
+If `callback(err, value)` is supplied, `expression.evaluate()` calls it with `null` and the result when the evaluation succeeds.  The callback isn't called when the evaluation fails: `expression.evaluate()` still returns a Promise, and the Promise is rejected with the error, so code that supplies a callback must handle the Promise as well.  In Node.js, a rejected Promise that nothing handles ends the process.  The callback is kept for code written for JSONata 1.x; new code should use the Promise, with `await` as above.
 
 ```javascript
 jsonata("7 + 12").evaluate({}, {}, (error, result) => {
   console.log("Finished with", result);
+}).catch(error => {
+  console.error("Failed with", error.message);
 });
 console.log("Started");
 
