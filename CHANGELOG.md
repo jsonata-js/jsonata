@@ -1,3 +1,8 @@
+#### 1.8.14 Maintenance Release
+
+Backport of the signature fix from 2.3.3:
+- The arguments of a call are matched to the parameters of the function's signature without backtracking, so that a signature with several `+` or `?` parameters can't keep the process busy for a very long time (GHSA-rh36-2cjc-63v9)
+
 #### 1.8.13 Maintenance Release
 
 Backport of the `$pad` fix from 2.3.2:
