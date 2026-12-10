@@ -1,0 +1,88 @@
+[
+    {
+        "description": "an array is included if an equal array is, as = compares them",
+        "expr": "[1, 2] in [[1, 2], [3]]",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "and so is an object",
+        "expr": "{'a': 1} in [{'a': 1}, {'b': 2}]",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "however deeply they are nested",
+        "expr": "{'a': [1, {'b': 2}]} in [{'a': [1, {'b': 2}]}]",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "including an empty array",
+        "expr": "[] in [[]]",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "and an empty object",
+        "expr": "{} in [{}]",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "a single value on the right is treated as an array of one",
+        "expr": "{'a': 1} in {'a': 1}",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "an array with the same values in a different order is not equal",
+        "expr": "[1, 2] in [[2, 1]]",
+        "dataset": null,
+        "bindings": {},
+        "result": false
+    },
+    {
+        "description": "nor is an object with other keys",
+        "expr": "{'a': 1} in [{'a': 1, 'b': 2}]",
+        "dataset": null,
+        "bindings": {},
+        "result": false
+    },
+    {
+        "description": "an object from the input is included in a list of equal objects that the expression makes",
+        "expr": "orders[$ in [{'id': 2, 'tags': ['b']}]].id",
+        "data": {
+            "orders": [
+                {
+                    "id": 1,
+                    "tags": [
+                        "a",
+                        "b"
+                    ]
+                },
+                {
+                    "id": 2,
+                    "tags": [
+                        "b"
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": 2
+    },
+    {
+        "description": "values that are not arrays or objects are compared as before",
+        "expr": "3 in [1, 2]",
+        "dataset": null,
+        "bindings": {},
+        "result": false
+    }
+]

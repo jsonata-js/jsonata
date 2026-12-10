@@ -869,7 +869,7 @@ var jsonata = (function() {
         }
 
         for(var i = 0; i < rhs.length; i++) {
-            if(rhs[i] === lhs) {
+            if(isDeepEqual(rhs[i], lhs)) {
                 result = true;
                 break;
             }
