@@ -40,7 +40,7 @@ __Examples__
 
 ## Scope
 
-A binding can be used from where it is made to the end of the [block](composition#parenthesized-expressions-and-blocks) that contains it, including in the blocks nested inside that block and in the functions defined there. Any pair of parentheses is a block, even one that contains a single expression, so in `(($t := 5); $t)` the binding is made inside the inner parentheses, and `$t` is undefined after them.
+A binding can be used from where it is made to the end of the [block](composition#blocks) that contains it, including in the blocks nested inside that block and in the functions defined there. Any pair of parentheses is a block, even one that contains a single expression, so in `(($t := 5); $t)` the binding is made inside the inner parentheses, and `$t` is undefined after them.
 
 - A binding in a nested block hides any binding of the same name outside it, but doesn't change it: after the nested block, the outer binding is visible again. This is so even if the value bound is undefined.
 - A binding of the name of a built-in function, such as `$string`, hides the function in the same way.

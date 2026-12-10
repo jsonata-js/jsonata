@@ -161,7 +161,7 @@ To show each product's price including VAT, multiply the price by one plus the V
 ]</div>
 </div>
 
-The [block](composition#parenthesized-expressions-and-blocks) first binds the VAT rate to the [variable](other-operators#-variable-binding) `$rate`, because inside the object constructor the context is a product, which has no `settings`.  Numbers are stored in binary, so arithmetic with decimal fractions isn't always exact: without [`$round()`](numeric-functions#round), the gross price of the paring knife would be `21.599999999999998`.  `$round()` returns a number, so `51` isn't shown as `51.00`; to show two decimal places, format the number as in the next recipe.
+The [block](composition#blocks) first binds the VAT rate to the [variable](other-operators#-variable-binding) `$rate`, because inside the object constructor the context is a product, which has no `settings`.  Numbers are stored in binary, so arithmetic with decimal fractions isn't always exact: without [`$round()`](numeric-functions#round), the gross price of the paring knife would be `21.599999999999998`.  `$round()` returns a number, so `51` isn't shown as `51.00`; to show two decimal places, format the number as in the next recipe.
 
 ## Format money
 
