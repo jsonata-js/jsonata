@@ -1,3 +1,8 @@
+#### 2.3.3 Maintenance Release
+
+Security and robustness:
+- The arguments of a call are matched to the parameters of the function's signature without backtracking, so that a signature with several `+` or `?` parameters can't keep the process busy for a very long time (GHSA-rh36-2cjc-63v9)
+
 #### 2.3.2 Maintenance Release
 
 Security and robustness:
