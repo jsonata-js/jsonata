@@ -4,7 +4,7 @@ title: Worked examples
 sidebar_label: Worked Examples
 ---
 
-The examples on this page are longer tasks that combine the techniques of the earlier pages.  Each one is a [block](composition#blocks) that works out the parts of the task in turn, binds each part to a variable, and builds the result from them.  The recipes on this page use the [sample data](cookbook#the-sample-data).
+The examples on this page are longer tasks that combine the techniques of the earlier pages.  Each one is a [block](expressions#blocks) that works out the parts of the task in turn, binds each part to a variable, and builds the result from them.  The recipes on this page use the [sample data](cookbook#the-sample-data).
 
 ## An invoice for an order
 

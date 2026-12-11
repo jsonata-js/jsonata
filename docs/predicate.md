@@ -53,7 +53,7 @@ A predicate that evaluates to a number selects the item at that index, as descri
 - `Phone[type='office'][0].number` => `"01962 001234"`
 - `Phone[-1].number` => `"077 7700 1234"`
 
-A predicate applies to the step that it follows, separately for each of that step's context values. To apply it to the whole result of a path, put the path in parentheses (see [Grouping](composition#grouping)), as in `(Phone.number)[0]`.
+A predicate applies to the step that it follows, separately for each of that step's context values. To apply it to the whole result of a path, put the path in parentheses (see [Grouping](expressions#grouping)), as in `(Phone.number)[0]`.
 
 Empty square brackets `[]` aren't a predicate: they make a path return an array (see [Always returning an array](simple#always-returning-an-array)).
 

@@ -141,7 +141,7 @@ This implementation does the multiplication _before_ the function invokes itself
 )
 ```
 
-The invocation of `$iter` is the _last_ thing that `$iter` does. This is known as a _tail call_, and it replaces the invocation that made it rather than adding to the depth, so a function written in this way, which is [tail recursive](https://en.wikipedia.org/wiki/Tail_call), can recurse any number of times. An invocation is a tail call when nothing is left to do after it: when it is the body of the function, or the last expression of a [block](composition#blocks), a branch of a [condition](conditional-logic) or the right-hand side of `?:` or `??` that is itself in one of those places.
+The invocation of `$iter` is the _last_ thing that `$iter` does. This is known as a _tail call_, and it replaces the invocation that made it rather than adding to the depth, so a function written in this way, which is [tail recursive](https://en.wikipedia.org/wiki/Tail_call), can recurse any number of times. An invocation is a tail call when nothing is left to do after it: when it is the body of the function, or the last expression of a [block](expressions#blocks), a branch of a [condition](conditional-logic) or the right-hand side of `?:` or `??` that is itself in one of those places.
 
 ## Higher order functions
 

@@ -177,7 +177,7 @@ To find the value of the orders placed in each month, apart from the cancelled o
   <div>{"2026-01": 144.5, "2026-02": 150, "2026-03": 141}</div>
 </div>
 
-The [block](composition#blocks) first binds the [variable](other-operators#-variable-binding) `$prices` to an object with the price of each SKU (see [Turn a list into a lookup table](cookbook-shaping-results#turn-a-list-into-a-lookup-table)), and `$lookup($prices, sku)` reads a price from it.  The key, made with [`$toMillis()`](date-time-functions#tomillis) and [`$fromMillis()`](date-time-functions#frommillis), is the month in which the order was placed (see [Group dates by month](cookbook-text-numbers-dates#group-dates-by-month)).  For each month, `lines` selects the lines of all its orders, and `$sum()` adds up the quantity times the price of each line.  The totals are before coupons, delivery and VAT.
+The [block](expressions#blocks) first binds the [variable](other-operators#-variable-binding) `$prices` to an object with the price of each SKU (see [Turn a list into a lookup table](cookbook-shaping-results#turn-a-list-into-a-lookup-table)), and `$lookup($prices, sku)` reads a price from it.  The key, made with [`$toMillis()`](date-time-functions#tomillis) and [`$fromMillis()`](date-time-functions#frommillis), is the month in which the order was placed (see [Group dates by month](cookbook-text-numbers-dates#group-dates-by-month)).  For each month, `lines` selects the lines of all its orders, and `$sum()` adds up the quantity times the price of each line.  The totals are before coupons, delivery and VAT.
 
 ## Several statistics per group
 
