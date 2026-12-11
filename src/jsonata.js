@@ -1622,10 +1622,8 @@ var jsonata = (function() {
         // apply the procedure
         var procName = procedureName(expr.procedure);
         try {
-            if(typeof proc === 'object') {
-                if (proc._jsonata_function !== true && typeof procName !== 'undefined') {
-                    proc.token = procName;
-                }
+            if (isLambda(proc) && typeof procName !== 'undefined') {
+                proc.token = procName;
             }
             result = await apply(proc, evaluatedArgs, input, environment);
         } catch (err) {

@@ -1170,6 +1170,16 @@ describe("Tests that are specific to a Javascript runtime", () => {
         });
     });
 
+    describe("Invoking a binding that isn't a function", function() {
+        it("raises T1006 without changing the binding (#590)", async function() {
+            var myVariable = { "foo": "bar" };
+            await expect(
+                jsonata("$myVariable()").evaluate({}, { myVariable: myVariable })
+            ).to.eventually.be.rejected.to.deep.contain({ code: "T1006", token: "myVariable" });
+            expect(myVariable).to.deep.equal({ "foo": "bar" });
+        });
+    });
+
     describe("Expressions that attempt to pollute the object prototype", function() {
         it("should ignore __proto__", async function() {
             const expr = jsonata('{} ~> | __proto__ | {"is_admin": true} |');
