@@ -54,6 +54,8 @@ If the optional `picture` string is not specified, then the format of the timest
 
 If the `picture` string is specified, then the format is assumed to be described by this picture string using the [same syntax](https://www.w3.org/TR/xpath-functions-31/#date-picture-string) as the XPath/XQuery function [fn:format-dateTime](https://www.w3.org/TR/xpath-functions-31/#func-format-dateTime), defined in the XPath F&O 3.1 specification.  
 
+A two-digit year, such as `[Y01]`, is read as a year from 1900 to 1999, so `$toMillis("14/11/23", "[D01]/[M01]/[Y01]")` gives a date in 1923. To read back a date written by `$fromMillis()`, use a picture with the full year, such as `[Y0001]`.
+
 __Examples__
 
 - `$toMillis("2017-11-07T15:07:54.972Z")` => `1510067274972`
