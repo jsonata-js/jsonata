@@ -1,0 +1,23 @@
+[
+    {
+        "description": "#891: an exponent picture with only optional integer digits keeps its fractional digit",
+        "expr": "[$formatNumber(42, '#e0'), $formatNumber(42, '##e0'), $formatNumber(4567, '#,###e0')]",
+        "dataset": null,
+        "bindings": {},
+        "result": ["0.4e2", "0.4e2", "0.5e4"]
+    },
+    {
+        "description": "#891: the result matches the same picture written with a decimal separator",
+        "expr": "[$formatNumber(42, '#e0') = $formatNumber(42, '#.e0'), $formatNumber(0.123, '#e9')]",
+        "dataset": null,
+        "bindings": {},
+        "result": [true, "0.1e0"]
+    },
+    {
+        "description": "#891: exponent pictures with mandatory integer digits still have no decimal separator",
+        "expr": "[$formatNumber(42, '0e0'), $formatNumber(1234, '00e0'), $formatNumber(42, '#0e0')]",
+        "dataset": null,
+        "bindings": {},
+        "result": ["4e1", "12e2", "4e1"]
+    }
+]

@@ -1209,7 +1209,7 @@ const functions = (() => {
         });
         // bullet 12:
         decimalPos = stringValue.indexOf(decimal_separator);
-        if (pic.picture.indexOf(decimal_separator) === -1 || decimalPos === stringValue.length - 1) {
+        if (decimalPos === stringValue.length - 1) {
             stringValue = stringValue.substring(0, stringValue.length - 1);
         }
         // bullet 13:
