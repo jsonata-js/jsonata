@@ -16,9 +16,18 @@ JSONata is a lightweight query and transformation language for JSON data. Inspir
 * Install the module from [NPM](https://www.npmjs.com/package/jsonata)
 * Fork the repo on [GitHub](https://github.com/jsonata-js/jsonata)
 
+## The language and its reference implementation
+
+JSONata is a language, with more than a dozen implementations in different host languages (see [Implementations of JSONata](#implementations-of-jsonata)). This site documents the language and its official reference implementation, the `jsonata` package for JavaScript.
+
+- The Language Guide, Cookbook, Operators and Function Library describe the language, and apply to every implementation.
+- The JavaScript Library section, and [Using JSONata in a Node application](using-nodejs) and [Using JSONata in a Web page](using-browser), describe the reference implementation: how to install it, its API, its guardrails, and how to contribute to it.
+
+The reference implementation, this documentation and the [conformance test suite](contributing#jsonata-conformance-test-suite) together define the syntax and semantics of JSONata. If you find that they disagree, please [report it](https://github.com/jsonata-js/jsonata/issues).
+
 ## Implementations of JSONata
 
-The following are known implementations of JSONata in addition to the primary implementation in JavaScript in the above repo.
+The following are known implementations of JSONata in addition to the reference implementation.
 
 |Language|Link|Notes|JSONata version|
 |---|---|---|---|

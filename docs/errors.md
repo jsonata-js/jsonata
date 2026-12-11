@@ -1,10 +1,12 @@
 ---
 id: errors
-title: Error Codes
-sidebar_label: Error Codes
+title: Errors
+sidebar_label: Errors
 ---
 
-When JSONata can't compile or evaluate an expression, it throws an error object. Its `code` identifies the error, and its `message` describes it. Most error objects also have a `position`, the character offset in the expression where the error was found, and a `token`, the part of the expression involved; some also have a `value`. See [Embedding and Extending JSONata](embedding-extending) for examples.
+When an expression can't be compiled or evaluated, it raises an error. Each error has a code, which identifies it, and a message, which describes it. The codes are part of the language: the [conformance test suite](contributing#jsonata-conformance-test-suite) checks them, so they are the same in every implementation that passes it, although the messages, and the way that an error is reported to the application, can differ. [Embedding and Extending JSONata](embedding-extending) describes the error objects of the JavaScript library.
+
+A few of the errors come from features of the JavaScript library, such as its [guardrails](guardrails), and are marked _JavaScript library_.
 
 The first letter of the code gives the kind of error:
 
@@ -16,7 +18,7 @@ In the messages below, placeholders such as `{{token}}` and `{{value}}` are repl
 
 ## Static errors
 
-These are found by `jsonata()` when it compiles the expression, before the expression is evaluated.
+These are found when the expression is compiled, before it is evaluated.
 
 ### S0101
 
@@ -196,7 +198,7 @@ For example, `λ($x)<(sa<n>)>{ $x }`.
 
 `Attempted to evaluate an expression containing syntax error(s)`
 
-An expression that was compiled with the `recover` option, and has syntax errors, was evaluated. For example, `1 +` compiled with `jsonata("1 +", {recover: true})`.
+_JavaScript library._ An expression that was compiled with the `recover` option, and has syntax errors, was evaluated. For example, `1 +` compiled with `jsonata("1 +", {recover: true})`.
 
 ## Type errors
 
@@ -326,7 +328,7 @@ For example, `{"a": 1} ~> |$|{}, 5|`.
 
 `The transform expression clones the input object using the $clone() function.  This has been overridden in the current scope by a non-function.`
 
-A transform copies its input with a built-in function named `clone`. The host has replaced it, with `expression.assign()` or the evaluation bindings, by a value that isn't a function. For example, `{"a": 1} ~> |$|{"b": 2}|` after `expression.assign("clone", 5)`.
+_JavaScript library._ A transform copies its input with a built-in function named `clone`. The host has replaced it, with `expression.assign()` or the evaluation bindings, by a value that isn't a function. For example, `{"a": 1} ~> |$|{"b": 2}|` after `expression.assign("clone", 5)`.
 
 ## Dynamic errors
 
@@ -360,25 +362,25 @@ Two of the key/value pairs in an object constructor produced the same key.  In a
 
 `Attempted to access the Javascript object prototype`
 
-A transform's location matched an object that the copy inherits from, such as `Object.prototype` returned by a host function, rather than an object in the copy. For example, `{} ~> |$getPrototype()|{"b": 2}|`, where the host function `$getPrototype()` returns `Object.prototype`.
+_JavaScript library._ A transform's location matched an object that the copy inherits from, such as `Object.prototype` returned by a host function, rather than an object in the copy. For example, `{} ~> |$getPrototype()|{"b": 2}|`, where the host function `$getPrototype()` returns `Object.prototype`.
 
 ### D1011
 
 `Stack overflow. Check for non-terminating recursive function.  Consider rewriting as tail-recursive`
 
-The expression exceeded the `stack` limit. See [Configuring Guardrails](guardrails). For example, `($f := function($n) { $n = 0 ? 0 : 1 + $f($n - 1) }; $f(1000))` with the `stack` option set to 100.
+_JavaScript library._ The expression exceeded the `stack` limit. See [Configuring Guardrails](guardrails). For example, `($f := function($n) { $n = 0 ? 0 : 1 + $f($n - 1) }; $f(1000))` with the `stack` option set to 100.
 
 ### D1012
 
 `Evaluation timeout after {{value}} milliseconds. Check for infinite loop`
 
-The expression ran for longer than the `timeout` limit. See [Configuring Guardrails](guardrails). For example, `($f := function($n) { $n = 0 ? 0 : $f($n - 1) }; $f(1e7))` with the `timeout` option set to 50.
+_JavaScript library._ The expression ran for longer than the `timeout` limit. See [Configuring Guardrails](guardrails). For example, `($f := function($n) { $n = 0 ? 0 : $f($n - 1) }; $f(1e7))` with the `timeout` option set to 50.
 
 ### D1013
 
 `Object property names starting with _jsonata_ are reserved for internal use: {{value}}`
 
-An object constructor tried to set one of the keys that JSONata uses to mark functions: `_jsonata_lambda` and `_jsonata_function`. For example, `{"_jsonata_lambda": true}`.
+_JavaScript library._ An object constructor tried to set one of the keys that the JavaScript library uses to mark functions: `_jsonata_lambda` and `_jsonata_function`. For example, `{"_jsonata_lambda": true}`.
 
 ### D1014
 
@@ -402,7 +404,7 @@ See [`..` (Range)](numeric-operators#-range). For example, `[1..2e7]`.
 
 `The maximum sequence length of {{value}} was exceeded.`
 
-The expression created a sequence longer than the `sequence` limit. See [Configuring Guardrails](guardrails). For example, `[1..100]` with the `sequence` option set to 10.
+_JavaScript library._ The expression created a sequence longer than the `sequence` limit. See [Configuring Guardrails](guardrails). For example, `[1..100]` with the `sequence` option set to 10.
 
 ### D2016
 
