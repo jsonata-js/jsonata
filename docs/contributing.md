@@ -35,3 +35,5 @@ The tests use the `mocha` framework and can be executed by running `npm t` or `n
 ## Documentation
 
 Documentation, such as this page, is part of the main `jsonata` GitHub project, in the `docs` folder. It is written in Markdown, and updates (improvements, fixes, etc.) are welcome via pull requests.
+
+`npm test` checks the documentation too. Every example is evaluated, and its result is compared with the one that the page gives (`test/docs-examples.js`), and every link from one page to another must go to a page and a heading that exist (`test/docs-links.js`). So write an example as `` - `expression` => `result` ``, or in a `jsonata-ex` block, with the result as JSON, as `undefined`, or as an error with a link to its code. An example that refers to `Account` uses the [Invoice sample](simple#invoice-sample), and the others use the [sample document](simple#navigating-json-objects) at the start of Simple Queries.
