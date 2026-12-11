@@ -1,7 +1,7 @@
 {
   "docs": {
     "Getting Started": ["overview", "using-nodejs", "using-browser"],
-    "Language Guide": ["simple", "syntax", "predicate", "expressions", "conditional-logic", "construction", "composition", "sorting-grouping", "processing", "programming", "regex", "date-time"],
+    "Language Guide": ["simple", "syntax", "predicate", "expressions", "conditional-logic", "construction", "composition", "variables", "sorting-grouping", "processing", "programming", "regex", "date-time"],
     "Cookbook": ["cookbook", "cookbook-finding-data", "cookbook-shaping-results", "cookbook-text-numbers-dates", "cookbook-sorting-grouping", "cookbook-joins", "cookbook-functions", "cookbook-transforming", "cookbook-worked-examples"],
     "Operators": ["path-operators", "numeric-operators", "comparison-operators", "boolean-operators", "other-operators", "operator-precedence"],
     "Function Library": ["string-functions", "numeric-functions", "aggregation-functions", "boolean-functions", "array-functions", "object-functions", "date-time-functions", "higher-order-functions"],

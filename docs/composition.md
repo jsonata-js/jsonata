@@ -21,5 +21,5 @@ Used to support 'code blocks' - multiple expressions, separated by semicolons
 
 - `(expr1; expr2; expr3)`
 
-Each expression in the block is evaluated _in sequential order_; the result of the last expression is returned from the block.  A variable bound in a block with `:=` can only be used inside that block (see [Variable binding](programming#variable-binding)).
+Each expression in the block is evaluated _in sequential order_; the result of the last expression is returned from the block.  A variable bound in a block with `:=` can only be used inside that block (see [Scope](variables#scope)).
 

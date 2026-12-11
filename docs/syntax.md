@@ -66,10 +66,10 @@ __Examples__
 A name that starts with `$` is a variable, such as `$total`. Its name follows the same rules as a field name, except that it can't be enclosed in backticks, so `$first-name` means `$first - name`.
 
 - `$` on its own is the context value, and `$$` is the input.
-- The built-in functions are the values of variables, such as `$sum` and `$string`.
+- The names of the built-in functions, such as `$sum` and `$string`, start with `$` because they are variables too. A function is a kind of value, like a number or a string, and `$sum` is a variable whose value is the function that adds numbers, so `$sum(...)` invokes that function (see [Functions](programming)).
 - A variable that isn't bound is undefined, not an error.
 
-[Variables](programming#variables) describes how values are bound to variables, and where each binding can be used.
+[Variables and scope](variables) describes how values are bound to variables, and where each binding can be used.
 
 ## Literals
 
