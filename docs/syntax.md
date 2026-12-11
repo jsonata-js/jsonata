@@ -75,13 +75,13 @@ A name that starts with `$` is a variable, such as `$total`. Its name follows th
 
 ### Strings
 
-A string literal is enclosed in double quotes `"` or single quotes `'`, and it ends at the next quote of the same kind, so each kind can contain the other: `"Wayne's World"`, `'say "hi"'`. A backslash starts one of the [JSON escape sequences](https://tools.ietf.org/html/rfc7159#section-7):
+A string literal is enclosed in double quotes `"` or single quotes `'`, and it ends at the next quote of the same kind, so each kind can contain the other: `"Wayne's World"`, `'say "hi"'`. A backslash starts an escape sequence: one of the [JSON escape sequences](https://tools.ietf.org/html/rfc7159#section-7), or `\'`:
 
-- `\"`, `\\` and `\/` for the characters themselves;
+- `\"`, `\'`, `\\` and `\/` for the characters themselves;
 - `\b`, `\f`, `\n`, `\r` and `\t` for backspace, form feed, line feed, carriage return and tab;
 - `\u` followed by 4 hexadecimal digits for a UTF-16 code unit, as in `\u00e9` for `é`. A character outside the Basic Multilingual Plane is written as a surrogate pair, as in `\uD83D\uDE00`.
 
-`\'` is not one of them, so a single quote in a single-quoted string must be written `\u0027`. It is an error if a string literal isn't closed with the quote it started with ([S0101](errors#s0101)), if it contains a backslash that doesn't start an escape sequence ([S0103](errors#s0103)), or if `\u` isn't followed by 4 hexadecimal digits ([S0104](errors#s0104)).
+It is an error if a string literal isn't closed with the quote it started with ([S0101](errors#s0101)), if it contains a backslash that doesn't start an escape sequence ([S0103](errors#s0103)), or if `\u` isn't followed by 4 hexadecimal digits ([S0104](errors#s0104)).
 
 [String expressions](expressions#string-expressions) describes how strings are combined, and [template strings](other-operators#-template-string) put the values of expressions into text.
 
@@ -90,6 +90,7 @@ __Examples__
 - `'hello'` => `"hello"`
 - `"Wayne's World"` => `"Wayne's World"`
 - `'say "hi"'` => `"say \"hi\""`
+- `'it\'s'` => `"it's"`
 - `"\u03BB-calculus rocks"` => `"λ-calculus rocks"`
 
 ### Numbers

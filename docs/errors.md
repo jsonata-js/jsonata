@@ -36,7 +36,7 @@ A number literal is too large to be represented as a JSON number. For example, `
 
 `Unsupported escape sequence: \{{token}}`
 
-A string literal contains a backslash that isn't one of the JSON escape sequences. For example, `"\y"`.
+A string literal contains a backslash that doesn't start one of the [escape sequences](syntax#strings). For example, `"\y"`.
 
 ### S0104
 
