@@ -8,36 +8,6 @@ Examples that start with `Account` use the [Invoice sample](simple#invoice-sampl
 
 So far, we have introduced all the parts of the language that allow us to extract data from an input JSON document, combine the data using string and numeric operators, and format the structure of the output JSON document.  What follows are the parts that turn this into a Turing complete, functional programming language.
 
-## Variables
-
-Any name that starts with a dollar '$' is a variable.  A variable is a named reference to a value.  The value can be one of any type in the language's [type system](processing#the-jsonata-type-system).
-
-### Built-in variables
-
-- `$` The variable with no name refers to the context value at any point in the input JSON hierarchy (see [Map](path-operators#-map)).
-- `$$` The root of the input JSON.  Only needed if you need to break out of the current context to temporarily navigate down a different path.  E.g. for cross-referencing or joining data, as in `Account.Order.{'id': OrderID, 'account': $$.Account.'Account Name'}`.
-- Native (built-in) functions.  See the function library, which starts with [String functions](string-functions).
-
-### Variable binding
-
-Values (of any type in the type system) can be bound to variables using the [`:=`](other-operators#-variable-binding) operator:
-
-`$var_name := "value"`
-
-The stored value can be later referenced using the expression `$var_name`.
-
-The scope of a variable is limited to the [block](composition#parenthesized-expressions-and-blocks) in which it was bound.  E.g.
-
-```
-Invoice.(
-  $p := Product.Price;
-  $q := Product.Quantity;
-  $p * $q
-)
-```
-
-Returns Price multiplied by Quantity for the Product in the Invoice.
-
 ## Functions
 
 The function is a first-class type, and can be stored in a variable just like any other data type.  A library of built-in functions is provided (see the function library, which starts with [String functions](string-functions)) and assigned to variables in the global scope.  For example, [`$uppercase`](string-functions#uppercase) contains a function which, when invoked with a string argument, `str`, will return a string with all the characters in `str` changed to uppercase.

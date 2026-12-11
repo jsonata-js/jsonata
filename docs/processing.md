@@ -6,7 +6,7 @@ sidebar_label: Processing Model
 
 ## The JSONata type system
 
-JSONata is a superset of JSON and the JSONata type system is a superset of the JSON data types.  In common with all functional programming languages, the function is also a first-class data type.  The following data types are supported by JSONata:
+JSONata is a superset of JSON and the JSONata type system is a superset of the JSON data types.  The following data types are supported by JSONata:
 
 - string
 - number
@@ -16,7 +16,7 @@ JSONata is a superset of JSON and the JSONata type system is a superset of the J
 - array
 - function
 
-All but the last one are in common with JSON.
+All but the last one are in common with JSON.  A function is a value like any other: it can be bound to a variable, passed to a function as an argument, and returned by a function (see [Functions](programming)).  The built-in functions are values of this type, bound to variables such as `$sum` and `$string`.
 
 ## Sequences
 

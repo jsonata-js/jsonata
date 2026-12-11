@@ -103,7 +103,7 @@ __Examples__
 
 The variable binding operator is used to bind the value of the RHS to the variable name defined on the LHS.  The result is the value that is bound, so a value can be bound to more than one variable at once, as in `$a := $b := 5`.
 
-The variable binding is scoped to the current [block](composition#parenthesized-expressions-and-blocks) and any nested blocks.  A variable can be bound again later in the same block.  A binding in a nested block applies only within that block, and hides any binding of the same name outside it, even if the value bound is undefined.
+The variable binding is scoped to the current [block](composition#parenthesized-expressions-and-blocks) and any nested blocks.  A variable can be bound again later in the same block.  A binding in a nested block applies only within that block, and hides any binding of the same name outside it, even if the value bound is undefined.  See [Variables and scope](variables) for the rules.
 
 It is an error if the LHS is not a `$` followed by a valid variable name ([S0212](errors#s0212)).
 

@@ -29,7 +29,7 @@ Each order holds the `id` of the customer who placed it.  To show each order wit
 ]</div>
 </div>
 
-For each order, the [block](composition#parenthesized-expressions-and-blocks) in parentheses binds the order's `customer` field to the variable `$customerId` with [`:=`](other-operators#-variable-binding), and then builds an [object](construction#object-constructors).  [`$$`](programming#built-in-variables) is the root of the document, so `$$.customers` selects all the customers although the context value is an order.  In the [predicate](path-operators#---filter), the context is each customer in turn, so `id` is the customer's `id`, and the variable brings in the value from the order.  [`&`](other-operators#-concatenation) then joins the first and last names of the customer that matches.
+For each order, the [block](composition#parenthesized-expressions-and-blocks) in parentheses binds the order's `customer` field to the variable `$customerId` with [`:=`](other-operators#-variable-binding), and then builds an [object](construction#object-constructors).  [`$$`](variables#built-in-variables) is the root of the document, so `$$.customers` selects all the customers although the context value is an order.  In the [predicate](path-operators#---filter), the context is each customer in turn, so `id` is the customer's `id`, and the variable brings in the value from the order.  [`&`](other-operators#-concatenation) then joins the first and last names of the customer that matches.
 
 ## Join with @
 
