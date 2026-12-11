@@ -26,7 +26,7 @@ To show each product's price including VAT at 20%, define a function that adds t
 ]</div>
 </div>
 
-`function($net) { ... }` [defines a function](programming#defining-a-function) with one parameter, `$net`, whose body is the expression in the braces.  [`:=`](other-operators#-variable-binding) binds the function to the variable `$gross`, and from then until the end of the [block](composition#blocks) it can be called in the same way as a built-in function.  [`$round()`](numeric-functions#round) rounds the result to two decimal places (see [Round to two decimal places](cookbook-text-numbers-dates#round-to-two-decimal-places)).
+`function($net) { ... }` [defines a function](programming#defining-a-function) with one parameter, `$net`, whose body is the expression in the braces.  [`:=`](other-operators#-variable-binding) binds the function to the variable `$gross`, and from then until the end of the [block](expressions#blocks) it can be called in the same way as a built-in function.  [`$round()`](numeric-functions#round) rounds the result to two decimal places (see [Round to two decimal places](cookbook-text-numbers-dates#round-to-two-decimal-places)).
 
 ## Check arguments with a signature
 
