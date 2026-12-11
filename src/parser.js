@@ -50,8 +50,9 @@ const parser = (() => {
         '~': 0   // not an operator, but needed as a stop character for name tokens
     };
 
-    var escapes = {  // JSON string escape sequences - see json.org
+    var escapes = {  // JSON string escape sequences - see json.org - and \'
         '"': '"',
+        "'": "'",
         '\\': '\\',
         '/': '/',
         'b': '\b',

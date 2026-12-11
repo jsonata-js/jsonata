@@ -1,0 +1,51 @@
+[
+    {
+        "description": "a single quote can be escaped in a single-quoted string",
+        "expr": "'it\\'s'",
+        "dataset": null,
+        "bindings": {},
+        "result": "it's"
+    },
+    {
+        "description": "and in a double-quoted string",
+        "expr": "\"it\\'s\"",
+        "dataset": null,
+        "bindings": {},
+        "result": "it's"
+    },
+    {
+        "description": "a string of just an escaped single quote",
+        "expr": "'\\''",
+        "dataset": null,
+        "bindings": {},
+        "result": "'"
+    },
+    {
+        "description": "each escaped quote is one character",
+        "expr": "$length('\\'\\'')",
+        "dataset": null,
+        "bindings": {},
+        "result": 2
+    },
+    {
+        "description": "and in the text of a template string",
+        "expr": "«it\\'s»",
+        "dataset": null,
+        "bindings": {},
+        "result": "it's"
+    },
+    {
+        "description": "an escaped backslash before a quote still ends the string",
+        "expr": "'a\\\\' & 'b'",
+        "dataset": null,
+        "bindings": {},
+        "result": "a\\b"
+    },
+    {
+        "description": "an escaped quote does not end the string",
+        "expr": "'it\\'s",
+        "dataset": null,
+        "bindings": {},
+        "code": "S0101"
+    }
+]
