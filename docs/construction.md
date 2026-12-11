@@ -130,19 +130,8 @@ The array and object constructors use the standard JSON syntax for JSON arrays a
 
 __JSONata is a superset of JSON.__ This means that any valid JSON document is also a valid JSONata expression.  This property allows you to use a JSON document as a template for the desired output, and then replace parts of it with expressions to insert data into the output from the input document.
 
-A string literal can be enclosed in single quotes as well as double quotes, and can contain the [JSON escape sequences](https://tools.ietf.org/html/rfc7159#section-7) (see [String expressions](expressions#string-expressions)).  It is an error if a string literal isn't closed with the quote it started with ([S0101](errors#s0101)), if it contains a backslash that doesn't start one of the JSON escape sequences ([S0103](errors#s0103)), or if `\u` isn't followed by 4 hexadecimal digits ([S0104](errors#s0104)).
-
-A number literal has the syntax of a JSON number.  A minus sign in front of it is the negation operator, so `-42` is also a number.  It is an error if a number literal is too large to be represented as a JSON number ([S0102](errors#s0102)), e.g. `10e1000`.
-
-`null` is a value, which is different from undefined: `[null]` is an array that contains `null`, but `[Other.Nothing]` is an empty array.
-
-In a path, a string literal is a field name, so `"Address"."City"` is the same as `Address.City`.  A number can't be a step in a path ([S0213](errors#s0213)).
+[Literals](syntax#literals) describes how strings and numbers are written, such as the quotes and escape sequences of a string, and how `null` differs from undefined.
 
 __Examples__
 
-- `'hello'` => `"hello"`
-- `"Wayne's World"` => `"Wayne's World"`
-- `"\u03BB-calculus rocks"` => `"λ-calculus rocks"`
-- `6.022e23` => `6.022e+23`
 - `[1, "two", [true, null]]` => `[1, "two", [true, null]]`
-- `"Address"."City"` => `"Winchester"`
