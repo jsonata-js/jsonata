@@ -98,7 +98,7 @@ Here are some example expressions and their results when applied to the above JS
     <div></div>
   </div>
 
-- Field references containing whitespace or reserved tokens can be enclosed in backticks
+- A field name that contains whitespace or an operator character must be enclosed in backticks (see [Field names](syntax#field-names))
   <div class="jsonata-ex">
     <div>Other.`Over 18 ?`</div>
     <div>true</div>

@@ -28,7 +28,7 @@ The result is always a string. Each embedded value is cast to string using the s
 
 Inside `«...»` the characters `<<` and `>>` are ordinary text, and inside `<<...>>` the guillemets are ordinary text. A `<<...>>` template ends at the first `>>`, so text that ends with `>` needs an escape, e.g. `<<<li>{Name}</li\>>>`.
 
-The text supports the same backslash escapes as [string literals](construction#json-literals). Use `\{` and `\}` for literal braces, and `\«`, `\»`, `\<` and `\>` for literal delimiters.
+The text supports the same backslash escapes as [string literals](syntax#strings). Use `\{` and `\}` for literal braces, and `\«`, `\»`, `\<` and `\>` for literal delimiters.
 
 It is an error if a template string isn't closed with the delimiter that matches the one it was opened with ([S0107](errors#s0107)), or if its text contains an unescaped `}` ([S0108](errors#s0108)).
 

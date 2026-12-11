@@ -8,38 +8,6 @@ Examples that start with `Account` use the [Invoice sample](simple#invoice-sampl
 
 So far, we have introduced all the parts of the language that allow us to extract data from an input JSON document, combine the data using string and numeric operators, and format the structure of the output JSON document.  What follows are the parts that turn this into a Turing complete, functional programming language.
 
-## Comments
-
-JSONata expressions can be interleaved with comments using the 'C' style comment delimiters `/*` and `*/`.  It is an error if a comment has no closing `*/` ([S0106](errors#s0106)).  For example,
-
-```
-/* Long-winded expressions might need some explanation */
-(
-  $pi := 3.1415926535897932384626;
-  /* JSONata is not known for its graphics support! */
-  $plot := function($x) {(
-    $floor := $string ~> $substringBefore(?, '.') ~> $number;
-    $index := $floor(($x + 1) * 20 + 0.5);
-    $join([0..$index].('.')) & 'O' & $join([$index..40].('.'))
-  )};
-
-  /* Factorial is the product of the integers 1..n */
-  $product := function($a, $b) { $a * $b };
-  $factorial := function($n) { $n = 0 ? 1 : $reduce([1..$n], $product) };
-
-  $sin := function($x){ /* define sine in terms of cosine */
-    $cos($x - $pi/2)
-  };
-  $cos := function($x){ /* Derive cosine by expanding Maclaurin series */
-    $x > $pi ? $cos($x - 2 * $pi) : $x < -$pi ? $cos($x + 2 * $pi) :
-      $sum([0..12].($power(-1, $) * $power($x, 2*$) / $factorial(2*$)))
-  };
-
-  [0..24].$sin($*$pi/12).$plot($)
-)
-```
-Produces [this](http://try.jsonata.org/ryYn78Q0m), if you're interested!
-
 ## Conditional logic
 
 ### Ternary operator (`? :`)
