@@ -34,6 +34,7 @@ The following are known implementations of JSONata in addition to the primary im
 |.NET|https://github.com/corvus-dotnet/Corvus.JsonSchema|Native implementation|2.1.0|
 |Python|https://github.com/qlyoung/pyjsonata|API bindings based on C bindings|1.8.3|
 |Python|https://github.com/rayokota/jsonata-python|Native port of reference|2.1.0|
+|Ruby|https://github.com/ManageIQ/jsonata-rb|Native port of reference|2.3.x|
 |Rust|https://github.com/johanventer/jsonata-rust|Implementation work in progress| |
 |Rust|https://github.com/Stedi/jsonata-rs|Actively-developed fork of jsonata-rust| |
 |Rust|https://github.com/thkprado/jlens|Native port of reference; also WebAssembly (npm) and Python bindings|2.2.2|
