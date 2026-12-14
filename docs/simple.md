@@ -92,7 +92,7 @@ Here are some example expressions and their results when applied to the above JS
     <div>null</div>
   </div>
 
-- Path not found.  The result is undefined
+- Path not found.  The result is [undefined](#undefined)
   <div class="jsonata-ex">
     <div>Other.Nothing</div>
     <div></div>
@@ -139,7 +139,7 @@ If no index is specified for an array (i.e. no square brackets after the field r
     <div>{ "type": "office", "number": "01962 001235" }</div>
   </div>
 
-- Doesn't exist - the result is undefined
+- Doesn't exist - the result is [undefined](#undefined)
   <div class="jsonata-ex">
     <div>Phone[8]</div>
     <div></div>
