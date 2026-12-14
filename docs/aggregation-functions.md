@@ -1,13 +1,29 @@
 ---
 id: aggregation-functions
-title: Numeric aggregation functions
+title: Aggregation functions
 sidebar_label: Aggregation Functions
 ---
+
+## `$count()`
+__Signature:__ `$count(array)`
+
+Returns the number of items in the `array` parameter.  Unlike the other aggregation functions, it counts items of any type, not only numbers.  If the `array` parameter is not an array, but rather a value of another JSON type, then the parameter is treated as a singleton array containing that value, and this function returns `1`.
+
+If `array` is undefined (e.g. a path that matches nothing), then this function returns `0`.  It is an error to pass more than one argument ([T0410](errors#t0410)).
+
+__Examples__
+- `$count([1,2,3,1])` => `4`
+- `$count(["a", 1, null, {}])` => `4`
+- `$count("hello")` => `1`
+- `$count([])` => `0`
+- `$count(Other.Nothing)` => `0`
 
 ## `$sum()`
 __Signature:__ `$sum(array)`
 
-Returns the arithmetic sum of an array of numbers.  It is an error if the input array contains an item which isn't a number.
+Returns the arithmetic sum of an array of numbers.  It is an error if the input array contains an item which isn't a number ([T0412](errors#t0412)).
+
+If `array` is a single number rather than an array, it is treated as an array containing that number.  If `array` is undefined (e.g. a path that matches nothing), the result is undefined.
 
 __Example__
 
@@ -16,7 +32,9 @@ __Example__
 ## `$max()`
 __Signature:__ `$max(array)`
 
-Returns the maximum number in an array of numbers.  It is an error if the input array contains an item which isn't a number.
+Returns the maximum number in an array of numbers.  It is an error if the input array contains an item which isn't a number ([T0412](errors#t0412)).
+
+If `array` is a single number rather than an array, it is treated as an array containing that number.  If `array` is empty, or undefined (e.g. a path that matches nothing), the result is undefined.
 
 __Example__
 
@@ -25,7 +43,9 @@ __Example__
 ## `$min()`
 __Signature:__ `$min(array)`
 
-Returns the minimum number in an array of numbers.  It is an error if the input array contains an item which isn't a number.
+Returns the minimum number in an array of numbers.  It is an error if the input array contains an item which isn't a number ([T0412](errors#t0412)).
+
+If `array` is a single number rather than an array, it is treated as an array containing that number.  If `array` is empty, or undefined (e.g. a path that matches nothing), the result is undefined.
 
 __Example__
 
@@ -34,7 +54,9 @@ __Example__
 ## `$average()`
 __Signature:__ `$average(array)`
 
-Returns the mean value of an array of numbers.  It is an error if the input array contains an item which isn't a number.
+Returns the mean value of an array of numbers.  It is an error if the input array contains an item which isn't a number ([T0412](errors#t0412)).
+
+If `array` is a single number rather than an array, it is treated as an array containing that number.  If `array` is empty, or undefined (e.g. a path that matches nothing), the result is undefined.
 
 __Example__
 

@@ -248,7 +248,7 @@ Some examples of signatures of built-in JSONata functions:
 - `$count` has signature `<a:n>`; it accepts an array and returns a number.
 - `$append` has signature `<aa:a>`; it accepts two arrays and returns an array.
 - `$sum` has signature `<a<n>:n>`; it accepts an array of numbers and returns a number.
-- `$reduce` has signature `<fa<j>:j>`; it accepts a reducer function `f` and an `a<j>` (array of JSON objects) and returns a JSON object.
+- `$reduce` has signature `<afj?:j>`; it accepts an array, a reducer function `f` and an optional initial value of any JSON type `j`, and returns a JSON value.
 
 Each type symbol may also have *options* applied.
 
