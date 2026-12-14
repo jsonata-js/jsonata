@@ -8,16 +8,16 @@ So far, we have discovered how to extract values from a JSON document, and how t
 
 ## Array constructors
 
-As previously observed, when a location path matches multiple values in the input document, these values are returned as an array.  The values might be objects or arrays, and as such will have their own structure, but the _matched values_ themselves are at the top level in the resultant array.
+As [previously observed](simple#result-sequences), when a location path matches multiple values in the input document, these values are returned as an array.  The values might be objects or arrays, and as such will have their own structure, but the _matched values_ themselves are at the top level in the resultant array.
 
 It is possible to build extra structure into the resultant array by specifying the construction of arrays (or [objects](#object-constructors)) within the location path expression.  At any point in a location path where a field reference is expected, a pair of square brackets `[]` can be inserted to specify that the results of the expression within those brackets should be contained within a new array in the output.  Commas are used to separate multiple expressions within the array constructor.
 
-Array constructors can also be used within location paths for making multiple selections without the broad brush use of wildcards.
+Array constructors can also be used within location paths for making multiple selections without the broad brush use of [wildcards](predicate#wildcards).
 
 The expressions in an array constructor are evaluated in the current context, and their results are added to the new array in order:
 
-- a result that is nothing adds nothing, so `[Other.Nothing]` gives an empty array, the same as `[]`;
-- a result that is a sequence of values, or an array selected from the input, adds each of its values, so `[Phone.type]` gives a flat array of the four types;
+- a result that is [undefined](simple#undefined) adds nothing, so `[Other.Nothing]` gives an empty array, the same as `[]`;
+- a result that is a [sequence](processing#sequences) of values, or an array selected from the input, adds each of its values, so `[Phone.type]` gives a flat array of the four types;
 - a result that is an array built by an array constructor is added as a single item, so `[1, [2, 3]]` keeps the inner array.
 
 The [range operator](numeric-operators#-range) can be used inside an array constructor, e.g. `[1..5]`.
@@ -56,11 +56,11 @@ __Examples__
 
 ## Object constructors
 
-In a similar manner to the way arrays can be constructed, JSON objects can also be constructed in the output.  At any point in a location path where a field reference is expected, a pair of braces `{}` containing key/value pairs separated by commas, with each key and value separated by a colon: `{key1: value1, key2:value2}`.  The keys and values can either be literals or can be expressions. The key must either be a string or an expression that evaluates to a string.
+In a similar manner to the way arrays can be constructed, JSON objects can also be constructed in the output.  At any point in a location path where a field reference is expected, a pair of braces `{}` can be inserted, containing key/value pairs separated by commas, with each key and value separated by a colon: `{key1: value1, key2: value2}`.  The keys and values can either be literals or can be expressions. The key must either be a string or an expression that evaluates to a string.
 
-When an object constructor follows an expression that selects multiple values, the object constructor will create a single object that contains a key/value pair for each of those context values.  If an array of objects is required (one for each context value), then the object constructor should immediately follow the dot '.' operator.  The first form groups the values by key; it is the [reduce operator](path-operators#---reduce).
+When an object constructor follows an expression that selects multiple values, the object constructor will create a single object that contains the key/value pairs for all of those context values.  If an array of objects is required (one for each context value), then the object constructor should immediately follow the dot '.' operator.  The first form groups the values by key; it is the [reduce operator](path-operators#---reduce).
 
-The key and value expressions are evaluated in the current context.  It is an error if a key evaluates to a value that isn't a string ([T1003](errors#t1003)), e.g. `{1: "one"}`.  A pair whose value evaluates to nothing is left out of the object (see [Empty sequences and singleton sequences](simple#empty-sequences-and-singleton-sequences)), so `{"test": ()}` gives `{}`.  It is an error if two of the key/value pairs give the same key ([D1009](errors#d1009)), e.g. `{"a": 1, "a": 2}`.  JSON objects are unordered, so the order of the keys in the constructed object isn't defined.
+The key and value expressions are evaluated in the current context.  It is an error if a key evaluates to a value that isn't a string ([T1003](errors#t1003)), e.g. `{1: "one"}`.  A pair whose value evaluates to undefined is left out of the object (see [Empty sequences and singleton sequences](simple#empty-sequences-and-singleton-sequences)), so `{"test": ()}` gives `{}`.  It is an error if two of the key/value pairs give the same key ([D1009](errors#d1009)), e.g. `{"a": 1, "a": 2}`.  JSON objects are unordered, so the order of the keys in the constructed object isn't defined.
 
 __Examples__
 
@@ -70,7 +70,7 @@ __Examples__
     <div>{ "Fred Smith": 28 }</div>
   </div>
 
-- A pair whose value is nothing is left out.
+- A pair whose value is undefined is left out.
   <div class="jsonata-ex">
     <div>{"city": Address.City, "fax": Phone[type='fax'].number}</div>
     <div>{ "city": "Winchester" }</div>
@@ -87,7 +87,7 @@ __Examples__
 ]</div>
   </div>
 
-- Combines the key/value pairs into a single object.  See [Grouping using object key expression](sorting-grouping.md) for more details.
+- Combines the key/value pairs into a single object.  See [Grouping](sorting-grouping#grouping) for more details.
   <div class="jsonata-ex">
     <div>Phone{type: number}</div>
     <div>{
@@ -100,7 +100,7 @@ __Examples__
 }</div>
   </div>
 
-- Combines the key/value pairs into a single object.  In this case, for consistency, all numbers are grouped into arrays. See [Singleton array and value equivalence](predicate.md#singleton-array-and-value-equivalence) for more details.
+- Combines the key/value pairs into a single object.  In this case, for consistency, all numbers are grouped into arrays. See [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence) for more details.
   <div class="jsonata-ex">
     <div>Phone{type: number[]}</div>
     <div>{
@@ -120,7 +120,7 @@ __Examples__
 
 ## JSON literals
 
-The array and object constructors use the standard JSON syntax for JSON arrays and JSON objects.  In addition to this values of the other JSON data types can be entered into an expression using their native JSON syntax:
+The array and object constructors use the standard JSON syntax for JSON arrays and JSON objects.  In addition to this, values of the other JSON data types can be entered into an expression using their native JSON syntax:
 - strings - `"hello world"`
 - numbers - `34.5`
 - Booleans - `true` or `false`
@@ -134,7 +134,7 @@ A string literal can be enclosed in single quotes as well as double quotes, and 
 
 A number literal has the syntax of a JSON number.  A minus sign in front of it is the negation operator, so `-42` is also a number.  It is an error if a number literal is too large to be represented as a JSON number ([S0102](errors#s0102)), e.g. `10e1000`.
 
-`null` is a value, which is different from nothing: `[null]` is an array that contains `null`, but `[Other.Nothing]` is an empty array.
+`null` is a value, which is different from undefined: `[null]` is an array that contains `null`, but `[Other.Nothing]` is an empty array.
 
 In a path, a string literal is a field name, so `"Address"."City"` is the same as `Address.City`.  A number can't be a step in a path ([S0213](errors#s0213)).
 

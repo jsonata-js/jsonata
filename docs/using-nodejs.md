@@ -36,6 +36,8 @@ const data = {
 })()
 ```
 
+See [Embedding and Extending JSONata](embedding-extending) for the rest of the API.
+
 ## ES5 runtimes
 
 For a JavaScript engine that only supports ES5, use `jsonata-es5.js`, or its minified copy `jsonata-es5.min.js`.  These are compiled to ES5, and include the runtime that the compiled `async` functions need.

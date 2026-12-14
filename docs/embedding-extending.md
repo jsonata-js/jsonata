@@ -10,13 +10,17 @@ sidebar_label: Embedding and Extending JSONata
 
 Parse a string `str` as a JSONata expression and return a compiled JSONata expression object.
 
-`options`, if present, is used to control certain aspects of the evaluator, and can be used to protect the server from expressions that take longer to execute than expected.  See [Configuring Guardrails](guardrails) for more details.
+`options`, if present, is an object that controls certain aspects of the evaluator.  It can have these properties:
+
+- `timeout`, `stack` and `sequence`: limits that protect the server from expressions that run for too long or use too much memory; see [Configuring Guardrails](guardrails).
+- `RegexEngine`: a class that evaluates regular expressions in place of the JavaScript `RegExp` class; see [Rogue regular expressions](guardrails#rogue-regular-expressions).
+- `inherited`: if `true`, the expression can look up the properties that objects in its input inherit; see [Properties that JavaScript objects inherit](guardrails#properties-that-javascript-objects-inherit).
 
 ```javascript
 var expression = jsonata("$sum(example.value)");
 ```
 
-If the expression is not valid JSONata, an `Error` is thrown containing information about the nature of the syntax error, for example:
+If the expression is not valid JSONata, `jsonata()` throws an error object (a plain object, not an instance of `Error`) that describes the syntax error.  For example, `jsonata("Account.Order[0}")` throws:
 
 ```
 {
@@ -29,33 +33,35 @@ If the expression is not valid JSONata, an `Error` is thrown containing informat
 }
 ```
 
-`expression` has three methods:
+See [Error Codes](errors) for the fields of the error object and what each `code` means.
+
+`expression` has these methods:
 
 ### expression.evaluate(input[, bindings[, callback]])
 
-Run the compiled JSONata expression against object `input` and return the result as a new object.
+Run the compiled JSONata expression against `input` and return a Promise that resolves to the result, or to `undefined` if the result is [undefined](simple#undefined).
 
 ```javascript
 var result = await expression.evaluate({example: [{value: 4}, {value: 7}, {value: 13}]});
 ```
 
-`input` should be a JavaScript value such as would be returned from `JSON.parse()`. If `input` could not have been parsed from a JSON string (is circular, contains functions, ...), `evaluate`'s behaviour is not defined. `result` is a new JavaScript value suitable for `JSON.stringify()`ing.
+`input` should be a JavaScript value such as would be returned from `JSON.parse()`. If `input` could not have been parsed from a JSON string (is circular, contains functions, ...), `evaluate`'s behaviour is not defined. `result` is a JavaScript value suitable for `JSON.stringify()`ing, but it isn't always a new value: it can include objects and arrays from `input`, rather than copies of them.
 
-`bindings`, if present, contain variable names and values (including functions) to be bound:
+`bindings`, if present, is an object whose properties are the names (without the `$`) and values of variables to bind, including functions:
 
 ```javascript
 await jsonata("$a + $b()").evaluate({}, {a: 4, b: () => 78});
 // returns 82
 ```
 
-`expression.evaluate()` may throw a run-time `Error`:
+`expression.evaluate()` may throw a run-time error (the Promise that it returns is rejected):
 
 ```javascript
 var expression = jsonata("$notafunction()"); // OK, valid JSONata
 await expression.evaluate({}); // Throws
 ```
 
-The `Error` contains information about the nature of the run-time error, for example:
+The error object contains information about the nature of the run-time error, for example:
 
 ```
 {
@@ -69,14 +75,10 @@ The `Error` contains information about the nature of the run-time error, for exa
 
 See [Error Codes](errors) for what each `code` means.
 
-If `callback(err, value)` is supplied, `expression.evaluate()` returns `undefined`, the expression is run asynchronously and the `Error` or result is passed to `callback`.
+If `callback(err, value)` is supplied, `expression.evaluate()` calls it with `null` and the result when the evaluation succeeds.  `expression.evaluate()` still returns a Promise, and if the evaluation fails, the Promise is rejected with the error.
 
 ```javascript
-await jsonata("7 + 12").evaluate({}, {}, (error, result) => {
-  if(error) {
-    console.error(error);
-    return;
-  }
+jsonata("7 + 12").evaluate({}, {}, (error, result) => {
   console.log("Finished with", result);
 });
 console.log("Started");
@@ -86,7 +88,7 @@ console.log("Started");
 
 ### expression.assign(name, value)
 
-Permanently binds a value to a name in the expression, similar to how `bindings` worked above. Modifies `expression` in place and returns `undefined`. Useful in a JSONata expression factory.
+Permanently binds a value to a name in the expression, like the `bindings` above. Modifies `expression` in place and returns `undefined`. Useful in a JSONata expression factory.
 
 ```javascript
 var expression = jsonata("$a + $b()");
@@ -96,7 +98,7 @@ expression.assign("b", () => 1);
 await expression.evaluate({}); // 5
 ```
 
-Note that the `bindings` argument in the `expression.evaluate()` call clobbers these values:
+Note that the `bindings` argument in the `expression.evaluate()` call overrides these values:
 
 ```javascript
 await expression.evaluate({}, {a: 109}); // 110
@@ -113,7 +115,7 @@ expression.registerFunction("greet", () => "Hello world");
 await expression.evaluate({}); // "Hello world"
 ```
 
-You can do this using `expression.assign` or `bindings` in `expression.evaluate`, but `expression.registerFunction` allows you to specify a function `signature`. This is a terse string which tells JSONata the expected input argument types and return value type of the function. JSONata raises a run-time error if the actual input argument types do not match (the return value type is not checked yet).
+You can do this using `expression.assign` or `bindings` in `expression.evaluate`, but `expression.registerFunction` allows you to specify a function `signature`. This is a terse string which tells JSONata the expected input argument types and return value type of the function. JSONata raises a run-time error if the actual input argument types do not match ([T0410](errors#t0410)); the return value type is not checked yet.
 
 ```javascript
 var expression = jsonata("$add(61, 10005)");
@@ -122,9 +124,25 @@ expression.registerFunction("add", (a, b) => a + b, "<nn:n>");
 await expression.evaluate({}); // 10066
 ```
 
+`implementation` can return a Promise (for example, it can be an `async` function), which JSONata waits for.
+
+When JSONata calls `implementation`, `this` is an object with these properties:
+
+- `input`: the context value where the function is called (the value of `$` there).
+- `environment`: the variables in scope there.  `this.environment.lookup("name")` returns the value of the variable `$name`, and `this.environment.timestamp` is the time at which the evaluation started, as a `Date`.
+
+Write `implementation` as a `function`, not an arrow function, to use `this`:
+
+```javascript
+var expression = jsonata("[1, 2, 3].$double()");
+expression.registerFunction("double", function() { return this.input * 2; });
+
+await expression.evaluate({}); // [2, 4, 6]
+```
+
 ### Function signature syntax
 
-A function signature is a string of the form `<params:return>`. `params` is a sequence of type symbols, each one representing an input argument's type. `return` is a single type symbol representing the return value type.
+A function signature is a string of the form `<params:return>`. `params` is a list of type symbols, each one representing an input argument's type. `return` is a single type symbol representing the return value type.  The signatures of [functions defined in an expression](programming#function-signatures) use the same syntax.
 
 Type symbols work as follows:
 
@@ -137,7 +155,7 @@ Simple types:
 
 Complex types:
 
-- `a` - array
+- `a` - array; a value of any other type is passed as an array containing that value
 - `o` - object
 - `f` - function
 
@@ -145,21 +163,25 @@ Union types:
 
 - `(sao)` - string, array or object
 - `(o)` - same as `o`
-- `u` - equivalent to `(bnsl)` i.e. Boolean, number, string or `null`
+- `u` - equivalent to `(bnsl)` i.e. Boolean, number, string or `null`.  This implementation doesn't support `u`, so use `(bnsl)` instead.
 - `j` - any JSON type. Equivalent to `(bnsloa)` i.e. Boolean, number, string, `null`, object or array, but not function
 - `x` - any type. Equivalent to `(bnsloaf)`
 
 Parametrised types:
 
 - `a<s>` - array of strings
-- `a<x>` - array of values of any type
+- `a<o>` - array of objects
+
+The type in the angle brackets must be one of the simple or complex type symbols, and every item in the array must have that type ([T0412](errors#t0412)).
+
+An argument can be undefined (e.g. a path that matches nothing) whatever its type symbol, and the function then receives `undefined`.
 
 Some examples of signatures of built-in JSONata functions:
 
 - `$count` has signature `<a:n>`; it accepts an array and returns a number.
-- `$append` has signature `<aa:a>`; it accepts two arrays and returns an array.
+- `$append` has signature `<xx:a>`; it accepts two values of any type and returns an array.
 - `$sum` has signature `<a<n>:n>`; it accepts an array of numbers and returns a number.
-- `$reduce` has signature `<fa<j>:j>`; it accepts a reducer function `f` and an `a<j>` (array of JSON objects) and returns a JSON object.
+- `$reduce` has signature `<afj?:j>`; it accepts an array, a reducer function `f` and an optional initial value of any JSON type `j`, and returns a JSON value.
 
 Each type symbol may also have *options* applied.
 
@@ -172,7 +194,23 @@ Each type symbol may also have *options* applied.
 
 ### Writing higher-order function extensions
 
-It is possible to write an extension function that takes one or more functions in its list of arguments and/or returns
- a function as its return value.
+It is possible to write an extension function that takes one or more functions in its list of arguments and/or returns a function as its return value.
 
+A function argument is passed to the extension function as a JavaScript function that returns a Promise, so `await` its result:
+
+```javascript
+var expression = jsonata("$twice(function($x) { $x * 2 }, 5)");
+expression.registerFunction("twice", async (f, x) => await f(await f(x)), "<fn:n>");
+
+await expression.evaluate({}); // 20
+```
+
+A JavaScript function that an extension function returns can be called in the expression, or passed to another function:
+
+```javascript
+var expression = jsonata("$map([1, 2, 3], $adder(5))");
+expression.registerFunction("adder", (x) => (y) => x + y, "<n:f>");
+
+await expression.evaluate({}); // [6, 7, 8]
+```
 

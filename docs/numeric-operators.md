@@ -4,11 +4,11 @@ title: Numeric Operators
 sidebar_label: Numeric Operators
 ---
 
-The arithmetic operators `+`, `-`, `*`, `/` and `%` work on numbers. A string is not converted to a number, so `"5" + 5` is an error; use [`$number()`](numeric-functions#number) to convert it, or [`&`](other-operators#-concatenation) to join strings. It is also an error ([D1001](errors#d1001)) if an operand is a number that is out of range, such as the result of a calculation that overflowed, e.g. `1 / (10e300 * 10e100)`.
+The arithmetic operators `+`, `-`, `*`, `/` and `%` work on numbers. A string is not converted to a number, so `"5" + 5` is an error; use [`$number()`](numeric-functions#number) to convert it, or [`&`](other-operators#-concatenation) to join strings. It is also an error if an operand is a number that is out of range, such as the result of a calculation that overflowed, e.g. `1 / (10e300 * 10e100)` ([D1001](errors#d1001)).
 
 ## `+` (Addition)
 
-The addition operator adds the operands to produce the numerical sum.  It is an error if the LHS is defined and is not a number ([T2001](errors#t2001)), or if the RHS is defined and is not a number ([T2002](errors#t2002)).  Otherwise, if either operand is undefined (e.g. a path that matches nothing), the result is undefined.
+The addition operator adds the operands to produce the numerical sum.  It is an error if the LHS is defined and is not a number ([T2001](errors#t2001)), or if the RHS is defined and is not a number ([T2002](errors#t2002)).  Otherwise, if either operand is [undefined](simple#undefined) (e.g. a path that matches nothing), the result is undefined.
 
 __Examples__
 
@@ -18,9 +18,9 @@ __Examples__
 
 ## `-` (Subtraction/Negation)
 
-The subtraction operator subtracts the RHS value from the LHS value to produce the numerical difference.  It is an error if the LHS is defined and is not a number ([T2001](errors#t2001)), or if the RHS is defined and is not a number ([T2002](errors#t2002)).  Otherwise, if either operand is undefined, the result is undefined.
+The subtraction operator subtracts the RHS value from the LHS value to produce the numerical difference.  The operands follow the same rules as for [`+`](#-addition).
 
-It can also be used in its unary form to negate a number.  If the operand is undefined, the result is undefined.  It is an error if the operand is defined and is not a number ([D1002](errors#d1002)).
+It can also be used in its unary form to negate a number.  It is an error if the operand is defined and is not a number ([D1002](errors#d1002)).  Otherwise, if the operand is undefined, the result is undefined.
 
 __Examples__
 
@@ -30,34 +30,36 @@ __Examples__
 
 ## `*` (Multiplication)
 
-The multiplication operator multiplies the operands to produce the numerical product.  It is an error if the LHS is defined and is not a number ([T2001](errors#t2001)), or if the RHS is defined and is not a number ([T2002](errors#t2002)).  Otherwise, if either operand is undefined, the result is undefined.
+The multiplication operator multiplies the operands to produce the numerical product.  The operands follow the same rules as for [`+`](#-addition).
 
 __Example__
 
-`5 * 2` => `10`
+- `5 * 2` => `10`
 
 ## `/` (Division)
 
-The division operator divides the RHS into the LHS to produce the numerical quotient.  It is an error if the LHS is defined and is not a number ([T2001](errors#t2001)), or if the RHS is defined and is not a number ([T2002](errors#t2002)).  Otherwise, if either operand is undefined, the result is undefined.
+The division operator divides the RHS into the LHS to produce the numerical quotient.  The operands follow the same rules as for [`+`](#-addition).
 
 __Example__
 
-`5 / 2` => `2.5`
+- `5 / 2` => `2.5`
 
 
 ## `%` (Modulo)
 
-The modulo operator divides the RHS into the LHS using whole number division to produce a whole number quotient and a remainder.  This operator returns the remainder.  It is an error if the LHS is defined and is not a number ([T2001](errors#t2001)), or if the RHS is defined and is not a number ([T2002](errors#t2002)).  Otherwise, if either operand is undefined, the result is undefined.
+The modulo operator divides the RHS into the LHS using whole number division to produce a whole number quotient and a remainder.  This operator returns the remainder.  The operands follow the same rules as for [`+`](#-addition).
 
 __Example__
 
-`5 % 2` => `1`
+- `5 % 2` => `1`
 
 ## `..` (Range)
 
-The sequence generation operator is used to create an array of monotonically increasing integers, starting with the number on the LHS and ending with the number on the RHS.  It is an error if the LHS is defined and is not an integer ([T2003](errors#t2003)), or if the RHS is defined and is not an integer ([T2004](errors#t2004)).  Otherwise, if either operand is undefined, or the LHS is greater than the RHS, the range adds nothing to the array.  The sequence generator can only be used within an array constructor [].
+The range operator is used to create an array of consecutive integers, starting with the number on the LHS and ending with the number on the RHS.  It can only be used within an [array constructor](construction#array-constructors) `[]`.
 
-A range can have at most 10,000,000 (1e7) items ([D2014](errors#d2014)).  The [`sequence` guardrail](guardrails#excessive-sequence-length) can set a lower limit ([D2015](errors#d2015)).
+It is an error if the LHS is defined and is not an integer ([T2003](errors#t2003)), or if the RHS is defined and is not an integer ([T2004](errors#t2004)).  Otherwise, if either operand is undefined, or the LHS is greater than the RHS, the range adds nothing to the array.
+
+It is an error if a range has more than 10,000,000 (1e7) items ([D2014](errors#d2014)).  The [`sequence` guardrail](guardrails#excessive-sequence-length) can set a lower limit ([D2015](errors#d2015)).
 
 __Examples__
 
