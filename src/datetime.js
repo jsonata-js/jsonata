@@ -1681,7 +1681,7 @@ const dateTime = (function () {
 
             // should only be zero or one date type and zero or one time type
 
-            const dateComps = dateB ? 'YD' : dateC ? 'XxwF' : dateD? 'XWF' : 'YMD';
+            const dateComps = dateB ? 'Yd' : dateC ? 'XxwF' : dateD? 'XWF' : 'YMD';
             const timeComps = timeB ? 'Phmsf' : 'Hmsf';
 
             const comps = dateComps + timeComps;
