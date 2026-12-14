@@ -10,7 +10,7 @@ To support the extraction of values from a JSON structure, a location path synta
 
 A JSON object is an associative array (a.k.a map or hash). The location path syntax to navigate into an arbitrarily deeply nested structure of JSON objects comprises the field names separated by dot '.' delimiters. The expression returns the JSON value referenced after navigating to the last step in the location path.  If during the navigation of the location path, a field is not found, then the expression returns nothing (represented by Javascript _undefined_).  No errors are thrown as a result of non-existing data in the input document.
 
-The following sample JSON document is used by examples throughout this guide, unless otherwise indicated:
+The following sample JSON document is used by examples throughout this documentation, unless another document is shown:
 
 ```json
 {
@@ -61,6 +61,8 @@ The following sample JSON document is used by examples throughout this guide, un
   }
 }
 ```
+
+Examples that start with `Account` use the [Invoice sample](#invoice-sample) at the end of this page instead. Both documents are also available as samples in the [JSONata exerciser](https://try.jsonata.org).
 
 #### Examples
 
@@ -147,13 +149,13 @@ If no index is specified for an array (i.e. no square brackets after the field r
   <div class="jsonata-ex">
     <div>Phone[0].number</div>
     <div>"0203 544 1234"</div>
-  <div>
+  </div>
 
 - No index is given to `Phone` so it selects all of them (the whole array), then it selects all the `number` fields for each of them
   <div class="jsonata-ex">
     <div>Phone.number</div>
     <div>[ "0203 544 1234", "01962 001234", "01962 001235", "077 7700 1234" ]</div>
-  <div>
+  </div>
 
 - Might expect it to just return the first number, but it returns the first number of each of the items selected by `Phone`
   <div class="jsonata-ex">
@@ -198,7 +200,7 @@ At the top level, we have an array rather than an object.  If we want to select 
   <div class="jsonata-ex">
     <div>$[0]</div>
     <div>{ "ref": [ 1,2 ] }</div>
-  <div>
+  </div>
 
 - `.ref` here returns the entire internal array
   <div class="jsonata-ex">
@@ -218,3 +220,82 @@ At the top level, we have an array rather than an object.  If we want to select 
     <div>[ 1, 2, 3, 4 ]</div>
   </div>
 
+## Invoice sample
+
+Examples that start with `Account` use this document:
+
+```json
+{
+  "Account": {
+    "Account Name": "Firefly",
+    "Order": [
+      {
+        "OrderID": "order103",
+        "Product": [
+          {
+            "Product Name": "Bowler Hat",
+            "ProductID": 858383,
+            "SKU": "0406654608",
+            "Description": {
+              "Colour": "Purple",
+              "Width": 300,
+              "Height": 200,
+              "Depth": 210,
+              "Weight": 0.75
+            },
+            "Price": 34.45,
+            "Quantity": 2
+          },
+          {
+            "Product Name": "Trilby hat",
+            "ProductID": 858236,
+            "SKU": "0406634348",
+            "Description": {
+              "Colour": "Orange",
+              "Width": 300,
+              "Height": 200,
+              "Depth": 210,
+              "Weight": 0.6
+            },
+            "Price": 21.67,
+            "Quantity": 1
+          }
+        ]
+      },
+      {
+        "OrderID": "order104",
+        "Product": [
+          {
+            "Product Name": "Bowler Hat",
+            "ProductID": 858383,
+            "SKU": "040657863",
+            "Description": {
+              "Colour": "Purple",
+              "Width": 300,
+              "Height": 200,
+              "Depth": 210,
+              "Weight": 0.75
+            },
+            "Price": 34.45,
+            "Quantity": 4
+          },
+          {
+            "ProductID": 345664,
+            "SKU": "0406654603",
+            "Product Name": "Cloak",
+            "Description": {
+              "Colour": "Black",
+              "Width": 30,
+              "Height": 20,
+              "Depth": 210,
+              "Weight": 2
+            },
+            "Price": 107.99,
+            "Quantity": 1
+          }
+        ]
+      }
+    ]
+  }
+}
+```

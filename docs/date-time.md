@@ -15,7 +15,7 @@ The timestamp is captured at the start of the expression evaluation, and that sa
 
 __Example__
 
-- The timestamp will be the same for all invocations within an expression
+- The timestamp will be the same for all invocations within an expression. The total is calculated from the [Invoice sample](simple#invoice-sample).
   <div class="jsonata-ex">
     <div>{
   "invoiceTime": $now(),

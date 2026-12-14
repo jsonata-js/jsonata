@@ -4,6 +4,7 @@ title: Other Operators
 sidebar_label: Other Operators
 ---
 
+Examples that start with `Account` use the [Invoice sample](simple#invoice-sample).
 
 ## `&` (Concatenation)
 

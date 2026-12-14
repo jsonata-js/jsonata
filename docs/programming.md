@@ -4,6 +4,8 @@ title: Programming constructs
 sidebar_label: Functional Programming
 ---
 
+Examples that start with `Account` use the [Invoice sample](simple#invoice-sample).
+
 So far, we have introduced all the parts of the language that allow us to extract data from an input JSON document, combine the data using string and numeric operators, and format the structure of the output JSON document.  What follows are the parts that turn this into a Turing complete, functional programming language.
 
 ## Comments
@@ -86,8 +88,8 @@ __Examples__
 
 <div class="jsonata-ex">
   <div>Account.Order.Product.{
-    `Product Name`: $.'Product Name',
-    `Category`: $.Category ?: "Uncategorized"
+    "Product Name": `Product Name`,
+    "Category": Category ?: "Uncategorized"
 }</div>
   <div>[
   {
@@ -124,29 +126,23 @@ The coalescing operator is useful for providing fallback values only when the le
 __Examples__
 
 <div class="jsonata-ex">
-  <div>Account.Order.{
-    "OrderID": OrderID, 
-    Rating": ($sum(Product.Rating) / $count(Product.Rating)) ?? 0
+  <div>[{"Name": "A", "Stock": 0}, {"Name": "B"}].{
+    "Name": Name,
+    "Stock": Stock ?? "unknown"
 }</div>
   <div>[
   {
-    "OrderID": "order101",
-    "Rating": 5
+    "Name": "A",
+    "Stock": 0
   },
   {
-    "OrderID": "order102",
-    "Rating": 3
-  },
-  {
-    "OrderID": "order103",
-    "Rating": 4
-  },
-  {
-    "OrderID": "order104",
-    "Rating": 2
+    "Name": "B",
+    "Stock": "unknown"
   }
 ]</div>
 </div>
+
+With `?:` in place of `??`, item A would also get `"unknown"`, because `0` has an effective Boolean value of `false`.
 
 ## Variables
 
@@ -276,7 +272,7 @@ Functions that have been assigned to variables can invoke themselves using that 
   <div>24</div>
 </div>
 
-Note that it is actually possible to write a recursive function using purely anonymous functions (i.e. nothing gets assigned to variables).  This is done using the [Y-combinator](https://en.wikipedia.org/wiki/Fixed-point_combinator#Fixed_point_combinators_in_lambda_calculus) which might be an interesting [diversion](#advanced-example-the-y-combinator) for those interested in functional programming.
+Note that it is actually possible to write a recursive function using purely anonymous functions (i.e. nothing gets assigned to variables).  This is done using the [Y-combinator](https://en.wikipedia.org/wiki/Fixed-point_combinator#Fixed_point_combinators_in_lambda_calculus) which might be an interesting [diversion](#advanced-example---the-y-combinator) for those interested in functional programming.
 
 ### Tail call optimization (Tail recursion)
 
