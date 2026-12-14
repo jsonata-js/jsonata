@@ -32,6 +32,10 @@ The sequence flattening rules are as follows:
 
 4. If a sequence contains one or more (sub-)sequences, then the values from the sub-sequence are pulled up to the level of the outer sequence.  A result sequence will never contain child sequences (they are flattened).
 
+5. When a step in a path is evaluated for each value in its input sequence, the results are combined into one sequence.  A result that is an array selected from the input adds each of its items to the sequence, which removes one level of nesting; arrays nested inside it are kept.  A result that is an array built by an [array constructor](construction#array-constructors) is added as a single item.  If the last step of a path selects a single array from the input, that array is the result, unchanged.
+
+6. If the input document is an array, the whole array is the context of the first step of a path.  A field name applied to an array selects that field from every item in it, at any depth of nesting, so an index or predicate on the first step, as in `ref[0]`, applies to all of the values the step selected.  A path that starts with `$` applies its next step to each item of the array in turn, as in `$.ref[0]`.  See [Top level arrays](simple#top-level-arrays-nested-arrays-and-array-flattening) for these examples.
+
 
 
 ## JSONata path processing
@@ -60,6 +64,7 @@ In the above table:
 - The relative precedence of each operator affects the scope of its influence on the input sequence. Specifically,
   - The Filter operator binds tighter than the Map operator.  This means, for example, that `books.authors[0]` will select the all of the first authors from _each_ book rather than the first author from all of the books.
   - The Sort (order-by) operator has the lowest precedence, meaning that the full path to the left of it will be evaluated, and its result sequence will be sorted.
+  - See [Operator Precedence](operator-precedence) for the precedence of every operator.
   - This operator precedence can be overridden by using parentheses.  For example, `(books.authors)[0]` will select the the first author from all of the books (single value).  Note, however, that parentheses also define a scope frame for variables, so any variables that have been bound within the parentheses block including those bound by the `@` and `#` operators will go out of scope at the end of the parens block.
 - The variables bound by the `@` and `#` operators go out of scope at the end of the path expression.
   - The Reduce stage, if used, will terminate the current path expression.  Although a Map operator can immediately follow this, it will be interpreted as the start of a new path expression, meaning that any previously bound context or index variables will be out of scope.  For example, `Product{Name: $sum(Price)}.Widget` selects the total price of the products named 'Widget'.

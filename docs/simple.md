@@ -181,11 +181,95 @@ If no index is specified for an array (i.e. no square brackets after the field r
 
 ## Result sequences
 
+A location path can match any number of values. The values it matches form a _result sequence_, and what the expression returns depends on how many values are in it:
+
+- No values: the expression returns nothing (Javascript _undefined_)
+  <div class="jsonata-ex">
+    <div>Phone[type='fax'].number</div>
+    <div></div>
+  </div>
+
+- One value: the expression returns the value on its own, not in an array
+  <div class="jsonata-ex">
+    <div>Phone[type='mobile'].number</div>
+    <div>"077 7700 1234"</div>
+  </div>
+
+- More than one value: the expression returns an array of them
+  <div class="jsonata-ex">
+    <div>Phone[type='office'].number</div>
+    <div>[ "01962 001234", "01962 001235" ]</div>
+  </div>
+
+To return an array even when only one value matches, add `[]` to a step in the path, e.g. `Phone[type='mobile'].number[]` returns `[ "077 7700 1234" ]`. See [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence).
+
 ## Sequence flattening
+
+When a step in a path is applied to more than one value, its results are combined into one flat sequence, even where each result is an array. Each `Email` object has an array of two addresses, but the result is a single array of all four:
+
+- Flattens the arrays of addresses into one
+  <div class="jsonata-ex">
+    <div>Email.address</div>
+    <div>[
+  "fred.smith@my-work.com",
+  "fsmith@my-work.com",
+  "freddy@my-social.com",
+  "frederic.smith@very-serious.com"
+]</div>
+  </div>
+
+- An array selected from a single value is returned as it is
+  <div class="jsonata-ex">
+    <div>Email[type='work'].address</div>
+    <div>[ "fred.smith@my-work.com", "fsmith@my-work.com" ]</div>
+  </div>
+
+- An [array constructor](construction#array-constructors) in the step keeps the structure, with an array for each `Email` object
+  <div class="jsonata-ex">
+    <div>Email.[address]</div>
+    <div>[
+  [ "fred.smith@my-work.com", "fsmith@my-work.com" ],
+  [ "freddy@my-social.com", "frederic.smith@very-serious.com" ]
+]</div>
+  </div>
+
+Flattening removes only one level of nesting: arrays inside the arrays that a step returns are kept. See [Sequences](processing#sequences) for the precise rules.
 
 ## Empty sequences and singleton sequences
 
-### Top level arrays, nested arrays and array flattening
+A path that matches nothing gives an _empty sequence_. This isn't an error; instead, the expressions that use it leave it out:
+
+- An object constructor leaves out the key/value pair
+  <div class="jsonata-ex">
+    <div>{ "mobile": Phone[type='mobile'].number, "fax": Phone[type='fax'].number }</div>
+    <div>{ "mobile": "077 7700 1234" }</div>
+  </div>
+
+- An array constructor adds nothing to the array
+  <div class="jsonata-ex">
+    <div>[ Phone[type='mobile'].number, Phone[type='fax'].number ]</div>
+    <div>[ "077 7700 1234" ]</div>
+  </div>
+
+- String concatenation treats it as an empty string
+  <div class="jsonata-ex">
+    <div>"Fax: " &amp; Phone[type='fax'].number</div>
+    <div>"Fax: "</div>
+  </div>
+
+An arithmetic operator with an empty operand returns nothing, e.g. `Age + Other.Nothing`.  The `=`, `!=` and `in` operators with an empty operand return `false`: both `Other.Nothing = 1` and `Other.Nothing != 1` are `false`.  The other comparison operators, such as `<`, return nothing. Most functions return nothing when an argument is empty, e.g. `$uppercase(Other.Nothing)`, but some don't: `$count(Other.Nothing)` is `0`. To test for an empty sequence, use [`$exists()`](boolean-functions#exists); to replace it with a default value, use the [coalescing operator](other-operators#-coalescing) `??`.
+
+A path that matches one value gives a _singleton sequence_, which is treated as the value itself. So a path that matches one value can be used wherever a single value is expected:
+
+- Passes the one mobile number to a function that takes a string
+  <div class="jsonata-ex">
+    <div>$substringBefore(Phone[type='mobile'].number, " ")</div>
+    <div>"077"</div>
+  </div>
+
+The same function given the two office numbers raises a [type error](errors#t0410), because its first argument must be one string, not an array: `$substringBefore(Phone[type='office'].number, " ")`.
+
+## Top level arrays, nested arrays and array flattening
 
 Consider the JSON document:
 
@@ -218,6 +302,18 @@ At the top level, we have an array rather than an object.  If we want to select 
   <div class="jsonata-ex">
     <div>$.ref</div>
     <div>[ 1, 2, 3, 4 ]</div>
+  </div>
+
+- When the input is an array, the first step of a path is applied to the whole array, so an index on that step selects from all of the values it matched
+  <div class="jsonata-ex">
+    <div>ref[0]</div>
+    <div>1</div>
+  </div>
+
+- After `$`, the next step is applied to each item of the array in turn, so the index selects from the values of each item
+  <div class="jsonata-ex">
+    <div>$.ref[0]</div>
+    <div>[ 1, 3 ]</div>
   </div>
 
 ## Invoice sample

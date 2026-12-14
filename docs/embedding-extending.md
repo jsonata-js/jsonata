@@ -25,7 +25,7 @@ If the expression is not valid JSONata, an `Error` is thrown containing informat
   position: 16,
   token: "}",
   value: "]",
-  message: "Syntax error: expected ']' got '}'"
+  message: 'Expected "]", got "}"'
 }
 ```
 
@@ -66,6 +66,8 @@ The `Error` contains information about the nature of the run-time error, for exa
   message: "Attempted to invoke a non-function"
 }
 ```
+
+See [Error Codes](errors) for what each `code` means.
 
 If `callback(err, value)` is supplied, `expression.evaluate()` returns `undefined`, the expression is run asynchronously and the `Error` or result is passed to `callback`.
 

@@ -53,7 +53,9 @@ Note that the `[]` can be placed either side of the predicates and on any step i
 
 ## Wildcards
 
-Use of `*` instead of field name to select all fields in an object
+Use `*` in place of a field name to select the values of all of the fields of an object.  As for any other step, values that are arrays are flattened into the result, so `*` selects the items of the `Phone` and `Email` arrays rather than the arrays themselves.
+
+JSON doesn't define an order for the fields of an object, so the order of the values that `*` selects isn't defined either.  This implementation returns them in the order of the fields in the input, but other implementations of JSONata may not.
 
 #### Examples
 
@@ -67,6 +69,15 @@ Use of `*` instead of field name to select all fields in an object
   <div class="jsonata-ex">
     <div>*.Postcode</div>
     <div>"SO21 2JN"</div>
+  </div>
+
+- Select the values of any field, and the items of any array, whose `type` is `"home"`
+  <div class="jsonata-ex">
+    <div>*[type='home']</div>
+    <div>[
+  { "type": "home", "number": "0203 544 1234" },
+  { "type": "home", "address": [ "freddy@my-social.com", "frederic.smith@very-serious.com" ] }
+]</div>
   </div>
 
 
