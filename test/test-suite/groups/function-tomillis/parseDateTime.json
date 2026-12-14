@@ -225,6 +225,14 @@
     },
     {
         "function": "#toMillis",
+        "category": "derive the date",
+        "description": "ordinal date with a time on leap day",
+        "expr": "$toMillis('2024-060T12:34:56', '[Y0001]-[d001]T[H01]:[m01]:[s01]')",
+        "data": {},
+        "result": 1709210096000
+    },
+    {
+        "function": "#toMillis",
         "category": "default unspecified parts",
         "description": "time only defaults to todays date",
         "expr": "$toMillis('13:45', '[H]:[m]') ~> $fromMillis() ~> $substringBefore('T') = $substringBefore($now(), 'T')",
@@ -308,6 +316,14 @@
         "category": "date/time underspecified (gaps)",
         "description": "month/date, min/sec with no hours",
         "expr": "$toMillis('5-22 23:59', '[M]-[D] [m]:[s]')",
+        "data": {},
+        "code": "D3136"
+    },
+    {
+        "function": "#toMillis",
+        "category": "date/time underspecified (gaps)",
+        "description": "ordinal date with minutes and seconds but no hours",
+        "expr": "$toMillis('2024-060T34:56', '[Y0001]-[d001]T[m01]:[s01]')",
         "data": {},
         "code": "D3136"
     },
