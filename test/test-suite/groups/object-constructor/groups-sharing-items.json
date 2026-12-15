@@ -1,0 +1,91 @@
+[
+    {
+        "description": "a group of several items keeps all of them when another group of the same group-by has one item, with a positional variable binding",
+        "expr": "list#$i{k: v, 'all': v}",
+        "data": {
+            "list": [
+                {
+                    "k": "a",
+                    "v": 1
+                },
+                {
+                    "k": "b",
+                    "v": 2
+                },
+                {
+                    "k": "c",
+                    "v": 3
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": 1,
+            "all": [
+                1,
+                2,
+                3
+            ],
+            "b": 2,
+            "c": 3
+        }
+    },
+    {
+        "description": "and when the group of several items comes first",
+        "expr": "list#$i{'all': v, k: v}",
+        "data": {
+            "list": [
+                {
+                    "k": "a",
+                    "v": 1
+                },
+                {
+                    "k": "b",
+                    "v": 2
+                },
+                {
+                    "k": "c",
+                    "v": 3
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "all": [
+                1,
+                2,
+                3
+            ],
+            "a": 1,
+            "b": 2,
+            "c": 3
+        }
+    },
+    {
+        "description": "and with a context variable binding, whose context value each item keeps",
+        "expr": "list@$l{$l.k: $l.v, 'all': $count($)}",
+        "data": {
+            "list": [
+                {
+                    "k": "a",
+                    "v": 1
+                },
+                {
+                    "k": "b",
+                    "v": 2
+                },
+                {
+                    "k": "c",
+                    "v": 3
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": 1,
+            "all": 3,
+            "b": 2,
+            "c": 3
+        }
+    }
+]

@@ -1090,10 +1090,10 @@ var jsonata = (function() {
     }
 
     function reduceTupleStream(tupleStream, environment) {
-        if(!Array.isArray(tupleStream)) {
-            return tupleStream;
-        }
         var result = Object.create(null);
+        if(!Array.isArray(tupleStream)) {
+            return Object.assign(result, tupleStream);
+        }
         var focus = {
             options: environment.base.options,
             createSequence: environment.base.createSequence

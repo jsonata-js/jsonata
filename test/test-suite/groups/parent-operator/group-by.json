@@ -90,6 +90,53 @@
         }
     },
     {
+        "description": "and when a parent reference in the key makes the path bind its tuples",
+        "expr": "orders.lines{sku: %.id, 'all': qty}",
+        "data": {
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "d",
+                            "qty": 7
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": 1,
+            "all": [
+                2,
+                1,
+                5,
+                7
+            ],
+            "b": 1,
+            "c": 2,
+            "d": 2
+        }
+    },
+    {
         "description": "and their grandparents, one for each item",
         "expr": "orders.lines{sku: %.%.id}",
         "data": {
