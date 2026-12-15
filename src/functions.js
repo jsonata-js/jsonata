@@ -628,12 +628,26 @@ const functions = (() => {
 
     const base64Digits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
+    // the character codes of the base 64 digits, and the value of each digit by its character code (including the
+    // URL-safe - and _), or -1 for a character that isn't one
+    const base64Codes = new Uint8Array(64);
+    const base64Values = new Int8Array(128);
+    for (var code = 0; code < 128; code++) {
+        base64Values[code] = -1;
+    }
+    for (var digit = 0; digit < 64; digit++) {
+        base64Codes[digit] = base64Digits.charCodeAt(digit);
+        base64Values[base64Digits.charCodeAt(digit)] = digit;
+    }
+    base64Values[45] = 62;
+    base64Values[95] = 63;
+
     /**
-     * Encode a string as UTF-8
+     * Encode a string as UTF-8, where there is no TextEncoder
      * @param {String} str - string
      * @returns {Array} The bytes of the UTF-8 encoding of the string
      */
-    function utf8Encode(str) {
+    function utf8EncodeScript(str) {
         var bytes = [];
         for (const char of str) {
             var cp = char.codePointAt(0);
@@ -654,11 +668,11 @@ const functions = (() => {
     }
 
     /**
-     * Decode UTF-8 bytes to a string, replacing each invalid sequence with U+FFFD
+     * Decode UTF-8 bytes to a string, replacing each invalid sequence with U+FFFD, where there is no TextDecoder
      * @param {Array} bytes - the bytes of a UTF-8 encoding
      * @returns {String} The string that the bytes encode
      */
-    function utf8Decode(bytes) {
+    function utf8DecodeScript(bytes) {
         var result = '';
         var i = 0;
         while (i < bytes.length) {
@@ -697,6 +711,33 @@ const functions = (() => {
     }
 
     /**
+     * Encode a string as UTF-8
+     * @param {String} str - string
+     * @returns {Uint8Array|Array} The bytes of the UTF-8 encoding of the string
+     */
+    function utf8Encode(str) {
+        return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(str) : utf8EncodeScript(str);
+    }
+
+    /**
+     * Decode UTF-8 bytes to a string, replacing each invalid sequence with U+FFFD
+     * @param {Uint8Array} bytes - the bytes of a UTF-8 encoding
+     * @returns {String} The string that the bytes encode
+     */
+    function utf8Decode(bytes) {
+        return typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(bytes) : utf8DecodeScript(bytes);
+    }
+
+    /**
+     * Node's Buffer, which encodes and decodes base 64 natively
+     * @returns {Function|undefined} Buffer, or undefined if this isn't Node
+     */
+    function nodeBuffer() {
+        // a reference to the global Buffer would make Browserify include its Buffer library
+        return typeof global !== 'undefined' && typeof global.Buffer === 'function' ? global.Buffer : undefined;
+    }
+
+    /**
      * Base64 encode a string
      * @param {String} str - string
      * @returns {String} Base 64 encoding of the UTF-8 encoding of the string
@@ -706,15 +747,28 @@ const functions = (() => {
         if (typeof str === 'undefined') {
             return undefined;
         }
-        var bytes = utf8Encode(str);
-        var result = '';
-        for (var i = 0; i < bytes.length; i += 3) {
-            var n = bytes[i] << 16 | (i + 1 < bytes.length ? bytes[i + 1] << 8 : 0) | (i + 2 < bytes.length ? bytes[i + 2] : 0);
-            result += base64Digits[n >> 18 & 0x3F] + base64Digits[n >> 12 & 0x3F] +
-                (i + 1 < bytes.length ? base64Digits[n >> 6 & 0x3F] : '=') +
-                (i + 2 < bytes.length ? base64Digits[n & 0x3F] : '=');
+        var buffer = nodeBuffer();
+        if (buffer) {
+            return buffer.from(str, 'utf8').toString('base64');
         }
-        return result;
+        var bytes = utf8Encode(str);
+        var digits = new Uint8Array(Math.ceil(bytes.length / 3) * 4);
+        var j = 0;
+        for (var i = 0; i + 2 < bytes.length; i += 3) {
+            var n = bytes[i] << 16 | bytes[i + 1] << 8 | bytes[i + 2];
+            digits[j++] = base64Codes[n >> 18];
+            digits[j++] = base64Codes[n >> 12 & 0x3F];
+            digits[j++] = base64Codes[n >> 6 & 0x3F];
+            digits[j++] = base64Codes[n & 0x3F];
+        }
+        if (i < bytes.length) {
+            var last = bytes[i] << 16 | (i + 1 < bytes.length ? bytes[i + 1] << 8 : 0);
+            digits[j++] = base64Codes[last >> 18];
+            digits[j++] = base64Codes[last >> 12 & 0x3F];
+            digits[j++] = i + 1 < bytes.length ? base64Codes[last >> 6 & 0x3F] : 61;
+            digits[j++] = 61;
+        }
+        return utf8Decode(digits);
     }
 
     /**
@@ -727,21 +781,29 @@ const functions = (() => {
         if (typeof str === 'undefined') {
             return undefined;
         }
-        var bytes = [];
+        var buffer = nodeBuffer();
+        if (buffer) {
+            return buffer.from(str, 'base64').toString('utf8');
+        }
+        var end = str.indexOf('=');
+        // the character codes of the digits, in which any character that isn't ASCII has codes of 128 or more
+        var codes = utf8Encode(end === -1 ? str : str.substring(0, end));
+        var bytes = new Uint8Array(Math.floor(codes.length * 3 / 4));
+        var length = 0;
         var bits = 0;
         var count = 0;
-        for (var i = 0; i < str.length && str[i] !== '='; i++) {
-            var value = str[i] === '-' ? 62 : str[i] === '_' ? 63 : base64Digits.indexOf(str[i]);
+        for (var k = 0; k < codes.length; k++) {
+            var value = codes[k] < 128 ? base64Values[codes[k]] : -1;
             if (value >= 0) {
                 bits = (bits << 6 | value) & 0xFFFF;
                 count += 6;
                 if (count >= 8) {
                     count -= 8;
-                    bytes.push(bits >> count & 0xFF);
+                    bytes[length++] = bits >> count & 0xFF;
                 }
             }
         }
-        return utf8Decode(bytes);
+        return utf8Decode(bytes.subarray(0, length));
     }
 
     /**
