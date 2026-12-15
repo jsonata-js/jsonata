@@ -409,7 +409,7 @@
         ]
     },
     {
-        "expr": "library.loans@$L.books@$B[$L.isbn=$B.isbn].{ 'book': $B.title, 'parent': $keys(%) }",
+        "expr": "library.loans@$L.books@$B[$L.isbn=$B.isbn].{ 'book': $B.title, 'parent': $sort($keys(%)) }",
         "dataset": "library",
         "bindings": {},
         "result": [
@@ -417,30 +417,30 @@
                 "book": "Structure and Interpretation of Computer Programs",
                 "parent": [
                     "books",
-                    "loans",
-                    "customers"
+                    "customers",
+                    "loans"
                 ]
             },
             {
                 "book": "Compilers: Principles, Techniques, and Tools",
                 "parent": [
                     "books",
-                    "loans",
-                    "customers"
+                    "customers",
+                    "loans"
                 ]
             },
             {
                 "book": "Structure and Interpretation of Computer Programs",
                 "parent": [
                     "books",
-                    "loans",
-                    "customers"
+                    "customers",
+                    "loans"
                 ]
             }
         ]
     },
     {
-        "expr": "library.loans@$L.books@$B[$L.isbn=$B.isbn].customers[id=$L.customer].{ 'book': $B.title, 'customer': name, 'parent': $keys(%) }",
+        "expr": "library.loans@$L.books@$B[$L.isbn=$B.isbn].customers[id=$L.customer].{ 'book': $B.title, 'customer': name, 'parent': $sort($keys(%)) }",
         "dataset": "library",
         "bindings": {},
         "result": [
@@ -449,8 +449,8 @@
                 "customer": "Joe Doe",
                 "parent": [
                     "books",
-                    "loans",
-                    "customers"
+                    "customers",
+                    "loans"
                 ]
             },
             {
@@ -458,8 +458,8 @@
                 "customer": "Jason Arthur",
                 "parent": [
                     "books",
-                    "loans",
-                    "customers"
+                    "customers",
+                    "loans"
                 ]
             },
             {
@@ -467,14 +467,14 @@
                 "customer": "Jason Arthur",
                 "parent": [
                     "books",
-                    "loans",
-                    "customers"
+                    "customers",
+                    "loans"
                 ]
             }
         ]
     },
     {
-        "expr": "library.loans@$L.books@$B[$L.isbn=$B.isbn].customers[id=$L.customer].{ 'book': $B.title, 'customer': name, 'parent': $keys(%.%) }",
+        "expr": "library.loans@$L.books@$B[$L.isbn=$B.isbn].customers[id=$L.customer].{ 'book': $B.title, 'customer': name, 'parent': $sort($keys(%.%)) }",
         "dataset": "library",
         "bindings": {},
         "result": [
@@ -483,8 +483,8 @@
                 "customer": "Joe Doe",
                 "parent": [
                     "books",
-                    "loans",
-                    "customers"
+                    "customers",
+                    "loans"
                 ]
             },
             {
@@ -492,8 +492,8 @@
                 "customer": "Jason Arthur",
                 "parent": [
                     "books",
-                    "loans",
-                    "customers"
+                    "customers",
+                    "loans"
                 ]
             },
             {
@@ -501,8 +501,8 @@
                 "customer": "Jason Arthur",
                 "parent": [
                     "books",
-                    "loans",
-                    "customers"
+                    "customers",
+                    "loans"
                 ]
             }
         ]

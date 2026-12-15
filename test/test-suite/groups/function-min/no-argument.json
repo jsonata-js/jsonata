@@ -1,0 +1,12 @@
+[
+    {
+        "description": "the argument is required, because the context value is not used",
+        "expr": "$min()",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "min"
+        }
+    }
+]

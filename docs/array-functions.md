@@ -39,7 +39,7 @@ The sorting algorithm is *stable*, which means that values within the original a
 
 If `array` is a single value rather than an array, then it is treated as an array containing that value.  If `array` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
-It is an error if no `function` is supplied and `array` contains a value that is neither a number nor a string, or contains both numbers and strings ([D3070](errors#d3070)).
+It is an error if no `function` is supplied and `array` contains a value that is neither a number nor a string, or contains both numbers and strings ([D3070](errors#d3070)).  An empty array, or an array of one value, is returned as it is: the comparator isn't called, and without a `function` the value can be of any type, so `$sort([{"a": 1}])` is `[{"a": 1}]`.
 
 __Examples__
 - `$sort([1,3,22,11])` => `[1,3,11,22]`

@@ -1,0 +1,73 @@
+[
+    {
+        "description": "the objects in a nested array are searched",
+        "expr": "$keys([[{'a': 1}]])",
+        "dataset": null,
+        "bindings": {},
+        "result": "a"
+    },
+    {
+        "description": "at any depth",
+        "expr": "$keys([[[{'a': 1}]], {'b': 2}])",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "a",
+            "b"
+        ],
+        "unordered": true
+    },
+    {
+        "description": "and a key is listed once, wherever it is found",
+        "expr": "$keys([{'a': 1}, [{'a': 2, 'b': 3}]])",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "a",
+            "b"
+        ],
+        "unordered": true
+    },
+    {
+        "description": "such as the arrays of arrays in the input",
+        "expr": "$keys(matrix)",
+        "data": {
+            "matrix": [
+                [
+                    {
+                        "a": 1
+                    },
+                    {
+                        "b": 2
+                    }
+                ],
+                [
+                    {
+                        "c": 3
+                    }
+                ]
+            ]
+        },
+        "bindings": {},
+        "result": [
+            "a",
+            "b",
+            "c"
+        ],
+        "unordered": true
+    },
+    {
+        "description": "items that are not objects are ignored",
+        "expr": "$keys([1, {'a': 1}, 'x', null])",
+        "dataset": null,
+        "bindings": {},
+        "result": "a"
+    },
+    {
+        "description": "so an array in which no object has a key is undefined",
+        "expr": "$keys([[], ['x'], [null], [{}]])",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    }
+]
