@@ -2000,7 +2000,7 @@ const functions = (() => {
             throw {
                 code: "D2015",
                 stack: (new Error()).stack,
-                value: size
+                value: this.options.sequence
             };
         }
 

@@ -1897,7 +1897,7 @@ describe("Tests that include infinite recursion", () => {
                 'stack': 300
             }
             const expr = jsonata("($inf := function($n){$n+$inf($n-1)};  $inf(5))", options);
-            expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
+            return expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
                 token: "inf",
                 position: 30,
                 code: "D1011",
@@ -1913,7 +1913,7 @@ describe("Tests that include infinite recursion", () => {
                 'stack': 500
             }
             const expr = jsonata("( $inf := function(){$inf()}; $inf())", options);
-            expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
+            return expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
                 token: "inf",
                 code: "D1012",
             });
@@ -1927,7 +1927,7 @@ describe("Tests that include infinite recursion", () => {
                 'timeout': 1000
             }
             const expr = jsonata("( $inf := function(){$inf()}; $inf())", options);
-            expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
+            return expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
                 token: "inf",
                 code: "D1012",
             });
@@ -1962,18 +1962,7 @@ describe("Tests that include infinite recursion", () => {
                 'stack': 500
             }
             const expr = jsonata(ackermann(4, 4), options);
-            expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
-                token: "ack",
-                code: "D1011",
-            });
-        });
-
-        it("larger inputs cause stack overflow", function() {
-            const options = {
-                'stack': 500
-            }
-            const expr = jsonata(ackermann(4, 4), options);
-            expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
+            return expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
                 token: "ack",
                 code: "D1011",
             });
@@ -1986,8 +1975,9 @@ describe("Tests that include infinite recursion", () => {
                 'sequence': 1000
             }
             const expr = jsonata('[0..1001]', options);
-            expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
+            return expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
                 code: "D2015",
+                value: 1000
             });
         });
 
@@ -1996,8 +1986,9 @@ describe("Tests that include infinite recursion", () => {
                 'sequence': 1000
             }
             const expr = jsonata('[0..100].([0..100]) ~> count()', options);
-            expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
+            return expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
                 code: "D2015",
+                value: 1000
             });
         });
 
@@ -2006,10 +1997,103 @@ describe("Tests that include infinite recursion", () => {
                 'sequence': 1000
             }
             const expr = jsonata('$append([0..600], [0..600]) ~> $count()', options);
-            expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
+            return expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
                 code: "D2015",
+                value: 1000
             });
         });
+    });
+
+    describe("guardrails on stack depth for items evaluated in parallel", function() {
+        const items = n => Array.from({length: n}, (_, i) => i);
+        const recursion = "($inf := function($n){$n+$inf($n-1)}; $inf(5))";
+
+        it("allows an array of more items than the stack limit", async function() {
+            const expr = jsonata('[' + items(200).map(i => `$string(${i})`).join(', ') + ']', {stack: 50});
+            const result = await expr.evaluate();
+            expect(result).to.deep.equal(items(200).map(String));
+        });
+
+        it("allows a function defined outside the array to be called in each item", async function() {
+            const expr = jsonata('($f := function($x) { $string($x) }; [' + items(200).map(i => `$f(${i})`).join(', ') + '])', {stack: 50});
+            const result = await expr.evaluate();
+            expect(result).to.deep.equal(items(200).map(String));
+        });
+
+        it("allows more groups than the stack limit", async function() {
+            const expr = jsonata('${k: $sum(v)}', {stack: 50});
+            const result = await expr.evaluate(items(200).map(i => ({k: 'k' + i, v: i})));
+            expect(Object.keys(result)).to.have.lengthOf(200);
+            expect(result.k199).to.equal(199);
+        });
+
+        it("still limits recursion in an item of an array", function() {
+            const expr = jsonata('[1, ' + recursion + ']', {stack: 300});
+            return expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
+                token: "inf",
+                code: "D1011"
+            });
+        });
+
+        it("still limits recursion in a group", function() {
+            const expr = jsonata('{"a": ' + recursion + '}', {stack: 300});
+            return expect(expr.evaluate()).to.eventually.be.rejected.to.deep.contain({
+                token: "inf",
+                code: "D1011"
+            });
+        });
+    });
+
+    describe("guardrails on sequence length while appending", function() {
+        it("limits the values of a group", function() {
+            const expr = jsonata('a{"x": $}', {sequence: 3});
+            return expect(expr.evaluate({a: [1, 2, 3, 4, 5]})).to.eventually.be.rejected.to.deep.contain({
+                code: "D2015",
+                value: 3
+            });
+        });
+
+        it("limits the values of a variable in a group", function() {
+            const expr = jsonata('$.a@$a{"x": $a}', {sequence: 3});
+            return expect(expr.evaluate([{a: [1]}, {a: [2]}, {a: [3]}, {a: [4]}])).to.eventually.be.rejected.to.deep.contain({
+                code: "D2015",
+                value: 3
+            });
+        });
+
+        it("limits the values of a wildcard", function() {
+            const expr = jsonata('*', {sequence: 4});
+            return expect(expr.evaluate({a: [1, 2], b: [3, 4], c: [5]})).to.eventually.be.rejected.to.deep.contain({
+                code: "D2015",
+                value: 4
+            });
+        });
+    });
+});
+
+describe("Tests that append the values of a group", () => {
+    it("leaves out an undefined item of a JavaScript array", async function() {
+        const result = await jsonata('a{"x": $count($)}').evaluate({a: [1, undefined, 2, undefined, 3]});
+        expect(result).to.deep.equal({x: 3});
+    });
+
+    it("leaves out an undefined value of a variable", async function() {
+        const result = await jsonata('a@$a{"x": $count($a)}').evaluate({a: [1, undefined, 2, undefined, 3]});
+        expect(result).to.deep.equal({x: 3});
+    });
+
+    it("doesn't change an array of the input", async function() {
+        const input = {a: [[1, 2], [3], [4]]};
+        const result = await jsonata('a{"x": $}').evaluate(input);
+        expect(result).to.deep.equal({x: [1, 2, 3, 4]});
+        expect(input).to.deep.equal({a: [[1, 2], [3], [4]]});
+    });
+
+    it("doesn't change an array of the input bound to a variable", async function() {
+        const input = {a: [[1, 2], [3], [4]]};
+        const result = await jsonata('a@$a{"x": $a}').evaluate(input);
+        expect(result).to.deep.equal({x: [1, 2, 3, 4]});
+        expect(input).to.deep.equal({a: [[1, 2], [3], [4]]});
     });
 });
 
