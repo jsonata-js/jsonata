@@ -1,0 +1,48 @@
+[
+    {
+        "description": "the location can only match objects, so a string cannot be updated",
+        "expr": "{'a': 'text'} ~> |a|{'x': 1}|",
+        "dataset": null,
+        "bindings": {},
+        "code": "D1014"
+    },
+    {
+        "description": "a number cannot be updated",
+        "expr": "{'a': 5} ~> |a|{'x': 1}|",
+        "dataset": null,
+        "bindings": {},
+        "code": "D1014"
+    },
+    {
+        "description": "null cannot be updated",
+        "expr": "{'a': null} ~> |a|{'x': 1}|",
+        "dataset": null,
+        "bindings": {},
+        "code": "D1014"
+    },
+    {
+        "description": "the numbers in an array cannot be updated",
+        "expr": "{'a': [1, 2]} ~> |a|{'x': 1}|",
+        "dataset": null,
+        "bindings": {},
+        "code": "D1014"
+    },
+    {
+        "description": "an update with nothing to set changes nothing",
+        "expr": "{'a': 'text'} ~> |a|{}|",
+        "dataset": null,
+        "bindings": {},
+        "result": {
+            "a": "text"
+        }
+    },
+    {
+        "description": "an undefined update changes nothing",
+        "expr": "{'a': 'text'} ~> |a|nothing|",
+        "dataset": null,
+        "bindings": {},
+        "result": {
+            "a": "text"
+        }
+    }
+]

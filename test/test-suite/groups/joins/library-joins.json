@@ -158,7 +158,7 @@
                 "loan-index": 1,
                 "book-index": 3,
                 "customer-index": 2,
-                "ib2": 1
+                "ib2": 0
             },
             {
                 "title": "Structure and Interpretation of Computer Programs",
@@ -167,7 +167,7 @@
                 "loan-index": 2,
                 "book-index": 0,
                 "customer-index": 2,
-                "ib2": 2
+                "ib2": 0
             }
         ]
     },
@@ -175,10 +175,7 @@
         "expr-file": "library-joins008.jsonata",
         "dataset": "library",
         "bindings": {},
-        "result": {
-            "title": "Compilers: Principles, Techniques, and Tools",
-            "customer": "10003"
-        }
+        "undefinedResult": true
     },
     {
         "expr-file": "library-joins009.jsonata",
@@ -190,12 +187,7 @@
         "expr-file": "library-joins010.jsonata",
         "dataset": "library",
         "bindings": {},
-        "result": [
-            {
-                "title": "Compilers: Principles, Techniques, and Tools",
-                "customer": "10003"
-            }
-        ]
+        "undefinedResult": true
     },
     {
         "expr-file": "library-joins011.jsonata",

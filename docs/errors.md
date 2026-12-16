@@ -168,6 +168,12 @@ For example, `Phone^(type)@$p`.
 
 The [parent operator](path-operators#-parent) `%` can only be used in a path that has navigated down through the parent it refers to. For example, `%`.
 
+### S0219
+
+`The symbol {{token}} cannot follow a grouping expression in a step`
+
+A group-by must be the last part of a step, so it can't be followed by a [positional variable binding](path-operators#-positional-variable-binding) `#`, a [context variable binding](path-operators#-context-variable-binding) `@` or an [order-by](path-operators#---order-by) `^(...)`. To bind or sort the grouped object, put the step in parentheses, e.g. `([1, 2, 3]{"n": $})#$i`. For example, `[1, 2, 3]{"n": $}#$i`.
+
 ### S0301
 
 `Empty regular expressions are not allowed`
@@ -384,7 +390,7 @@ An object constructor tried to set one of the keys that JSONata uses to mark fun
 
 `The location in a transform expression can only match objects in the copy that is being transformed`
 
-A transform's location matched an object that isn't part of the copy being transformed, such as the value of a variable. For example, `($o := {"b": {}}; {"a": $o} ~> |$o.b|{"c": 1}|)`.
+A transform's location matched an object that isn't part of the copy being transformed, such as the value of a variable, or a value that isn't an object, such as a string, when the update sets a property on it. For example, `($o := {"b": {}}; {"a": $o} ~> |$o.b|{"c": 1}|)`.
 
 ### D2005
 

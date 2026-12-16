@@ -1609,6 +1609,26 @@ describe("Formatting numbers beyond the precision of a double", () => {
     });
 });
 
+describe("Tests of D1001, a number out of range, with an infinite number from JavaScript", () => {
+    it("shows Infinity rather than its JSON, null", async () => {
+        let error;
+        try {
+            await jsonata('$inf * 2').evaluate({}, {inf: Infinity});
+        } catch (err) {
+            error = err;
+        }
+        expect(error.message).to.equal('Number out of range: Infinity');
+    });
+
+    it("negating it gives the position of the minus", function() {
+        return expect(jsonata('-$inf').evaluate({}, {inf: Infinity})).to.eventually.be.rejected.to.deep.contain({
+            code: "D1001",
+            position: 1,
+            token: "-"
+        });
+    });
+});
+
 describe("Formatting NaN and infinity", () => {
     // JSON can't hold NaN or infinity, but a JavaScript caller can pass them in.
     // XPath F&O 3.1 section 4.7.5 formats NaN as the NaN property with no prefix

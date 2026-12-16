@@ -1,0 +1,44 @@
+[
+    {
+        "description": "an object is not equal to an array, even with a length key",
+        "expr": "{'length': 0} = []",
+        "dataset": null,
+        "bindings": {},
+        "result": false
+    },
+    {
+        "description": "an array is not equal to an object",
+        "expr": "[] = {'length': 0}",
+        "dataset": null,
+        "bindings": {},
+        "result": false
+    },
+    {
+        "description": "an object with the keys of an array is not equal to it",
+        "expr": "{'length': 1, '0': 'a'} = ['a']",
+        "dataset": null,
+        "bindings": {},
+        "result": false
+    },
+    {
+        "description": "an object and an array are not equal",
+        "expr": "{'length': 0} != []",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "nested arrays and objects are compared the same way",
+        "expr": "{'a': [1]} = {'a': {'0': 1, 'length': 1}}",
+        "dataset": null,
+        "bindings": {},
+        "result": false
+    },
+    {
+        "description": "equal arrays are still equal",
+        "expr": "[[1, 2]] = [[1, 2]]",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    }
+]
