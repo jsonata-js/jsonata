@@ -342,6 +342,40 @@ describe("Tests that use the $clone() function", () => {
     });
 });
 
+describe("Tests that an error names the function it comes from, whatever was evaluated before", () => {
+    it("names the comparator of $sort after an expression has called it by another name", async () => {
+        await expect(jsonata('($b := $boolean; $b(1, 2))').evaluate({})).to.be.rejected;
+        let error;
+        try {
+            await jsonata('$sort([3, 1, 2], $boolean)').evaluate({});
+        } catch (err) {
+            error = err;
+        }
+        expect(error.token).to.equal('boolean');
+    });
+
+    it("gives an error the position of its own call when another evaluation calls the same function meanwhile", async () => {
+        const wait = ms => () => new Promise(resolve => setTimeout(resolve, ms));
+        // $single raises D3138 after awaiting its callbacks, while the second evaluation calls $single elsewhere
+        const first = jsonata('$single([1, 2], function($v) { ($w(); true) })').evaluate(null, {w: wait(20)});
+        const second = jsonata('($w(); 1 + $single([5]))').evaluate(null, {w: wait(5)});
+        const [error, result] = await Promise.all([first.then(() => undefined, err => err), second]);
+        expect(result).to.equal(6);
+        expect(error).to.deep.contain({code: "D3138", position: 8});
+    });
+
+    it("names the comparator of $sort after an expression has called it by another name in a tail call", async () => {
+        await expect(jsonata('($b := $boolean; $f := function() { $b(1, 2) }; $f())').evaluate({})).to.be.rejected;
+        let error;
+        try {
+            await jsonata('$sort([3, 1, 2], $boolean)').evaluate({});
+        } catch (err) {
+            error = err;
+        }
+        expect(error.token).to.equal('boolean');
+    });
+});
+
 describe("Tests that bind Javascript functions", () => {
     // These involve binding of functions
     describe("Override implementation of $now()", function() {
@@ -1133,6 +1167,16 @@ describe("Tests that are specific to a Javascript runtime", () => {
                 position: 13,
                 code: "T1006",
             });
+        });
+    });
+
+    describe("Invoking a binding that isn't a function", function() {
+        it("raises T1006 without changing the binding (#590)", async function() {
+            var myVariable = { "foo": "bar" };
+            await expect(
+                jsonata("$myVariable()").evaluate({}, { myVariable: myVariable })
+            ).to.eventually.be.rejected.to.deep.contain({ code: "T1006", token: "myVariable" });
+            expect(myVariable).to.deep.equal({ "foo": "bar" });
         });
     });
 
@@ -2006,6 +2050,13 @@ describe("Tests that $spread is consistent with the wildcards for functions", ()
     });
 });
 
+describe("Tests of $spread with an array from JavaScript", () => {
+    it("leaves out an undefined item, as the array constructor does", async function() {
+        const result = await jsonata('$spread(a)').evaluate({a: [undefined, {b: 1}]});
+        expect(result).to.deep.equal({b: 1});
+    });
+});
+
 describe("Tests that $each and $sift only read an object's own properties", () => {
     // $each and $sift list the keys once, then read each value while the callbacks run.  A callback can
     // delete a key, so the value must be read as an own property, not looked up along the prototype chain.
@@ -2152,3 +2203,34 @@ describe("Concurrency tests", () => {
         ])
     })
 })
+
+describe("Tests that ?? and ?: evaluate their left side once", () => {
+    it("calls a function on the left of ?? once", async () => {
+        let calls = 0;
+        const result = await jsonata('$c() ?? "default"').evaluate({}, {c: () => { calls++; return "value"; }});
+        expect(result).to.equal("value");
+        expect(calls).to.equal(1);
+    });
+
+    it("calls a function on the left of ?: once", async () => {
+        let calls = 0;
+        const result = await jsonata('$c() ?: "default"').evaluate({}, {c: () => { calls++; return "value"; }});
+        expect(result).to.equal("value");
+        expect(calls).to.equal(1);
+    });
+
+    it("returns the value that ?: tested", async () => {
+        const values = [1, 0];
+        const result = await jsonata('$next() ?: "none"').evaluate({}, {next: () => values.shift()});
+        expect(result).to.equal(1);
+    });
+
+    it("evaluates the right of ?? only when the left is undefined", async () => {
+        let calls = 0;
+        const bindings = {d: () => { calls++; return "default"; }};
+        expect(await jsonata('"value" ?? $d()').evaluate({}, bindings)).to.equal("value");
+        expect(calls).to.equal(0);
+        expect(await jsonata('nothing ?? $d()').evaluate({}, bindings)).to.equal("default");
+        expect(calls).to.equal(1);
+    });
+});

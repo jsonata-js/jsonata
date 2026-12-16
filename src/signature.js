@@ -17,7 +17,16 @@ const signature = (() => {
         "f": "functions",
         "n": "numbers",
         "o": "objects",
-        "s": "strings"
+        "s": "strings",
+        "j": "JSON values",
+        "u": "Booleans, numbers, strings or nulls"
+    };
+
+    // the type symbols that each union type symbol stands for
+    var unionTypes = {
+        "u": "bnsl",
+        "j": "bnsloa",
+        "x": "bnsloaf"
     };
 
     /**
@@ -90,6 +99,11 @@ const signature = (() => {
                     param.type = symbol;
                     next();
                     break;
+                case 'u': // Boolean, number, string or null
+                    param.regex = '[bnslm]';
+                    param.type = symbol;
+                    next();
+                    break;
                 case 'j': // any JSON type
                     param.regex = '[asnblom]';
                     param.type = symbol;
@@ -115,7 +129,9 @@ const signature = (() => {
                     var choice = signature.substring(position + 1, endParen);
                     if (choice.indexOf('<') === -1) {
                         // no parameterized types, simple regex
-                        param.regex = '[' + choice + 'm]';
+                        param.regex = '[' + choice.replace(/[ujx]/g, function (union) {
+                            return unionTypes[union];
+                        }) + 'm]';
                     } else {
                         // TODO harder
                         throw {
@@ -257,8 +273,13 @@ const signature = (() => {
                                         var arrayOK = true;
                                         // is there type information on the contents of the array?
                                         if (typeof param.subtype !== 'undefined') {
-                                            if (single !== 'a' && match !== param.subtype) {
+                                            var itemTypes = unionTypes[param.subtype];
+                                            if (single !== 'a' && (typeof itemTypes === 'undefined' ? match !== param.subtype : itemTypes.indexOf(single) === -1)) {
                                                 arrayOK = false;
+                                            } else if (single === 'a' && typeof itemTypes !== 'undefined') {
+                                                arrayOK = arg.every(function (val) {
+                                                    return itemTypes.indexOf(getSymbol(val)) !== -1;
+                                                });
                                             } else if (single === 'a') {
                                                 if (arg.length > 0) {
                                                     var itemType = getSymbol(arg[0]);

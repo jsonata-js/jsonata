@@ -1,0 +1,13 @@
+[
+    {
+        "description": "an error in the comparator names the comparator, not $sort",
+        "expr": "$sort([3, 1, 2], $boolean)",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "boolean",
+            "index": 2
+        }
+    }
+]

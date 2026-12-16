@@ -165,16 +165,18 @@ Union types:
 
 - `(sao)` - string, array or object
 - `(o)` - same as `o`
-- `u` - equivalent to `(bnsl)` i.e. Boolean, number, string or `null`.  This implementation doesn't support `u`, so use `(bnsl)` instead.
+- `u` - equivalent to `(bnsl)` i.e. Boolean, number, string or `null`
 - `j` - any JSON type. Equivalent to `(bnsloa)` i.e. Boolean, number, string, `null`, object or array, but not function
 - `x` - any type. Equivalent to `(bnsloaf)`
+- `(uo)` - Boolean, number, string, `null` or object; a choice can include `u`, `j` and `x`
 
 Parametrised types:
 
 - `a<s>` - array of strings
 - `a<o>` - array of objects
+- `a<u>` - array of Booleans, numbers, strings or `null`s
 
-The type in the angle brackets must be one of the simple or complex type symbols, and every item in the array must have that type ([T0412](errors#t0412)).
+The type in the angle brackets can be any type symbol except a choice, including `u`, `j` and `x`, and every item in the array must have that type ([T0412](errors#t0412)).  A single value of that type is passed as an array containing it.
 
 An argument can be undefined (e.g. a path that matches nothing) whatever its type symbol, and the function then receives `undefined`.
 

@@ -1,0 +1,153 @@
+[
+    {
+        "description": "an error in an anonymous function says so, rather than \"function undefined\"",
+        "expr": "(function($x)<n:n>{$x})('a')",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "index": 1,
+            "message": "Argument 1 of an anonymous function does not match function signature"
+        }
+    },
+    {
+        "description": "including when it is applied with ~>",
+        "expr": "'a' ~> function($x)<n:n>{$x}",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "index": 1,
+            "message": "Argument 1 of an anonymous function does not match function signature"
+        }
+    },
+    {
+        "description": "an error in an anonymous callback is not named after the function that called it",
+        "expr": "$map(['a'], function($v)<n:n>{$v})",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "index": 1,
+            "message": "Argument 1 of an anonymous function does not match function signature"
+        }
+    },
+    {
+        "description": "such as the comparator of $sort",
+        "expr": "$sort([1, 2], function($l, $r)<ss:b>{$l > $r})",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "index": 1,
+            "message": "Argument 1 of an anonymous function does not match function signature"
+        }
+    },
+    {
+        "description": "or the operator it is an operand of",
+        "expr": "true and (function($x)<n:n>{$x})('a')",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "index": 1,
+            "message": "Argument 1 of an anonymous function does not match function signature"
+        }
+    },
+    {
+        "description": "a function returned by another is anonymous, rather than named after a symbol of the call",
+        "expr": "($g := function() { function($x)<n:n>{$x} }; $g()('a'))",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "index": 1,
+            "message": "Argument 1 of an anonymous function does not match function signature"
+        }
+    },
+    {
+        "description": "and so is one called in a tail position",
+        "expr": "($f := function() { (function($x)<n:n>{$x})('a') }; $f())",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "index": 1,
+            "message": "Argument 1 of an anonymous function does not match function signature"
+        }
+    },
+    {
+        "description": "the other signature errors say so too",
+        "expr": "(function($x)<a<n>:n>{$x})(['a'])",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0412",
+            "index": 1,
+            "message": "Argument 1 of an anonymous function must be an array of \"numbers\""
+        }
+    },
+    {
+        "description": "including for the context value",
+        "expr": "[5].(function($x)<s-:s>{$x})()",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0411",
+            "index": 1,
+            "message": "Context value is not a compatible type with argument 1 of an anonymous function"
+        }
+    },
+    {
+        "description": "a function assigned to a variable is named by it",
+        "expr": "($f := function($x)<n:n>{$x}; $f('a'))",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "f",
+            "message": "Argument 1 of function \"f\" does not match function signature"
+        }
+    },
+    {
+        "description": "even when another function calls it",
+        "expr": "($f := function($v)<n:n>{$v}; $map(['a'], $f))",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "f",
+            "message": "Argument 1 of function \"f\" does not match function signature"
+        }
+    },
+    {
+        "description": "a call to a literal is named by the literal",
+        "expr": "'a'()",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T1006",
+            "token": "a"
+        }
+    },
+    {
+        "description": "whatever its type",
+        "expr": "5()",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T1006",
+            "token": 5
+        }
+    },
+    {
+        "description": "including a Boolean",
+        "expr": "true()",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T1006",
+            "token": true
+        }
+    }
+]

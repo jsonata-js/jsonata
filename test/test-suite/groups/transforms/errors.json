@@ -1,0 +1,23 @@
+[
+    {
+        "description": "a transform applied to a value that is not an object names the transform, at the position of ~>",
+        "expr": "5 ~> |$|{'b': 3}|",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "transform",
+            "position": 4
+        }
+    },
+    {
+        "description": "a transform bound to a variable is named the same way",
+        "expr": "($t := |$|{'b': 3}|; 5 ~> $t)",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "transform"
+        }
+    }
+]

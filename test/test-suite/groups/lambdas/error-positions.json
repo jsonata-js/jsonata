@@ -1,0 +1,68 @@
+[
+    {
+        "description": "an error in a function has the position where it happens, not that of the call",
+        "expr": "($f := function($x) { $x + 'a' }; $f(1))",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T2002",
+            "token": "+",
+            "position": 26
+        }
+    },
+    {
+        "description": "including in a callback",
+        "expr": "$map([1, 2], function($v) { $v + 'a' })",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T2002",
+            "token": "+",
+            "position": 32
+        }
+    },
+    {
+        "description": "an error without a position of its own has the position of the call in the function",
+        "expr": "($f := function($x) { $uppercase($x) & '!' }; $f(1))",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "uppercase",
+            "position": 33
+        }
+    },
+    {
+        "description": "including a tail call, which has the position of the name of the function it calls",
+        "expr": "($f := function($x) { $uppercase($x) }; $f(1))",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "uppercase",
+            "position": 32
+        }
+    },
+    {
+        "description": "and an error in a function called in a tail position keeps its own",
+        "expr": "($g := function($x) { $x + 'a' }; $f := function() { $g(1) }; $f())",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T2002",
+            "token": "+",
+            "position": 26
+        }
+    },
+    {
+        "description": "and an error from a built-in function has the position of its call",
+        "expr": "$single([1, 2], function($v) { true })",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D3138",
+            "token": "single",
+            "position": 8
+        }
+    }
+]

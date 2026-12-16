@@ -2031,7 +2031,14 @@ const functions = (() => {
         if (Array.isArray(arg)) {
             // spread all of the items in the array
             for(var ii = 0; ii < arg.length; ii++) {
-                result = append.call(this, result, spread.call(this, arg[ii]));
+                var items = spread.call(this, arg[ii]);
+                if (Array.isArray(items)) {
+                    for (var jj = 0; jj < items.length; jj++) {
+                        result.push(items[jj]);
+                    }
+                } else if (typeof items !== 'undefined') {
+                    result.push(items);
+                }
             }
         } else if (arg !== null && typeof arg === 'object' && !isFunction(arg)) {
             for (const key of utils.keys(arg)) {

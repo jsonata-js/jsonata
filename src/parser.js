@@ -673,15 +673,9 @@ const parser = (() => {
 
         // coalescing operator
         infix("??", operators['??'], function (left) {
-            this.type = 'condition';
-            this.condition = {
-                type: 'function',
-                value: '(',
-                procedure: { type: 'variable', value: 'exists' },
-                arguments: [JSON.parse(JSON.stringify(left))]
-            };
-            this.then = left;
-            this.else = expression(0);
+            this.lhs = left;
+            this.rhs = expression(0);
+            this.type = 'binary';
             return this;
         });
 
@@ -1007,15 +1001,9 @@ const parser = (() => {
 
         // elvis/default operator
         infix("?:", operators['?:'], function (left) {
-            this.type = 'condition';
-            // Deep-clone `left` so the condition and then branches have
-            // independent AST nodes. Sharing the same reference causes
-            // post-parse processing (e.g. predicate stages, unary minus
-            // folding on number literals) to mutate the same node twice,
-            // producing wrong results (see #773 for the equivalent ?? fix).
-            this.condition = JSON.parse(JSON.stringify(left));
-            this.then = left;
-            this.else = expression(0);
+            this.lhs = left;
+            this.rhs = expression(0);
+            this.type = 'binary';
             return this;
         });
 
@@ -1052,6 +1040,9 @@ const parser = (() => {
                 if (typeof expr.else !== 'undefined') {
                     expr.else = tailCallOptimize(expr.else);
                 }
+                result = expr;
+            } else if (expr.type === 'binary' && (expr.value === '??' || expr.value === '?:')) {
+                expr.rhs = tailCallOptimize(expr.rhs);
                 result = expr;
             } else if (expr.type === 'block') {
                 // only the last expression in the block
