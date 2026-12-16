@@ -1,7 +1,7 @@
 {
-    "description": "infinity is an error, as with &",
+    "description": "dividing by zero is an error, as elsewhere",
     "expr": "«{1/0}»",
     "dataset": null,
     "bindings": {},
-    "code": "D3001"
+    "code": "D1003"
 }

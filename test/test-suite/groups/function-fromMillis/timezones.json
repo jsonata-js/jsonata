@@ -1,0 +1,65 @@
+[
+    {
+        "description": "a timezone with a colon",
+        "expr": "$fromMillis(1510067557121, '[H01]:[m01] [Z]', '+05:30')",
+        "dataset": null,
+        "bindings": {},
+        "result": "20:42 +05:30"
+    },
+    {
+        "description": "a timezone without a colon",
+        "expr": "$fromMillis(1510067557121, '[H01]:[m01] [Z]', '+0530')",
+        "dataset": null,
+        "bindings": {},
+        "result": "20:42 +05:30"
+    },
+    {
+        "description": "a timezone without a sign is ahead of UTC",
+        "expr": "$fromMillis(1510067557121, '[H01]:[m01] [Z]', '0530')",
+        "dataset": null,
+        "bindings": {},
+        "result": "20:42 +05:30"
+    },
+    {
+        "description": "a negative timezone with a colon",
+        "expr": "$fromMillis(1510067557121, '[H01]:[m01] [Z]', '-05:00')",
+        "dataset": null,
+        "bindings": {},
+        "result": "10:12 -05:00"
+    },
+    {
+        "description": "Z is not a timezone argument",
+        "expr": "$fromMillis(1510067557121, (), 'Z')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3143"
+    },
+    {
+        "description": "a timezone needs two digits for the hours and for the minutes",
+        "expr": "$fromMillis(1510067557121, (), '+5')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3143"
+    },
+    {
+        "description": "there is no minute 60",
+        "expr": "$fromMillis(1510067557121, (), '+05:60')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3143"
+    },
+    {
+        "description": "there is no hour 24",
+        "expr": "$fromMillis(1510067557121, (), '+24:00')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3143"
+    },
+    {
+        "description": "$now checks its timezone too",
+        "expr": "$now('[Y]', 'x')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3143"
+    }
+]

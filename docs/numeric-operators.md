@@ -4,7 +4,7 @@ title: Numeric Operators
 sidebar_label: Numeric Operators
 ---
 
-The arithmetic operators `+`, `-`, `*`, `/` and `%` work on numbers. A string is not converted to a number, so `"5" + 5` is an error; use [`$number()`](numeric-functions#number) to convert it, or [`&`](other-operators#-concatenation) to join strings. It is also an error if an operand is a number that is out of range, such as the result of a calculation that overflowed, e.g. `1 / (10e300 * 10e100)` ([D1001](errors#d1001)).
+The arithmetic operators `+`, `-`, `*`, `/` and `%` work on numbers. A string is not converted to a number, so `"5" + 5` is an error; use [`$number()`](numeric-functions#number) to convert it, or [`&`](other-operators#-concatenation) to join strings. It is an error if the result is too large for a number, as in `1e308 * 10` ([D1001](errors#d1001)), or if the right side of `/` or `%` is zero, as in `1 / 0` or `1 % 0` ([D1003](errors#d1003)). The error is raised where the division is, even if its result isn't used, so check the divisor before dividing, as in `$count(items) = 0 ? 0 : $sum(items.price) / $count(items)`.
 
 ## `+` (Addition)
 

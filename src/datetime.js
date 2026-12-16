@@ -914,11 +914,17 @@ const dateTime = (function () {
         var offsetMinutes = 0;
 
         if (typeof timezone !== 'undefined') {
-            // parse the hour and minute offsets
-            // assume for now the format supplied is +hhmm
-            const offset = parseInt(timezone);
-            offsetMinutes = offset % 100;
-            offsetHours = (offset - offsetMinutes) / 100;
+            // the timezone is ±HHMM or ±HH:MM, where the sign is optional
+            const parts = /^([+-]?)([0-9]{2}):?([0-9]{2})$/.exec(timezone);
+            if (parts === null || Number(parts[2]) > 23 || Number(parts[3]) > 59) {
+                throw {
+                    code: 'D3143',
+                    value: timezone
+                };
+            }
+            const sign = parts[1] === '-' ? -1 : 1;
+            offsetHours = sign * Number(parts[2]);
+            offsetMinutes = sign * Number(parts[3]);
         }
 
         var formatComponent = function (date, markerSpec) {
@@ -1152,7 +1158,13 @@ const dateTime = (function () {
                             res.width = part.integerFormat.mandatoryDigits;
                         }
                     }
+                    if (part.presentation2 === 't') {
+                        res.zulu = true;
+                    }
                     res.parse = function(value) {
+                        if (canonicalize(value) === 'Z') {
+                            return 0;
+                        }
                         if (part.component === 'z') {
                             value = value.substring(3); // remove the leading GMT
                         }
@@ -1472,6 +1484,10 @@ const dateTime = (function () {
                         }
                         return;
                     }
+                    if (part.zulu && text.charAt(pos) === 'Z') {
+                        only(pos + 1);
+                        return;
+                    }
                     let from = pos;
                     if (part.prefix) {
                         for (let ii = 0; ii < part.prefix.length; ii++) {
@@ -1576,9 +1592,52 @@ const dateTime = (function () {
 
         const formatSpec = analyseIntegerPicture(picture);
         const matchSpec = generateMatcher(formatSpec);
-        // TODO validate input using matchParts
-        const result = matchSpec.parse(value);
+        const text = integerText(value, formatSpec);
+        if (typeof text === 'undefined') {
+            return undefined;
+        }
+        const result = matchSpec.parse(text);
+        if (result === Infinity || result === -Infinity) {
+            throw {
+                code: 'D1001',
+                stack: (new Error()).stack,
+                value: result
+            };
+        }
         return result;
+    }
+
+    /**
+     * Checks that a string is written in the format of an integer picture, and returns it as the parser of that format reads it
+     * @param {string} value - the string
+     * @param {Object} formatSpec - the analysed integer picture
+     * @returns {string|undefined} - the string, with letters and roman numerals in the case of the picture, or undefined if
+     * it isn't in the format of the picture
+     */
+    function integerText(value, formatSpec) {
+        switch (formatSpec.primary) {
+            case formats.LETTERS:
+            case formats.ROMAN: {
+                // letters and roman numerals are read in either case, and zero is formatted as an empty string
+                const text = formatSpec.case === tcase.UPPER ? value.toUpperCase() : value.toLowerCase();
+                const pattern = formatSpec.primary === formats.LETTERS ? /^[a-z]*$/i : /^[mdclxvi]*$/i;
+                return pattern.test(text) ? text : undefined;
+            }
+            case formats.WORDS:
+                return value.toLowerCase().split(/,\s|\sand\s|[\s\\-]/).every(word => word in wordValues) ? value : undefined;
+            default: {
+                // decimal digits, with any grouping separators, and the ordinal suffix if the picture has one
+                let digits = value;
+                if (formatSpec.ordinal) {
+                    if (ordinalSuffixes.indexOf(canonicalize(value.substring(value.length - 2))) === -1) {
+                        return undefined;
+                    }
+                    digits = value.substring(0, value.length - 2);
+                }
+                digits = toAsciiDigits(removeGroupingSeparators(digits, formatSpec), formatSpec.zeroCode);
+                return /^-?[0-9]+$/.test(digits) ? value : undefined;
+            }
+        }
     }
 
     /**
@@ -1648,6 +1707,8 @@ const dateTime = (function () {
                     components[mpart.component] = mpart.parse(info[i]);
                 }
             }
+            const yearPart = formatSpec.parts.find(part => part.component === 'Y');
+            const literalYear = yearPart !== undefined && yearPart.integerFormat.mandatoryDigits >= 3;
 
             if(Object.getOwnPropertyNames(components).length === 0) {
                 // nothing specified
@@ -1715,6 +1776,10 @@ const dateTime = (function () {
                 }
             });
 
+            if (!literalYear && components.Y >= 0 && components.Y <= 99) {
+                components.Y += 1900;
+            }
+
             // validate and fill in components
             if (components.M > 0) {
                 components.M -= 1;  // Date.UTC requires a zero-indexed month
@@ -1723,9 +1788,12 @@ const dateTime = (function () {
             }
             if (dateB) {
                 // millis for given 1st Jan of that year (at 00:00 UTC)
-                const firstJan = Date.UTC(components.Y, 0);
+                const firstJan = utcMillis(components.Y, 0, 1, 0, 0, 0, 0);
                 const offsetMillis = (components.d - 1) * 1000 * 60 * 60 * 24;
                 const derivedDate = new Date(firstJan + offsetMillis);
+                if (derivedDate.getUTCFullYear() !== components.Y) {
+                    return undefined;
+                }
                 components.M = derivedDate.getUTCMonth();
                 components.D = derivedDate.getUTCDate();
             }
@@ -1751,7 +1819,15 @@ const dateTime = (function () {
                 }
             }
 
-            var millis = Date.UTC(components.Y, components.M, components.D, components.H, components.m, components.s, components.f);
+            // 24:00:00 is the end of the day, as in ISO 8601
+            const endOfDay = components.H === 24 && components.m === 0 && components.s === 0 && components.f === 0;
+            const check = new Date(utcMillis(components.Y, components.M, components.D, endOfDay ? 0 : components.H, components.m, components.s, components.f));
+            if (check.getUTCFullYear() !== components.Y || check.getUTCMonth() !== components.M || check.getUTCDate() !== components.D ||
+                (!endOfDay && check.getUTCHours() !== components.H) || check.getUTCMinutes() !== components.m || check.getUTCSeconds() !== components.s) {
+                // not a real date and time, such as the 30th of February
+                return undefined;
+            }
+            var millis = utcMillis(components.Y, components.M, components.D, components.H, components.m, components.s, components.f);
             if(components.Z || components.z) {
                 // adjust for timezone
                 millis -= (components.Z || components.z) * 60 * 1000;
@@ -1762,6 +1838,42 @@ const dateTime = (function () {
 
     // Regular expression to match an ISO 8601 formatted timestamp
     var iso8601regex = new RegExp('^\\d{4}(-[01]\\d)?(-[0-3]\\d)?(T[0-2]\\d:[0-5]\\d:[0-5]\\d)?(\\.\\d+)?([+-][0-2]\\d:?[0-5]\\d|Z)?$');
+
+    /**
+     * Returns the milliseconds since the epoch of a date and time in UTC, like Date.UTC but for any year: Date.UTC reads
+     * a year from 0 to 99 as 1900 to 1999, so such a year is computed as the same day 400 years (146097 days) later
+     * @param {number} year - the year
+     * @param {number} month - the month, from 0
+     * @param {number} day - the day of the month
+     * @param {number} hours - the hours
+     * @param {number} minutes - the minutes
+     * @param {number} seconds - the seconds
+     * @param {number} millis - the milliseconds
+     * @returns {number} - milliseconds since the epoch
+     */
+    function utcMillis(year, month, day, hours, minutes, seconds, millis) {
+        if (year >= 0 && year <= 99) {
+            return Date.UTC(year + 400, month, day, hours, minutes, seconds, millis) - 146097 * 24 * 60 * 60 * 1000;
+        }
+        return Date.UTC(year, month, day, hours, minutes, seconds, millis);
+    }
+
+    /**
+     * Returns whether the date at the start of an ISO 8601 timestamp is a real date, with a month from 1 to 12 and a day
+     * that the month has
+     * @param {string} timestamp - the timestamp, which matches iso8601regex
+     * @returns {boolean} - true if the date is real
+     */
+    function isRealDate(timestamp) {
+        const year = Number(timestamp.substring(0, 4));
+        const month = timestamp.length >= 7 && timestamp.charAt(4) === '-' ? Number(timestamp.substring(5, 7)) : 1;
+        const day = timestamp.length >= 10 && timestamp.charAt(7) === '-' ? Number(timestamp.substring(8, 10)) : 1;
+        if (month < 1 || month > 12 || day < 1) {
+            return false;
+        }
+        const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+        return day <= [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+    }
 
     /**
      * Converts an ISO 8601 timestamp to milliseconds since the epoch
@@ -1777,15 +1889,17 @@ const dateTime = (function () {
         }
 
         if(typeof picture === 'undefined') {
-            if (!iso8601regex.test(timestamp)) {
+            // a timestamp with a time but no offset is in UTC, as one with only a date is
+            const utc = /T/.test(timestamp) && !/(Z|[+-][0-9]{2}:?[0-9]{2})$/.test(timestamp) ? timestamp + 'Z' : timestamp;
+            const millis = iso8601regex.test(timestamp) && isRealDate(timestamp) ? Date.parse(utc) : NaN;
+            if (isNaN(millis)) {
                 throw {
                     stack: (new Error()).stack,
                     code: "D3110",
                     value: timestamp
                 };
             }
-
-            return Date.parse(timestamp);
+            return millis;
         } else {
             return parseDateTime.call(this, timestamp, picture);
         }

@@ -6,10 +6,10 @@
         "result": "||||"
     },
     {
-        "description": "a timezone that isn't a number makes the date out of range",
+        "description": "a timezone that isn't ±HHMM or ±HH:MM is an error",
         "expr": "$fromMillis(0.5, '[Dw]', 'abc')",
         "dataset": null,
-        "result": ""
+        "code": "D3143"
     },
     {
         "description": "fractional seconds can't be formatted as a name",

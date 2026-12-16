@@ -1,0 +1,42 @@
+[
+    {
+        "description": "an integer too large for a number is an error",
+        "expr": "$parseInteger($pad('', 400, '9'), '0')",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1001",
+            "token": "parseInteger",
+            "position": 14
+        }
+    },
+    {
+        "description": "and so is one too far below zero",
+        "expr": "$parseInteger('-' & $pad('', 400, '9'), '0')",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1001",
+            "token": "parseInteger",
+            "position": 14
+        }
+    },
+    {
+        "description": "whatever the picture",
+        "expr": "$parseInteger($pad('', 220, 'z'), 'a')",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1001",
+            "token": "parseInteger",
+            "position": 14
+        }
+    },
+    {
+        "description": "an integer that is large but not too large is a number",
+        "expr": "$parseInteger($pad('', 300, '9'), '0')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1e+300
+    }
+]

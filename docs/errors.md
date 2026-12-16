@@ -342,13 +342,19 @@ These are found during evaluation, for other reasons.
 
 `Number out of range: {{value}}`
 
-An operand of an arithmetic operator is a number that JSON can't represent, such as the result of a calculation that overflowed. For example, `10e300 * 10e300 * 2`.
+A calculation gave a number too large for JSON to represent, such as the result of an arithmetic operator or a function. It is also an error if an operand is an infinite number passed in from JavaScript. For example, `1e308 * 10`.
 
 ### D1002
 
 `Cannot negate a non-numeric value: {{value}}`
 
 For example, `-"5"`.
+
+### D1003
+
+`Cannot divide by zero: the right side of the {{token}} operator is 0`
+
+The right side of `/` or `%` is zero, so the result isn't a number that JSON can represent. For example, `1 / 0`, `0 / 0` or `1 % 0`.
 
 ### D1004
 
@@ -420,7 +426,7 @@ For example, `$pad("x", 2e7)`.
 
 `Attempting to invoke string function on Infinity or NaN`
 
-Infinity and NaN can't be cast to a string, because JSON can't represent them. For example, `$string(1/0)`.
+Infinity and NaN can't be cast to a string, because JSON can't represent them. Arithmetic doesn't make them ([D1001](#d1001), [D1003](#d1003)), so they come from JavaScript, in the input or the bindings. For example, `$string($x)`, where `$x` is `Infinity` in the bindings.
 
 ### D3010
 
@@ -576,7 +582,7 @@ For example, `$formatBase(100, 1)`.
 
 `The argument of the toMillis function must be an ISO 8601 formatted timestamp. Given {{value}}`
 
-For example, `$toMillis("yesterday")`.
+The timestamp isn't in the ISO 8601 format, or its date or time doesn't exist, as in `$toMillis("2018-02-30")`. For example, `$toMillis("yesterday")`.
 
 ### D3120
 
@@ -667,3 +673,9 @@ For example, `$decodeUrl("%")`.
 `A width modifier in a date/time picture string cannot be greater than 100: {{value}}`
 
 For example, `$fromMillis(0, "[Y,101]")`.
+
+### D3143
+
+`The timezone must be in the format ±HHMM or ±HH:MM, with hours from 00 to 23 and minutes from 00 to 59: {{value}}`
+
+The timezone argument of `$fromMillis()` or `$now()` isn't in the format ±HHMM or ±HH:MM. For example, `$fromMillis(0, "[H01]", "Z")`.

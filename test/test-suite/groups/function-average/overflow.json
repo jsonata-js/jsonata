@@ -1,0 +1,16 @@
+[
+    {
+        "description": "the average of large numbers is a number, even if their total is too large",
+        "expr": "$average([1e308, 1e308])",
+        "dataset": null,
+        "bindings": {},
+        "result": 1e+308
+    },
+    {
+        "description": "including when they have different signs",
+        "expr": "$average([1.5e308, 1.5e308, -1.5e308, -1.5e308])",
+        "dataset": null,
+        "bindings": {},
+        "result": 0
+    }
+]

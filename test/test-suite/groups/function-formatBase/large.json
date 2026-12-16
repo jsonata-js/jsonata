@@ -1,0 +1,30 @@
+[
+    {
+        "description": "base 10 has no exponent",
+        "expr": "$formatBase(1e21)",
+        "dataset": null,
+        "bindings": {},
+        "result": "1000000000000000000000"
+    },
+    {
+        "description": "a negative number in base 10 has no exponent",
+        "expr": "$formatBase(-1e21)",
+        "dataset": null,
+        "bindings": {},
+        "result": "-1000000000000000000000"
+    },
+    {
+        "description": "base 10 given explicitly has no exponent",
+        "expr": "$formatBase(1.5e22, 10)",
+        "dataset": null,
+        "bindings": {},
+        "result": "15000000000000000000000"
+    },
+    {
+        "description": "base 16",
+        "expr": "$formatBase(1e21, 16)",
+        "dataset": null,
+        "bindings": {},
+        "result": "3635c9adc5dea00000"
+    }
+]

@@ -1,0 +1,20 @@
+[
+    {
+        "description": "a total too large for a number is an error",
+        "expr": "$sum([1e308, 1e308])",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1001",
+            "token": "sum",
+            "position": 5
+        }
+    },
+    {
+        "description": "a total that is large but not too large is a number",
+        "expr": "$sum([8e307, 8e307])",
+        "dataset": null,
+        "bindings": {},
+        "result": 1.6e+308
+    }
+]

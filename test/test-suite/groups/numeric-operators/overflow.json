@@ -1,0 +1,129 @@
+[
+    {
+        "description": "a product too large for a number is an error",
+        "expr": "1e308 * 10",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1001",
+            "token": "*",
+            "position": 7
+        }
+    },
+    {
+        "description": "and so is one too far below zero",
+        "expr": "-1e308 * 10",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1001",
+            "token": "*",
+            "position": 8
+        }
+    },
+    {
+        "description": "a sum too large for a number is an error",
+        "expr": "1e308 + 1e308",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1001",
+            "token": "+",
+            "position": 7
+        }
+    },
+    {
+        "description": "and so is a difference",
+        "expr": "-1e308 - 1e308",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1001",
+            "token": "-",
+            "position": 8
+        }
+    },
+    {
+        "description": "dividing by zero is an error",
+        "expr": "1 / 0",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1003",
+            "token": "/",
+            "position": 3
+        }
+    },
+    {
+        "description": "whatever the sign",
+        "expr": "-1 / 0",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1003",
+            "token": "/",
+            "position": 4
+        }
+    },
+    {
+        "description": "and when it gives no number at all",
+        "expr": "0 / 0",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1003",
+            "token": "/",
+            "position": 3
+        }
+    },
+    {
+        "description": "and so is a remainder of a division by zero",
+        "expr": "1 % 0",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1003",
+            "token": "%",
+            "position": 3
+        }
+    },
+    {
+        "description": "whatever the dividend",
+        "expr": "0 % 0",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1003",
+            "token": "%",
+            "position": 3
+        }
+    },
+    {
+        "description": "the error is raised where the number is made, not where it is used",
+        "expr": "1e308 * 10 > 0",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1001",
+            "token": "*",
+            "position": 7
+        }
+    },
+    {
+        "description": "including in a function",
+        "expr": "$reduce([1e308, 1e308], function($a, $b) { $a + $b })",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D1001",
+            "token": "+"
+        }
+    },
+    {
+        "description": "a product that is large but not too large is a number",
+        "expr": "8e307 * 2",
+        "dataset": null,
+        "bindings": {},
+        "result": 1.6e+308
+    }
+]

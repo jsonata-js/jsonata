@@ -777,6 +777,14 @@ var jsonata = (function() {
             return result;
         }
 
+        if ((op === '/' || op === '%') && rhs === 0) {
+            throw {
+                code: "D1003",
+                stack: (new Error()).stack,
+                value: lhs
+            };
+        }
+
         switch (op) {
             case '+':
                 result = lhs + rhs;
@@ -793,6 +801,13 @@ var jsonata = (function() {
             case '%':
                 result = lhs % rhs;
                 break;
+        }
+        if (result === Infinity || result === -Infinity) {
+            throw {
+                code: "D1001",
+                stack: (new Error()).stack,
+                value: result
+            };
         }
         return result;
     }
@@ -2200,6 +2215,7 @@ var jsonata = (function() {
         "T0412": "Argument {{index}} of function {{token}} must be an array of {{type}}",
         "D1001": "Number out of range: {{{value}}}",
         "D1002": "Cannot negate a non-numeric value: {{value}}",
+        "D1003": "Cannot divide by zero: the right side of the {{token}} operator is 0",
         "T1003": "Key in object structure must evaluate to a string; got: {{value}}",
         "D1004": "Regular expression matches zero length string",
         "T1005": "Attempted to invoke a non-function. Did you mean ${{{token}}}?",
@@ -2270,7 +2286,8 @@ var jsonata = (function() {
         "D3139": "The $single() function expected exactly 1 matching result.  Instead it matched 0.",
         "D3140": "Malformed URL passed to ${{{functionName}}}(): {{value}}",
         "D3141": "{{{message}}}",
-        "D3142": "A width modifier in a date/time picture string cannot be greater than 100: {{value}}"
+        "D3142": "A width modifier in a date/time picture string cannot be greater than 100: {{value}}",
+        "D3143": "The timezone must be in the format \u00b1HHMM or \u00b1HH:MM, with hours from 00 to 23 and minutes from 00 to 59: {{value}}"
     };
 
     /**

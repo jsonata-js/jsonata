@@ -1,0 +1,23 @@
+[
+    {
+        "description": "an ordinal date with a 12-hour clock",
+        "expr": "$toMillis('2024-060 9:30 am', '[Y0001]-[d001] [h]:[m01] [P]')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1709199000000
+    },
+    {
+        "description": "the last day of a leap year, with a time",
+        "expr": "$toMillis('2024-366T23:59', '[Y0001]-[d001]T[H01]:[m01]')",
+        "dataset": null,
+        "bindings": {},
+        "result": 1735689540000
+    },
+    {
+        "description": "a day of the year that doesn't exist matches nothing, with a time as without one",
+        "expr": "[$toMillis('2023-366T10:00', '[Y0001]-[d001]T[H01]:[m01]'), $toMillis('2023-366', '[Y0001]-[d001]')]",
+        "dataset": null,
+        "bindings": {},
+        "result": []
+    }
+]

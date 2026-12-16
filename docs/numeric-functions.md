@@ -17,7 +17,7 @@ Casts the `arg` parameter to a number using the following casting rules:
 
 If `arg` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `arg`.  If `arg` is [undefined](simple#undefined) (e.g. a path that matches nothing), then this function returns undefined.
 
-It is an error if `arg` is a string that isn't in one of these forms, or that represents a number too large to be held as a JSON number, such as `"10e500"` ([D3030](errors#d3030)).  It is an error if `arg` is not a number, string or Boolean, e.g. `null`, an array, an object or a function ([T0410](errors#t0410)).
+It is an error if `arg` is a string that isn't in one of these forms, such as `"0x12xyz"`, or that represents a number too large to be held as a JSON number, such as `"10e500"` ([D3030](errors#d3030)).  It is an error if `arg` is not a number, string or Boolean, e.g. `null`, an array, an object or a function ([T0410](errors#t0410)).
 
 __Examples__  
 - `$number("5")` => `5`  
@@ -71,7 +71,7 @@ __Signature:__ `$round(number [, precision])`
 
 Returns the value of the `number` parameter rounded to the number of decimal places specified by the optional `precision` parameter.  
 
-The `precision` parameter (which must be an integer) specifies the number of decimal places to be present in the rounded number.   If `precision` is not specified then it defaults to the value `0` and the number is rounded to the nearest integer.  If `precision` is negative, then its value specifies which column to round to on the left side of the decimal point.
+The `precision` parameter specifies the number of decimal places to be present in the rounded number.   If `precision` is not specified then it defaults to the value `0` and the number is rounded to the nearest integer.  If `precision` is negative, then its value specifies which column to round to on the left side of the decimal point.  If `precision` is not an integer, then it is truncated towards zero, so `1.5` rounds to one decimal place.
 
 This function uses the [Round half to even](https://en.wikipedia.org/wiki/Rounding#Round_half_to_even) strategy to decide which way to round numbers that fall exactly between two candidates at the specified precision.  This strategy is commonly used in financial calculations and is the default rounding mode in IEEE 754.
 
@@ -85,13 +85,15 @@ __Examples__
 - `$round(11.5)` => `12`  
 - `$round(12.5)` => `12`  
 - `$round(125, -1)` => `120`
+- `$round(123.456, 1.5)` => `123.5`
+- `$round(123.456, 400)` => `123.456`
 
 ## `$power()`
 __Signature:__ `$power(base, exponent)`
 
 Returns the value of `base` raised to the power of `exponent` (<code>base<sup>exponent</sup></code>).
 
-If `base` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `base`.  If `base` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `base` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `base`.  If `base` or `exponent` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 It is an error if the values of `base` and `exponent` lead to a value that cannot be represented as a JSON number, such as Infinity or a complex number ([D3061](errors#d3061)).  For example, `$power(100, 1000)` is too large, and `$power(-2, 0.5)` is not a real number.
 
@@ -153,7 +155,7 @@ __Signature:__ `$formatBase(number [, radix])`
 
 Casts the `number` to a string and formats it to an integer represented in the number base specified by the `radix` argument.  If `radix` is not specified, then it defaults to base 10.  It is an error if `radix` is less than 2 or greater than 36 ([D3100](errors#d3100)).
 
-Digits with a value of 10 or more are the lower case letters `a` to `z`.  A negative number is formatted with a leading `-`.  If `number` or `radix` is not an integer, it is first rounded to the nearest integer, in the same way as [`$round()`](#round).
+Digits with a value of 10 or more are the lower case letters `a` to `z`.  A negative number is formatted with a leading `-`.  In base 10, a number is formatted in full, without an exponent, however large it is.  If `number` or `radix` is not an integer, it is first rounded to the nearest integer, in the same way as [`$round()`](#round).
 
 If `number` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `number`.  If `number` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
@@ -163,6 +165,7 @@ __Examples__
 - `$formatBase(2555, 16)` => `"9fb"`
 - `$formatBase(-100, 2)` => `"-1100100"`
 - `$formatBase(99.5)` => `"100"`
+- `$formatBase(1e21)` => `"1000000000000000000000"`
 
 
 ## `$formatInteger()`
@@ -202,7 +205,9 @@ Parses the contents of the `string` parameter to an integer (as a JSON number) u
 
 If `string` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `string`.  If `string` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
-It is an error if the picture string is one that `$formatInteger()` doesn't support ([D3130](errors#d3130)).
+If `string` isn't in the format of the picture, then this function returns undefined.  For a decimal picture, it must be digits, with a leading `-` for a negative number, any grouping separators of the picture, and the ordinal suffix if the picture has one, as in `0;o`.  For `a` or `A` it must be letters, and for `i` or `I` roman numerals, in either case; zero is the empty string, as `$formatInteger()` formats it.  For `w`, `W` or `Ww` it must be the words of a number.
+
+It is an error if the picture string is one that `$formatInteger()` doesn't support ([D3130](errors#d3130)), or if the integer is too large for a number ([D1001](errors#d1001)).
 
 __Examples__
 
@@ -210,3 +215,5 @@ __Examples__
 - `$parseInteger('12,345,678', '#,##0')` => `12345678`
 - `$parseInteger('123rd', '0;o')` => `123`
 - `$parseInteger('MCMLXXXIV', 'I')` => `1984`
+- `$parseInteger('mcm', 'I')` => `1900`
+- `$parseInteger('12x', '0')` => `undefined`

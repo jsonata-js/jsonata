@@ -910,14 +910,14 @@ describe("Tests that are specific to a Javascript runtime", () => {
 
     describe("template string: evaluation error reports the embedded expression, not an & operator", function() {
         it("should throw error", function() {
-            return expect(jsonata("«{1/0}»").evaluate())
+            return expect(jsonata("«{$inf}»").evaluate(undefined, {inf: Infinity}))
                 .to.eventually.be.rejected.to.deep.contain({ position: 2, code: "D3001", token: "{" });
         });
     });
 
     describe("template string: evaluation error reports the embedded expression that failed", function() {
         it("should throw error", function() {
-            return expect(jsonata("«{1} and {2} and {1/0}»").evaluate())
+            return expect(jsonata("«{1} and {2} and {$inf}»").evaluate(undefined, {inf: Infinity}))
                 .to.eventually.be.rejected.to.deep.contain({ position: 18, code: "D3001", token: "{" });
         });
     });
@@ -1466,6 +1466,24 @@ describe("Test that yield platform specific results", () => {
     });
 });
 
+describe("Tests that $toMillis reads a timestamp without an offset in UTC, whatever the timezone of the host", () => {
+    it("gives the same result in New York and in Kolkata", async () => {
+        const timezone = process.env.TZ;
+        try {
+            for (const zone of ['America/New_York', 'Asia/Kolkata']) {
+                process.env.TZ = zone;
+                expect(await jsonata("$toMillis('2018-01-01T10:00:00')").evaluate({})).to.equal(Date.UTC(2018, 0, 1, 10));
+            }
+        } finally {
+            if (timezone === undefined) {
+                delete process.env.TZ;
+            } else {
+                process.env.TZ = timezone;
+            }
+        }
+    });
+});
+
 describe("Formatting numbers >= 1e21", () => {
     // JavaScript numbers are IEEE-754 doubles, and Number.prototype.toString()
     // switches to exponent notation from 1e21. These tests check that
@@ -1681,6 +1699,18 @@ describe("Formatting NaN and infinity", () => {
             var result = await expr.evaluate(undefined, {n: NaN, i: Infinity, o: {'NaN': 'not a number', 'infinity': '∞'}});
             expect(result).to.deep.equal(["not a number", "∞"]);
         });
+    });
+});
+
+describe("The messages of D1001 and D1003", () => {
+    it("gives the infinite number that is out of range", async () => {
+        await expect(jsonata('1e308 * 10').evaluate({})).to.eventually.be.rejected.to.deep.contain({code: 'D1001', message: 'Number out of range: Infinity'});
+        await expect(jsonata('-1e308 * 10').evaluate({})).to.eventually.be.rejected.to.deep.contain({code: 'D1001', message: 'Number out of range: -Infinity'});
+    });
+
+    it("names the operator that divides by zero", async () => {
+        await expect(jsonata('1 / 0').evaluate({})).to.eventually.be.rejected.to.deep.contain({code: 'D1003', message: 'Cannot divide by zero: the right side of the "/" operator is 0'});
+        await expect(jsonata('1 % 0').evaluate({})).to.eventually.be.rejected.to.deep.contain({code: 'D1003', message: 'Cannot divide by zero: the right side of the "%" operator is 0'});
     });
 });
 
@@ -1997,6 +2027,33 @@ describe("Tests that $each and $sift only read an object's own properties", () =
         const result = await expr.evaluate(input);
         // only 'first' is kept; 'secret' is skipped rather than kept with its inherited value
         expect(result).to.deep.equal({first: 1});
+    });
+});
+
+describe("Tests of an infinite number from JavaScript, which an expression can't make", () => {
+    const bindings = {inf: Infinity};
+    const rejects = (expr, error) => expect(jsonata(expr).evaluate(undefined, bindings)).to.eventually.be.rejected.to.deep.contain(error);
+
+    it("#765: and identifies left boolean conversion errors", function() {
+        return rejects('$inf and true', {code: "D1001", token: "and", position: 8});
+    });
+    it("#765: and identifies right boolean conversion errors", function() {
+        return rejects('true and $inf', {code: "D1001", token: "and", position: 8});
+    });
+    it("#765: or identifies left boolean conversion errors", function() {
+        return rejects('$inf or false', {code: "D1001", token: "or", position: 7});
+    });
+    it("#765: or identifies right boolean conversion errors", function() {
+        return rejects('false or $inf', {code: "D1001", token: "or", position: 8});
+    });
+    it("can't be converted to a string", function() {
+        return rejects('$string($inf)', {code: "D3001"});
+    });
+    it("is out of range in $sum", function() {
+        return rejects('$sum([1, $inf])', {code: "D1001", token: "sum"});
+    });
+    it("is out of range in $average", function() {
+        return rejects('$average([1, $inf])', {code: "D1001", token: "average"});
     });
 });
 

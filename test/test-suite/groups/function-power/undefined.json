@@ -1,0 +1,16 @@
+[
+    {
+        "description": "an undefined exponent gives undefined",
+        "expr": "$power(2, nothing)",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "an undefined base gives undefined",
+        "expr": "$power(nothing, 2)",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    }
+]
