@@ -1695,7 +1695,7 @@ describe("Tests of UTF-8 in $base64encode and $base64decode", () => {
 });
 
 describe("$base64encode and $base64decode without Node's Buffer, as in a browser", () => {
-    const strings = ['', 'a', 'ab', 'abc', 'hello:world', 'é', 'Müller', '€', 'チーズ', '😀', '\uD800', 'a\uDC00b', 'Grüße, 世界 😀'];
+    const strings = ['', 'a', 'ab', 'abc', 'hello:world', 'é', 'Müller', '€', 'チーズ', '😀', '\uD800', 'a\uDC00b', 'Grüße, 世界 😀', '\uFEFFhi'];
     const encodings = ['/w==', 'wg==', 'gA==', '4ICA', '7aCA', '9JCAgA==', 'w6nC', 'aGVs bG8=', 'aGVsbG8', 'aGk=aGk', '!!!', 'aG!Vs',
         'Pz8_', 'Pz8-', 'éaGk', 'a', 'aG', 'aGV', '8J+Y', '8J+YgA'].concat(strings.map(s => Buffer.from(s).toString('base64')));
     const results = async () => {

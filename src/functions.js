@@ -725,7 +725,7 @@ const functions = (() => {
      * @returns {String} The string that the bytes encode
      */
     function utf8Decode(bytes) {
-        return typeof TextDecoder !== 'undefined' ? new TextDecoder().decode(bytes) : utf8DecodeScript(bytes);
+        return typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', {ignoreBOM: true}).decode(bytes) : utf8DecodeScript(bytes);
     }
 
     /**

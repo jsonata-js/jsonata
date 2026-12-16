@@ -124,5 +124,12 @@
         "dataset": null,
         "bindings": {},
         "result": "Grüße, 世界 😀"
+    },
+    {
+        "description": "a byte order mark at the start is kept, as a character of the text",
+        "expr": "$base64decode('77u/aGk=') = '\\uFEFFhi'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
     }
 ]
