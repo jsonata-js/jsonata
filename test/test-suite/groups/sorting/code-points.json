@@ -1,0 +1,29 @@
+[
+    {
+        "expr": "['😀', '～']^($)",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "～",
+            "😀"
+        ]
+    },
+    {
+        "expr": "['～', '😀']^(>$)",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "😀",
+            "～"
+        ]
+    },
+    {
+        "expr": "[{'n': '𠀀'}, {'n': 'Ａ'}]^(n).n",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "Ａ",
+            "𠀀"
+        ]
+    }
+]

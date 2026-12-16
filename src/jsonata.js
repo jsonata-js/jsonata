@@ -183,7 +183,11 @@ var jsonata = (function() {
 
             // if the first step is an explicit array constructor, then just evaluate that (i.e. don't iterate over a context array)
             if(ii === 0 && step.consarray) {
-                resultSequence = await evaluate(step, inputSequence, environment);
+                if(isTupleStream) {
+                    tupleBindings = await evaluateTupleStep(step, [inputSequence], undefined, environment, true);
+                } else {
+                    resultSequence = await evaluate(step, inputSequence, environment);
+                }
             } else {
                 if(isTupleStream) {
                     tupleBindings = await evaluateTupleStep(step, inputSequence, tupleBindings, environment);
@@ -193,6 +197,9 @@ var jsonata = (function() {
             }
 
             if (!isTupleStream && (typeof resultSequence === 'undefined' || resultSequence.length === 0)) {
+                if (ii < expr.steps.length - 1) {
+                    resultSequence = environment.base.createSequence();
+                }
                 break;
             }
 
@@ -208,8 +215,13 @@ var jsonata = (function() {
                 resultSequence = tupleBindings;
             } else {
                 resultSequence = environment.base.createSequence();
+                var lastStep = expr.steps.length - 1;
+                while (lastStep > 0 && expr.steps[lastStep].type === 'sort') {
+                    lastStep--;
+                }
+                var binding = typeof expr.steps[lastStep].focus === 'string' ? expr.steps[lastStep].focus : '@';
                 for (ii = 0; ii < tupleBindings.length; ii++) {
-                    resultSequence.push(tupleBindings[ii]['@']);
+                    resultSequence.push(tupleBindings[ii][binding]);
                 }
             }
         }
@@ -257,7 +269,8 @@ var jsonata = (function() {
 
         result = environment.base.createSequence();
 
-        for(var ii = 0; ii < input.length; ii++) {
+        var count = expr.type === 'parent' && input.length > 0 ? 1 : input.length;
+        for(var ii = 0; ii < count; ii++) {
             var res = await evaluate(expr, input[ii], environment);
             if(expr.stages) {
                 for(var ss = 0; ss < expr.stages.length; ss++) {
@@ -313,9 +326,10 @@ var jsonata = (function() {
      * @param {Object} input - Input data to evaluate against
      * @param {Object} tupleBindings - The tuple stream
      * @param {Object} environment - Environment
+     * @param {boolean} [constructed] - the step is an array constructor that starts the path, whose items are bound
      * @returns {*} Evaluated input data
      */
-    async function evaluateTupleStep(expr, input, tupleBindings, environment) {
+    async function evaluateTupleStep(expr, input, tupleBindings, environment, constructed) {
         var result;
         if(expr.type === 'sort') {
             if(tupleBindings) {
@@ -348,14 +362,23 @@ var jsonata = (function() {
             var res = await evaluate(expr, tupleBindings[ee]['@'], stepEnv);
             // res is the binding sequence for the output tuple stream
             if(typeof res !== 'undefined') {
-                if (!Array.isArray(res) || (res.cons && !expr.stages)) {
+                if (!Array.isArray(res) || (res.cons && !expr.stages && !constructed)) {
                     res = [res];
                 }
+                var tuples = environment.base.createSequence();
+                tuples.tupleStream = true;
                 for (var bb = 0; bb < res.length; bb++) {
                     tuple = Object.create(null);
                     Object.assign(tuple, tupleBindings[ee]);
                     if(res.tupleStream) {
                         Object.assign(tuple, res[bb]);
+                        if (expr.focus) {
+                            tuple[expr.focus] = res[bb]['@'];
+                            tuple['@'] = tupleBindings[ee]['@'];
+                        }
+                        if (expr.index) {
+                            tuple[expr.index] = bb;
+                        }
                     } else {
                         if (expr.focus) {
                             tuple[expr.focus] = res[bb];
@@ -370,13 +393,15 @@ var jsonata = (function() {
                             tuple[expr.ancestor.label] = tupleBindings[ee]['@'];
                         }
                     }
-                    result.push(tuple);
+                    tuples.push(tuple);
+                }
+                if(expr.stages) {
+                    tuples = await evaluateStages(expr.stages, tuples, environment);
+                }
+                for (var tt = 0; tt < tuples.length; tt++) {
+                    result.push(tuples[tt]);
                 }
             }
-        }
-
-        if(expr.stages) {
-            result = await evaluateStages(expr.stages, result, environment);
         }
 
         return result;
@@ -392,6 +417,9 @@ var jsonata = (function() {
      */
     async function evaluateFilter(predicate, input, environment, chained) {
         var results = environment.base.createSequence();
+        if (typeof input === 'undefined') {
+            return results;
+        }
         if( input && input.tupleStream) {
             results.tupleStream = true;
         }
@@ -543,9 +571,17 @@ var jsonata = (function() {
         switch (expr.value) {
             case '-':
                 result = await evaluate(expr.expression, input, environment);
+                var numeric;
+                try {
+                    numeric = typeof result !== 'undefined' && isNumeric(result);
+                } catch (err) {
+                    err.position = expr.position;
+                    err.token = expr.value;
+                    throw err;
+                }
                 if(typeof result === 'undefined') {
                     result = undefined;
-                } else if (isNumeric(result)) {
+                } else if (numeric) {
                     result = -result;
                 } else {
                     throw {
@@ -847,6 +883,11 @@ var jsonata = (function() {
             };
         }
 
+        if (ltype === 'string') {
+            lhs = utils.compareStrings(lhs, rhs);
+            rhs = 0;
+        }
+
         switch (op) {
             case '<':
                 result = lhs < rhs;
@@ -986,12 +1027,11 @@ var jsonata = (function() {
         };
         // group the input sequence by 'key' expression
         if (!Array.isArray(input)) {
-            options: environment.base.options,
             input = focus.createSequence(input);
         }
         // if the array is empty, add an undefined entry to enable literal JSON object to be generated
-        if (input.length === 0 && !reduce) {
-            input.push(undefined);
+        if (input.length === 0) {
+            input.push(reduce ? {'@': undefined} : undefined);
         }
 
         for(var itemIndex = 0; itemIndex < input.length; itemIndex++) {
@@ -1070,10 +1110,10 @@ var jsonata = (function() {
     }
 
     function reduceTupleStream(tupleStream, environment) {
-        if(!Array.isArray(tupleStream)) {
-            return tupleStream;
-        }
         var result = Object.create(null);
+        if(!Array.isArray(tupleStream)) {
+            return Object.assign(result, tupleStream);
+        }
         var focus = {
             options: environment.base.options,
             createSequence: environment.base.createSequence
@@ -1344,7 +1384,7 @@ var jsonata = (function() {
                 if(aa === bb) {
                     // both the same - move on to next term
                     continue;
-                } else if (aa < bb) {
+                } else if (atype === 'string' ? utils.compareStrings(aa, bb) < 0 : aa < bb) {
                     comp = -1;
                 } else {
                     comp = 1;
@@ -1422,7 +1462,12 @@ var jsonata = (function() {
             }
             var result = await apply(cloneFunction, [obj], null, environment);
             var matches = await evaluate(expr.pattern, result, environment);
+            var frames;
             if(typeof matches !== 'undefined') {
+                if (matches && matches.tupleStream) {
+                    frames = matches.map(tuple => createFrameFromTuple(environment, tuple));
+                    matches = matches.map(tuple => tuple['@']);
+                }
                 if(!Array.isArray(matches)) {
                     matches = [matches];
                 }
@@ -1447,7 +1492,8 @@ var jsonata = (function() {
                 for(var ii = 0; ii < matches.length; ii++) {
                     var match = matches[ii];
                     // evaluate the update value for each match
-                    var update = await evaluate(expr.update, match, environment);
+                    var frame = frames ? frames[ii] : environment;
+                    var update = await evaluate(expr.update, match, frame);
                     // update must be an object
                     var updateType = typeof update;
                     if(updateType !== 'undefined') {
@@ -1457,6 +1503,13 @@ var jsonata = (function() {
                                 stack: (new Error()).stack,
                                 position: expr.update.position,
                                 value: isFunction(update) ? undefined : update
+                            };
+                        }
+                        if (Object(match) !== match && utils.keys(update).length > 0) {
+                            throw {
+                                code: "D1014",
+                                stack: (new Error()).stack,
+                                position: expr.position
                             };
                         }
                         // merge the update.  A property named __proto__ is set with defineProperty so that it
@@ -1478,7 +1531,7 @@ var jsonata = (function() {
 
                     // delete, if specified, must be an array of strings (or single string)
                     if(typeof expr.delete !== 'undefined') {
-                        var deletions = await evaluate(expr.delete, match, environment);
+                        var deletions = await evaluate(expr.delete, match, frame);
                         if(typeof deletions !== 'undefined') {
                             var val = deletions;
                             if (!Array.isArray(deletions)) {
@@ -1770,7 +1823,7 @@ var jsonata = (function() {
         if (isLambda(proc)) {
             result = partialApplyProcedure(proc, evaluatedArgs, environment);
         } else if (proc && proc._jsonata_function === true) {
-            result = partialApplyNativeFunction(proc.implementation, evaluatedArgs, environment);
+            result = partialApplyNativeFunction(proc.implementation, evaluatedArgs, environment, proc.signature, expr.procedure.value);
         } else if (typeof proc === 'function') {
             result = partialApplyNativeFunction(proc, evaluatedArgs, environment);
         } else {
@@ -1814,7 +1867,7 @@ var jsonata = (function() {
         });
         if (typeof proc.body === 'function') {
             // this is a lambda that wraps a native function - generated by partially evaluating a native
-            result = await applyNativeFunction(proc.body, env);
+            result = await applyNativeFunction(proc.body, env, proc.nativeSignature, proc.nativeName);
         } else {
             result = await evaluate(proc.body, proc.input, env);
         }
@@ -1844,7 +1897,9 @@ var jsonata = (function() {
             input: proc.input,
             environment: env,
             arguments: unboundArgs,
-            body: proc.body
+            body: proc.body,
+            nativeSignature: proc.nativeSignature,
+            nativeName: proc.nativeName
         };
         return procedure;
     }
@@ -1853,9 +1908,12 @@ var jsonata = (function() {
      * Partially apply native function
      * @param {Function} native - Native function
      * @param {Array} args - Arguments
+     * @param {Object} environment - Environment
+     * @param {Object} [signature] - the signature of the native function, if it has one
+     * @param {string} [name] - the name of the native function, for its errors
      * @returns {{lambda: boolean, input: *, environment: {bind, lookup}, arguments: Array, body: *}} Result of partially applying native function
      */
-    function partialApplyNativeFunction(native, args, environment) {
+    function partialApplyNativeFunction(native, args, environment, signature, name) {
         // create a lambda function that wraps and invokes the native function
         // get the list of declared arguments from the native function
         // this has to be picked out from the toString() value
@@ -1867,6 +1925,8 @@ var jsonata = (function() {
 
         var bodyAST = parser(body);
         bodyAST.body = native;
+        bodyAST.nativeSignature = signature;
+        bodyAST.nativeName = name;
 
         var partial = partialApplyProcedure(bodyAST, args, environment);
         return partial;
@@ -1876,14 +1936,24 @@ var jsonata = (function() {
      * Apply native function
      * @param {Object} proc - Procedure
      * @param {Object} env - Environment
+     * @param {Object} [signature] - the signature to check the arguments against, if any
+     * @param {string} [name] - the name of the function, for the errors of that check
      * @returns {*} Result of applying native function
      */
-    async function applyNativeFunction(proc, env) {
+    async function applyNativeFunction(proc, env, signature, name) {
         var sigArgs = getNativeFunctionArguments(proc);
         // generate the array of arguments for invoking the function - look them up in the environment
         var args = sigArgs.map(function (sigArg) {
             return env.lookup(sigArg.trim());
         });
+        if (signature) {
+            try {
+                args = validateArguments(signature, args);
+            } catch (err) {
+                err.token = name;
+                throw err;
+            }
+        }
 
         var focus = {
             environment: env,
@@ -1905,7 +1975,7 @@ var jsonata = (function() {
     function getNativeFunctionArguments(func) {
         var signature = func.toString();
         var sigParens = /\(([^)]*)\)/.exec(signature)[1]; // the contents of the parens
-        var sigArgs = sigParens.split(',');
+        var sigArgs = sigParens.split(',').map(sigArg => sigArg.split('=')[0]);
         return sigArgs;
     }
 
@@ -1960,7 +2030,7 @@ var jsonata = (function() {
             };
         }
         try {
-            var result = await evaluate(ast, input, this.environment);
+            var result = await evaluate(ast, input, createFrame(this.environment));
         } catch(err) {
             // error evaluating the expression passed to $eval
             populateMessage(err);
@@ -2068,7 +2138,7 @@ var jsonata = (function() {
     staticFrame.bind('filter', defineFunction(fn.filter, '<af>'));
     staticFrame.bind('single', defineFunction(fn.single, '<af?>'));
     staticFrame.bind('reduce', defineFunction(fn.foldLeft, '<afj?:j>')); // TODO <f<jj:j>a<j>j?:j>
-    staticFrame.bind('sift', defineFunction(fn.sift, '<o-f?:o>'));
+    staticFrame.bind('sift', defineFunction(fn.sift, '<o-f:o>'));
     staticFrame.bind('keys', defineFunction(fn.keys, '<x-:a<s>>'));
     staticFrame.bind('lookup', defineFunction(fn.lookup, '<x-s:x>'));
     staticFrame.bind('append', defineFunction(fn.append, '<xx:a>'));
@@ -2134,6 +2204,7 @@ var jsonata = (function() {
         "S0215": "A context variable binding must precede any predicates on a step",
         "S0216": "A context variable binding must precede the 'order-by' clause on a step",
         "S0217": "The object representing the 'parent' cannot be derived from this expression",
+        "S0219": "The symbol {{token}} cannot follow a grouping expression in a step",
         "S0301": "Empty regular expressions are not allowed",
         "S0302": "No terminating / in regular expression",
         "S0402": "Choice groups containing parameterized types are not supported",

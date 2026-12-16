@@ -1,0 +1,43 @@
+[
+    {
+        "description": "the objects in a nested array are spread",
+        "expr": "$spread([[{'a': 1}], {'b': 2}])",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            {
+                "a": 1
+            },
+            {
+                "b": 2
+            }
+        ]
+    },
+    {
+        "description": "at any depth",
+        "expr": "$spread([[[{'a': 1}]], [{'b': 2}]])",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            {
+                "a": 1
+            },
+            {
+                "b": 2
+            }
+        ]
+    },
+    {
+        "description": "and values that are not objects are included unchanged, wherever they are",
+        "expr": "$spread([[1], {'a': 1}, ['x']])",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            1,
+            {
+                "a": 1
+            },
+            "x"
+        ]
+    }
+]

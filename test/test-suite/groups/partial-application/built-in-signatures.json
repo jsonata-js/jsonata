@@ -1,0 +1,47 @@
+[
+    {
+        "description": "a partially applied built-in function applies its signature, which makes a number into an array",
+        "expr": "$sum(?)(1)",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "description": "a partially applied built-in function checks its arguments, and its errors name it",
+        "expr": "$substring(0, ?)('abc')",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "T0410",
+            "token": "substring"
+        }
+    },
+    {
+        "description": "a partially applied built-in function that is partially applied again checks its arguments",
+        "expr": "($g := $substring(?, ?, 2)(?, 'x'); $g('abcdef'))",
+        "dataset": null,
+        "bindings": {},
+        "code": "T0410"
+    },
+    {
+        "description": "a partially applied built-in function can be partially applied again",
+        "expr": "($f := $substring(?, ?, 2); $g := $f(?, 1); $g('abcdef'))",
+        "dataset": null,
+        "bindings": {},
+        "result": "bc"
+    },
+    {
+        "description": "a built-in function with an optional parameter can be partially applied",
+        "expr": "$string(?)(1)",
+        "dataset": null,
+        "bindings": {},
+        "result": "1"
+    },
+    {
+        "description": "the optional parameter can be given in a partial application",
+        "expr": "$string(?, true)({'a': 1})",
+        "dataset": null,
+        "bindings": {},
+        "result": "{\n  \"a\": 1\n}"
+    }
+]

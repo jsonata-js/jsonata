@@ -1,0 +1,44 @@
+[
+    {
+        "description": "a limit that is not an integer is truncated, with a string pattern",
+        "expr": "$replace('aaa', 'a', 'b', 1.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": "baa"
+    },
+    {
+        "description": "and with a regex",
+        "expr": "$replace('aaa', /a/, 'b', 1.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": "baa"
+    },
+    {
+        "description": "a limit below 1 replaces nothing",
+        "expr": "$replace('aaa', /a/, 'b', 0.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": "aaa"
+    },
+    {
+        "description": "a large limit",
+        "expr": "$replace('aaa', /a/, 'b', 4294967297)",
+        "dataset": null,
+        "bindings": {},
+        "result": "bbb"
+    },
+    {
+        "description": "a zero-length match after the limit is not an error",
+        "expr": "$replace('abc', /x*/, '-', 1)",
+        "dataset": null,
+        "bindings": {},
+        "result": "-abc"
+    },
+    {
+        "description": "without a limit, the zero-length match after the first is an error",
+        "expr": "$replace('abc', /x*/, '-')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D1004"
+    }
+]

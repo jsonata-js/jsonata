@@ -1,0 +1,189 @@
+[
+    {
+        "description": "a positional variable binding on a step in parentheses is kept when a later % refers back through it",
+        "expr": "orders.(lines)#$i.{'order': %.id, 'n': $i}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": [
+            {
+                "order": 1,
+                "n": 0
+            },
+            {
+                "order": 1,
+                "n": 1
+            },
+            {
+                "order": 2,
+                "n": 0
+            }
+        ]
+    },
+    {
+        "description": "and so is a context variable binding",
+        "expr": "orders.(lines)@$l.{'order': %.id, 'sku': $l.sku}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": [
+            {
+                "order": 1,
+                "sku": "a"
+            },
+            {
+                "order": 1,
+                "sku": "b"
+            },
+            {
+                "order": 2,
+                "sku": "c"
+            }
+        ]
+    },
+    {
+        "description": "and both together",
+        "expr": "orders.(lines)@$l#$i.{'order': %.id, 'sku': $l.sku, 'n': $i}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": [
+            {
+                "order": 1,
+                "sku": "a",
+                "n": 0
+            },
+            {
+                "order": 1,
+                "sku": "b",
+                "n": 1
+            },
+            {
+                "order": 2,
+                "sku": "c",
+                "n": 0
+            }
+        ]
+    },
+    {
+        "description": "as they are without the parentheses",
+        "expr": "orders.lines#$i.{'order': %.id, 'n': $i}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": [
+            {
+                "order": 1,
+                "n": 0
+            },
+            {
+                "order": 1,
+                "n": 1
+            },
+            {
+                "order": 2,
+                "n": 0
+            }
+        ]
+    }
+]

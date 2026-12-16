@@ -1,0 +1,70 @@
+[
+    {
+        "description": "items whose sort key is undefined go last in ascending order, in their input order",
+        "expr": "items^(v).n",
+        "data": {
+            "items": [
+                {
+                    "n": "b",
+                    "v": 2
+                },
+                {
+                    "n": "x"
+                },
+                {
+                    "n": "a",
+                    "v": 1
+                },
+                {
+                    "n": "y"
+                },
+                {
+                    "n": "c",
+                    "v": 3
+                }
+            ]
+        },
+        "bindings": {},
+        "result": [
+            "a",
+            "b",
+            "c",
+            "x",
+            "y"
+        ]
+    },
+    {
+        "description": "and in descending order",
+        "expr": "items^(>v).n",
+        "data": {
+            "items": [
+                {
+                    "n": "b",
+                    "v": 2
+                },
+                {
+                    "n": "x"
+                },
+                {
+                    "n": "a",
+                    "v": 1
+                },
+                {
+                    "n": "y"
+                },
+                {
+                    "n": "c",
+                    "v": 3
+                }
+            ]
+        },
+        "bindings": {},
+        "result": [
+            "c",
+            "b",
+            "a",
+            "x",
+            "y"
+        ]
+    }
+]

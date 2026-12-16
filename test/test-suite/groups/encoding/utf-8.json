@@ -1,0 +1,135 @@
+[
+    {
+        "expr": "$base64encode('é')",
+        "dataset": null,
+        "bindings": {},
+        "result": "w6k="
+    },
+    {
+        "expr": "$base64encode('Müller')",
+        "dataset": null,
+        "bindings": {},
+        "result": "TcO8bGxlcg=="
+    },
+    {
+        "expr": "$base64encode('€')",
+        "dataset": null,
+        "bindings": {},
+        "result": "4oKs"
+    },
+    {
+        "expr": "$base64encode('チーズ')",
+        "dataset": null,
+        "bindings": {},
+        "result": "44OB44O844K6"
+    },
+    {
+        "expr": "$base64encode('😀')",
+        "dataset": null,
+        "bindings": {},
+        "result": "8J+YgA=="
+    },
+    {
+        "expr": "$base64encode('???')",
+        "dataset": null,
+        "bindings": {},
+        "result": "Pz8/"
+    },
+    {
+        "expr": "$base64encode('')",
+        "dataset": null,
+        "bindings": {},
+        "result": ""
+    },
+    {
+        "expr": "$base64encode('\\u0800')",
+        "dataset": null,
+        "bindings": {},
+        "result": "4KCA"
+    },
+    {
+        "expr": "$base64encode('\\ud800\\udc00')",
+        "dataset": null,
+        "bindings": {},
+        "result": "8JCAgA=="
+    },
+    {
+        "expr": "$base64encode('\\ud8c0\\udc00')",
+        "dataset": null,
+        "bindings": {},
+        "result": "8YCAgA=="
+    },
+    {
+        "expr": "$base64encode('\\udbff\\udfff')",
+        "dataset": null,
+        "bindings": {},
+        "result": "9I+/vw=="
+    },
+    {
+        "expr": "$base64decode('44OB44O844K6')",
+        "dataset": null,
+        "bindings": {},
+        "result": "チーズ"
+    },
+    {
+        "expr": "$base64decode('w6k=')",
+        "dataset": null,
+        "bindings": {},
+        "result": "é"
+    },
+    {
+        "expr": "$base64decode('8J+YgA==')",
+        "dataset": null,
+        "bindings": {},
+        "result": "😀"
+    },
+    {
+        "expr": "$base64decode('Pz8/')",
+        "dataset": null,
+        "bindings": {},
+        "result": "???"
+    },
+    {
+        "expr": "$base64decode('')",
+        "dataset": null,
+        "bindings": {},
+        "result": ""
+    },
+    {
+        "expr": "$base64decode('4KCA') = '\\u0800'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "$base64decode('8JCAgA==') = '\\ud800\\udc00'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "$base64decode('8YCAgA==') = '\\ud8c0\\udc00'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "$base64decode('9I+/vw==') = '\\udbff\\udfff'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "$base64decode($base64encode('Grüße, 世界 😀'))",
+        "dataset": null,
+        "bindings": {},
+        "result": "Grüße, 世界 😀"
+    },
+    {
+        "description": "a byte order mark at the start is kept, as a character of the text",
+        "expr": "$base64decode('77u/aGk=') = '\\uFEFFhi'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    }
+]

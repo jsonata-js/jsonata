@@ -1,0 +1,30 @@
+[
+    {
+        "description": "a match object needs its next function",
+        "expr": "$split('abc', function($s) { {'match': 'b', 'start': 1, 'end': 2, 'groups': []} })",
+        "dataset": null,
+        "bindings": {},
+        "code": "T1010"
+    },
+    {
+        "description": "a match object needs all of its fields",
+        "expr": "$match('abc', function($s) { {'start': 1} })",
+        "dataset": null,
+        "bindings": {},
+        "code": "T1010"
+    },
+    {
+        "description": "a matcher that returns null is in error",
+        "expr": "$contains('abc', function($s) { null })",
+        "dataset": null,
+        "bindings": {},
+        "code": "T1010"
+    },
+    {
+        "description": "a matcher that returns undefined found no match",
+        "expr": "$contains('abc', function($s) { undefined })",
+        "dataset": null,
+        "bindings": {},
+        "result": false
+    }
+]

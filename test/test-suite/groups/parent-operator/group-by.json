@@ -1,0 +1,557 @@
+[
+    {
+        "description": "the parent of the items of a group, in its value",
+        "expr": "orders.lines{sku: %.id}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": [
+                1,
+                2
+            ],
+            "b": 1,
+            "c": 2
+        }
+    },
+    {
+        "description": "and in its key",
+        "expr": "orders.lines{$string(%.id): sku}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "1": [
+                "a",
+                "b"
+            ],
+            "2": [
+                "c",
+                "a"
+            ]
+        }
+    },
+    {
+        "description": "and when a parent reference in the key makes the path bind its tuples",
+        "expr": "orders.lines{sku: %.id, 'all': qty}",
+        "data": {
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "d",
+                            "qty": 7
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": 1,
+            "all": [
+                2,
+                1,
+                5,
+                7
+            ],
+            "b": 1,
+            "c": 2,
+            "d": 2
+        }
+    },
+    {
+        "description": "and their grandparents, one for each item",
+        "expr": "orders.lines{sku: %.%.id}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": [
+                "shop",
+                "shop"
+            ],
+            "b": "shop",
+            "c": "shop"
+        }
+    },
+    {
+        "description": "one parent for each item of the group",
+        "expr": "orders.lines{sku: $count(%)}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": 2,
+            "b": 1,
+            "c": 1
+        }
+    },
+    {
+        "description": "after a filter",
+        "expr": "orders.lines[qty > 1]{sku: %.id}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": 1,
+            "c": 2
+        }
+    },
+    {
+        "description": "after an order-by",
+        "expr": "orders.lines^(sku){sku: %.id}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": [
+                1,
+                2
+            ],
+            "b": 1,
+            "c": 2
+        }
+    },
+    {
+        "description": "with a positional variable binding",
+        "expr": "orders.lines#$i{sku: %.id & '/' & $string($i)}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": "[1,2]/[0,1]",
+            "b": "1/1",
+            "c": "2/0"
+        }
+    },
+    {
+        "description": "with a context variable binding, as a predicate after it has",
+        "expr": "orders.lines@$l{$l.sku: %.id}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": [
+                1,
+                2
+            ],
+            "b": 1,
+            "c": 2
+        }
+    },
+    {
+        "description": "after a path in parentheses",
+        "expr": "(orders.lines){sku: %.id}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "a": [
+                1,
+                2
+            ],
+            "b": 1,
+            "c": 2
+        }
+    },
+    {
+        "description": "a group-by in a step in parentheses",
+        "expr": "orders.(lines{sku: %.id})",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "result": [
+            {
+                "a": 1,
+                "b": 1
+            },
+            {
+                "c": 2,
+                "a": 2
+            }
+        ]
+    },
+    {
+        "description": "the parent of an expression that is not a path cannot be derived",
+        "expr": "$x{'a': %}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "code": "S0217"
+    },
+    {
+        "description": "such as an array constructor",
+        "expr": "[1, 2]{'a': %}",
+        "data": {
+            "id": "shop",
+            "orders": [
+                {
+                    "id": 1,
+                    "lines": [
+                        {
+                            "sku": "a",
+                            "qty": 2
+                        },
+                        {
+                            "sku": "b",
+                            "qty": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 2,
+                    "lines": [
+                        {
+                            "sku": "c",
+                            "qty": 5
+                        },
+                        {
+                            "sku": "a",
+                            "qty": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        "bindings": {},
+        "code": "S0217"
+    }
+]

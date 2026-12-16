@@ -1,0 +1,38 @@
+[
+    {
+        "expr": "$split('𝄞💩a', '')",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "𝄞",
+            "💩",
+            "a"
+        ]
+    },
+    {
+        "expr": "$split('😀a', '', 1)",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "😀"
+        ]
+    },
+    {
+        "expr": "$count($split('😂😁😀', '')) = $length('😂😁😀')",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "$split('😂😁😀', '')[1] = $substring('😂😁😀', 1, 1)",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "$join($split('a😀b', ''), '-')",
+        "dataset": null,
+        "bindings": {},
+        "result": "a-😀-b"
+    }
+]

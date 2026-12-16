@@ -1,0 +1,50 @@
+[
+    {
+        "expr": "orders@$o",
+        "data": {"orders": [{"id": "o1", "customer": "c2", "total": 10}, {"id": "o2", "customer": "c1", "total": 5}]},
+        "bindings": {},
+        "result": [{"id": "o1", "customer": "c2", "total": 10}, {"id": "o2", "customer": "c1", "total": 5}]
+    },
+    {
+        "expr": "orders@$o[$o.total > 6]",
+        "data": {"orders": [{"id": "o1", "customer": "c2", "total": 10}, {"id": "o2", "customer": "c1", "total": 5}]},
+        "bindings": {},
+        "result": {"id": "o1", "customer": "c2", "total": 10}
+    },
+    {
+        "expr": "orders@$o^($o.total)",
+        "data": {"orders": [{"id": "o1", "customer": "c2", "total": 10}, {"id": "o2", "customer": "c1", "total": 5}]},
+        "bindings": {},
+        "result": [{"id": "o2", "customer": "c1", "total": 5}, {"id": "o1", "customer": "c2", "total": 10}]
+    },
+    {
+        "expr": "orders@$o#$i[$i = 1]",
+        "data": {"orders": [{"id": "o1", "customer": "c2", "total": 10}, {"id": "o2", "customer": "c1", "total": 5}]},
+        "bindings": {},
+        "result": {"id": "o2", "customer": "c1", "total": 5}
+    },
+    {
+        "expr": "(orders@$o).id",
+        "data": {"orders": [{"id": "o1", "customer": "c2", "total": 10}, {"id": "o2", "customer": "c1", "total": 5}]},
+        "bindings": {},
+        "result": ["o1", "o2"]
+    },
+    {
+        "expr": "orders@$o.customers@$c[$c.id = $o.customer]",
+        "data": {"customers": [{"id": "c1", "name": "Ada"}, {"id": "c2", "name": "Grace"}], "orders": [{"id": "o1", "customer": "c2", "total": 10}, {"id": "o2", "customer": "c1", "total": 5}]},
+        "bindings": {},
+        "result": [{"id": "c2", "name": "Grace"}, {"id": "c1", "name": "Ada"}]
+    },
+    {
+        "expr": "orders@$o.$",
+        "data": {"orders": [{"id": "o1"}, {"id": "o2"}]},
+        "bindings": {},
+        "result": [{"orders": [{"id": "o1"}, {"id": "o2"}]}, {"orders": [{"id": "o1"}, {"id": "o2"}]}]
+    },
+    {
+        "expr": "library.loans@$l.books@$b[$l.isbn=$b.isbn].$b.title",
+        "dataset": "library",
+        "bindings": {},
+        "result": ["Structure and Interpretation of Computer Programs", "Compilers: Principles, Techniques, and Tools", "Structure and Interpretation of Computer Programs"]
+    }
+]

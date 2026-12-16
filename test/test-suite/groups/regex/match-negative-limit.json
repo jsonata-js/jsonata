@@ -1,0 +1,12 @@
+[
+    {
+        "description": "a negative limit is an error",
+        "expr": "$match('a', /a/, -1)",
+        "dataset": null,
+        "bindings": {},
+        "error": {
+            "code": "D3040",
+            "token": "match"
+        }
+    }
+]

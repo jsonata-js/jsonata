@@ -1,0 +1,9 @@
+[
+    {
+        "description": "the sum of an empty array is 0",
+        "expr": "$sum([])",
+        "dataset": null,
+        "bindings": {},
+        "result": 0
+    }
+]

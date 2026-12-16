@@ -1,0 +1,42 @@
+[
+    {
+        "expr": "$sort(['～', '😀'])",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "～",
+            "😀"
+        ]
+    },
+    {
+        "expr": "$sort(['Ａ', '𠀀', 'z'])",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "z",
+            "Ａ",
+            "𠀀"
+        ]
+    },
+    {
+        "expr": "$sort(['😁', '～', 'a', '😀', '\\ue000'])",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "a",
+            "",
+            "～",
+            "😀",
+            "😁"
+        ]
+    },
+    {
+        "expr": "$sort(['😀', '～'], function($a, $b) { $a > $b })",
+        "dataset": null,
+        "bindings": {},
+        "result": [
+            "～",
+            "😀"
+        ]
+    }
+]

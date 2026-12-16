@@ -1,0 +1,38 @@
+[
+    {
+        "description": "a limit that is not an integer is truncated",
+        "expr": "$match('abab', /a/, 1.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": {
+            "match": "a",
+            "index": 0,
+            "groups": []
+        }
+    },
+    {
+        "description": "a limit below 1 gives no matches",
+        "expr": "$count($match('abab', /a/, 0.5))",
+        "dataset": null,
+        "bindings": {},
+        "result": 0
+    },
+    {
+        "description": "a large limit",
+        "expr": "$count($match('aaa', /a/, 4294967297))",
+        "dataset": null,
+        "bindings": {},
+        "result": 3
+    },
+    {
+        "description": "a zero-length match after the limit is not an error",
+        "expr": "$match('abc', /x*/, 1)",
+        "dataset": null,
+        "bindings": {},
+        "result": {
+            "match": "",
+            "index": 0,
+            "groups": []
+        }
+    }
+]

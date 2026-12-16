@@ -168,6 +168,12 @@ For example, `Phone^(type)@$p`.
 
 The [parent operator](path-operators#-parent) `%` can only be used in a path that has navigated down through the parent it refers to. For example, `%`.
 
+### S0219
+
+`The symbol {{token}} cannot follow a grouping expression in a step`
+
+A group-by must be the last part of a step, so it can't be followed by a [positional variable binding](path-operators#-positional-variable-binding) `#`, a [context variable binding](path-operators#-context-variable-binding) `@` or an [order-by](path-operators#---order-by) `^(...)`. To bind or sort the grouped object, put the step in parentheses, e.g. `([1, 2, 3]{"n": $})#$i`. For example, `[1, 2, 3]{"n": $}#$i`.
+
 ### S0301
 
 `Empty regular expressions are not allowed`
@@ -212,7 +218,7 @@ An argument has a type that the function's [signature](programming#function-sign
 
 `Context value is not a compatible type with argument {{index}} of function {{token}}`
 
-The function was called without the argument, so it took the context value instead, and the context value has a type that the argument doesn't allow. For example, `[5].$uppercase()`.
+The function was called without the argument, so it took the context value instead, and the context value has a type that the argument doesn't allow. It is also raised when an argument has the wrong type, if the arguments would fit the function's signature with the context value in front of them: `5` can't be the separator of `$split("a", 5)`, but `"a"` and `5` can be the separator and the limit, so the call takes the context value as the string. For example, `[5].$uppercase()`.
 
 ### T0412
 
@@ -390,7 +396,7 @@ An object constructor tried to set one of the keys that JSONata uses to mark fun
 
 `The location in a transform expression can only match objects in the copy that is being transformed`
 
-A transform's location matched an object that isn't part of the copy being transformed, such as the value of a variable. For example, `($o := {"b": {}}; {"a": $o} ~> |$o.b|{"c": 1}|)`.
+A transform's location matched an object that isn't part of the copy being transformed, such as the value of a variable, or a value that isn't an object, such as a string, when the update sets a property on it. For example, `($o := {"b": {}}; {"a": $o} ~> |$o.b|{"c": 1}|)`.
 
 ### D2005
 

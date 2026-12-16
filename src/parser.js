@@ -1140,6 +1140,37 @@ const parser = (() => {
             return part;
         };
 
+        // resolve a parent reference against the steps of a path, starting with the step at index and working back
+        var resolveSlot = function(path, slot, index) {
+            while (slot.level > 0) {
+                if (index < 0) {
+                    if(typeof path.seekingParent === 'undefined') {
+                        path.seekingParent = [slot];
+                    } else {
+                        path.seekingParent.push(slot);
+                    }
+                    break;
+                }
+                // try previous step
+                var step = path.steps[index--];
+                // multiple contiguous steps that bind the focus should be skipped
+                while(index >= 0 && step.focus && path.steps[index].focus) {
+                    step = path.steps[index--];
+                }
+                slot = seekParent(step, slot);
+            }
+        };
+
+        // resolve a parent reference of an expression that applies to the items of node, such as a group-by
+        var resolveFromItems = function(node, slot) {
+            if (node.type === 'path') {
+                var last = node.steps.length - 1;
+                resolveSlot(node, slot, node.steps[last].type === 'sort' ? last - 1 : last);
+            } else {
+                seekParent(node, slot);
+            }
+        };
+
         var resolveAncestry = function(path) {
             var index = path.steps.length - 1;
             var laststep = path.steps[index];
@@ -1148,25 +1179,7 @@ const parser = (() => {
                 slots.push(laststep.slot);
             }
             for(var is = 0; is < slots.length; is++) {
-                var slot = slots[is];
-                index = path.steps.length - 2;
-                while (slot.level > 0) {
-                    if (index < 0) {
-                        if(typeof path.seekingParent === 'undefined') {
-                            path.seekingParent = [slot];
-                        } else {
-                            path.seekingParent.push(slot);
-                        }
-                        break;
-                    }
-                    // try previous step
-                    var step = path.steps[index--];
-                    // multiple contiguous steps that bind the focus should be skipped
-                    while(index >= 0 && step.focus && path.steps[index].focus) {
-                        step = path.steps[index--];
-                    }
-                    slot = seekParent(step, slot);
-                }
+                resolveSlot(path, slots[is], path.steps.length - 2);
             }
         };
 
@@ -1255,7 +1268,7 @@ const parser = (() => {
                                 step = result.steps[result.steps.length - 1];
                                 type = 'stages';
                             }
-                            if (typeof step.group !== 'undefined') {
+                            if (typeof step.group !== 'undefined' || typeof result.group !== 'undefined') {
                                 throw {
                                     code: "S0209",
                                     stack: (new Error()).stack,
@@ -1297,6 +1310,15 @@ const parser = (() => {
                                 }),
                                 position: expr.position
                             };
+                            var groupSlots = {};
+                            result.group.lhs.forEach(function (pair) {
+                                pair.forEach(function (part) {
+                                    pushAncestry(groupSlots, part);
+                                });
+                            });
+                            (groupSlots.seekingParent || []).forEach(function (slot) {
+                                resolveFromItems(result, slot);
+                            });
                             break;
                         case '^':
                             // order-by
@@ -1305,6 +1327,14 @@ const parser = (() => {
                             result = processAST(expr.lhs);
                             if (result.type !== 'path') {
                                 result = {type: 'path', steps: [result]};
+                            }
+                            if (typeof result.group !== 'undefined' || typeof result.steps[result.steps.length - 1].group !== 'undefined') {
+                                throw {
+                                    code: "S0219",
+                                    stack: (new Error()).stack,
+                                    position: expr.position,
+                                    token: expr.value
+                                };
                             }
                             var sortStep = {type: 'sort', position: expr.position};
                             sortStep.terms = expr.rhs.map(function (terms) {
@@ -1329,6 +1359,8 @@ const parser = (() => {
                             step = result;
                             if (result.type === 'path') {
                                 step = result.steps[result.steps.length - 1];
+                            } else {
+                                result = {type: 'path', steps: [result]};
                             }
                             // throw error if there are any predicates defined at this point
                             // at this point the only type of stages can be predicates
@@ -1345,6 +1377,14 @@ const parser = (() => {
                                     code: "S0216",
                                     stack: (new Error()).stack,
                                     position: expr.position
+                                };
+                            }
+                            if (typeof step.group !== 'undefined' || typeof result.group !== 'undefined') {
+                                throw {
+                                    code: "S0219",
+                                    stack: (new Error()).stack,
+                                    position: expr.position,
+                                    token: expr.value
                                 };
                             }
                             if(expr.keepArray) {
@@ -1364,6 +1404,14 @@ const parser = (() => {
                                     step.stages = step.predicate;
                                     delete step.predicate;
                                 }
+                            }
+                            if (typeof step.group !== 'undefined' || typeof result.group !== 'undefined') {
+                                throw {
+                                    code: "S0219",
+                                    stack: (new Error()).stack,
+                                    position: expr.position,
+                                    token: expr.value
+                                };
                             }
                             if (typeof step.stages === 'undefined') {
                                 step.index = expr.rhs.value;
@@ -1462,8 +1510,17 @@ const parser = (() => {
                     result = {type: expr.type, position: expr.position};
                     result.pattern = processAST(expr.pattern);
                     result.update = processAST(expr.update);
+                    var updateSlots = {};
+                    pushAncestry(updateSlots, result.update);
                     if (typeof expr.delete !== 'undefined') {
                         result.delete = processAST(expr.delete);
+                        pushAncestry(updateSlots, result.delete);
+                    }
+                    if (typeof updateSlots.seekingParent !== 'undefined') {
+                        updateSlots.seekingParent.forEach(function (slot) {
+                            resolveFromItems(result.pattern, slot);
+                        });
+                        result.pattern.tuple = true;
                     }
                     break;
                 case 'block':

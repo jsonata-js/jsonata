@@ -1,0 +1,405 @@
+[
+    {
+        "description": "a predicate after the group-by of a path is an error",
+        "expr": "Phone{type: number}[0]",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "code": "S0209"
+    },
+    {
+        "description": "whatever the predicate is",
+        "expr": "Phone{type: number}[type]",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "code": "S0209"
+    },
+    {
+        "description": "and after the group-by of a path of more than one step",
+        "expr": "a.b{'k': $}[0]",
+        "data": {
+            "a": {
+                "b": 1
+            }
+        },
+        "bindings": {},
+        "code": "S0209"
+    },
+    {
+        "description": "a positional variable binding after a group-by is an error",
+        "expr": "Phone{type: number}#$i",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "code": "S0219",
+        "token": "#"
+    },
+    {
+        "description": "even if the group-by uses the variable",
+        "expr": "Phone{type: $i}#$i",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "code": "S0219",
+        "token": "#"
+    },
+    {
+        "description": "a context variable binding after a group-by is an error",
+        "expr": "Phone{type: number}@$p",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "code": "S0219",
+        "token": "@"
+    },
+    {
+        "description": "an order-by after a group-by is an error",
+        "expr": "Phone{type: number}^(number)",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "code": "S0219",
+        "token": "^"
+    },
+    {
+        "description": "and these are errors after the group-by of an expression that is not a path",
+        "expr": "[1, 2]{'a': $}#$i",
+        "data": null,
+        "bindings": {},
+        "code": "S0219",
+        "token": "#"
+    },
+    {
+        "description": "such as an order-by",
+        "expr": "[3, 1, 2]{'a': $}^($)",
+        "data": null,
+        "bindings": {},
+        "code": "S0219",
+        "token": "^"
+    },
+    {
+        "description": "or of the last step of a path",
+        "expr": "Phone.$string(type){'k': 1}#$i",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "code": "S0219",
+        "token": "#"
+    },
+    {
+        "description": "a predicate can filter the grouped object when the path is in parentheses",
+        "expr": "(Phone{type: number})[0]",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "home": "1",
+            "office": [
+                "2",
+                "3"
+            ]
+        }
+    },
+    {
+        "description": "and a variable binding can follow it",
+        "expr": "(Phone{type: number})#$i",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "home": "1",
+            "office": [
+                "2",
+                "3"
+            ]
+        }
+    },
+    {
+        "description": "a predicate can follow the next step",
+        "expr": "Phone{type: number}.office[0]",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "result": "2"
+    },
+    {
+        "description": "empty brackets can follow a group-by",
+        "expr": "Phone{type: number}[]",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "home": "1",
+            "office": [
+                "2",
+                "3"
+            ]
+        }
+    },
+    {
+        "description": "a predicate can come before the group-by",
+        "expr": "Phone[type = 'office']{type: number}",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "office": [
+                "2",
+                "3"
+            ]
+        }
+    },
+    {
+        "description": "and so can a positional variable binding",
+        "expr": "Phone#$i{type: $i}",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "home": 0,
+            "office": [
+                1,
+                2
+            ]
+        }
+    },
+    {
+        "description": "a context variable binding",
+        "expr": "Phone@$p{$p.type: $p.number}",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "home": "1",
+            "office": [
+                "2",
+                "3"
+            ]
+        }
+    },
+    {
+        "description": "and an order-by",
+        "expr": "Phone^(>number){type: number}",
+        "data": {
+            "Phone": [
+                {
+                    "type": "home",
+                    "number": "1"
+                },
+                {
+                    "type": "office",
+                    "number": "2"
+                },
+                {
+                    "type": "office",
+                    "number": "3"
+                }
+            ]
+        },
+        "bindings": {},
+        "result": {
+            "home": "1",
+            "office": [
+                "3",
+                "2"
+            ]
+        }
+    }
+]

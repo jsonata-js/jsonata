@@ -1,0 +1,133 @@
+[
+    {
+        "expr": "Account.Order#$o.Product[0].SKU",
+        "dataset": "dataset5",
+        "bindings": {},
+        "result": [
+            "0406654608",
+            "040657863"
+        ]
+    },
+    {
+        "expr": "Account#$a.Order.Product[0].SKU",
+        "dataset": "dataset5",
+        "bindings": {},
+        "result": [
+            "0406654608",
+            "040657863"
+        ]
+    },
+    {
+        "expr": "Account.Order.Product#$i[-1].SKU",
+        "dataset": "dataset5",
+        "bindings": {},
+        "result": [
+            "0406634348",
+            "0406654603"
+        ]
+    },
+    {
+        "expr": "Account.Order@$o.$o.Product[0].SKU",
+        "dataset": "dataset5",
+        "bindings": {},
+        "result": [
+            "0406654608",
+            "040657863"
+        ]
+    },
+    {
+        "expr": "Account.Order.Product[0].{'sku': SKU, 'order': %.OrderID}",
+        "dataset": "dataset5",
+        "bindings": {},
+        "result": [
+            {
+                "sku": "0406654608",
+                "order": "order103"
+            },
+            {
+                "sku": "040657863",
+                "order": "order104"
+            }
+        ]
+    },
+    {
+        "expr": "Account.Order.Product[true]#$i.$i",
+        "dataset": "dataset5",
+        "bindings": {},
+        "result": [
+            0,
+            1,
+            0,
+            1
+        ]
+    },
+    {
+        "expr": "Account.Order.Product[Price > 30]#$i.$i",
+        "dataset": "dataset5",
+        "bindings": {},
+        "result": [
+            0,
+            0,
+            1
+        ]
+    },
+    {
+        "expr": "Account.Order.Product[Price > 30]#$i[$i = 0].SKU",
+        "dataset": "dataset5",
+        "bindings": {},
+        "result": [
+            "0406654608",
+            "040657863"
+        ]
+    },
+    {
+        "expr": "Account.Order#$o.Product^(Price)[0].SKU",
+        "dataset": "dataset5",
+        "bindings": {},
+        "result": "0406634348"
+    },
+    {
+        "expr": "Account.Order.Product^(Price)[Price > 30]#$i.$i",
+        "dataset": "dataset5",
+        "bindings": {},
+        "result": [
+            0,
+            1,
+            2
+        ]
+    },
+    {
+        "expr": "(Account.Order#$o.Product)[0].SKU",
+        "dataset": "dataset5",
+        "bindings": {},
+        "result": "0406654608"
+    },
+    {
+        "expr": "library.loans@$l.books@$b[$l.isbn=$b.isbn][0].{'title': $b.title, 'customer': $l.customer}",
+        "dataset": "library",
+        "bindings": {},
+        "result": [
+            {
+                "title": "Structure and Interpretation of Computer Programs",
+                "customer": "10001"
+            },
+            {
+                "title": "Compilers: Principles, Techniques, and Tools",
+                "customer": "10003"
+            },
+            {
+                "title": "Structure and Interpretation of Computer Programs",
+                "customer": "10003"
+            }
+        ]
+    },
+    {
+        "expr": "(library.loans@$l.books@$b[$l.isbn=$b.isbn].{'title': $b.title, 'customer': $l.customer})[1]",
+        "dataset": "library",
+        "bindings": {},
+        "result": {
+            "title": "Compilers: Principles, Techniques, and Tools",
+            "customer": "10003"
+        }
+    }
+]

@@ -1,0 +1,18 @@
+[
+    {
+        "description": "$sift needs its function",
+        "expr": "$sift({'a': 1})",
+        "dataset": null,
+        "bindings": {},
+        "code": "T0410"
+    },
+    {
+        "description": "the object can be the context value",
+        "expr": "{'a': 1, 'b': 2}.$sift(function($v) { $v > 1 })",
+        "dataset": null,
+        "bindings": {},
+        "result": {
+            "b": 2
+        }
+    }
+]
