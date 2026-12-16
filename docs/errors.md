@@ -204,7 +204,7 @@ For example, `λ($x)<(sa<n>)>{ $x }`.
 
 `Attempted to evaluate an expression containing syntax error(s)`
 
-_JavaScript library._ An expression that was compiled with the `recover` option, and has syntax errors, was evaluated. For example, `1 +` compiled with `jsonata("1 +", {recover: true})`.
+_JavaScript library._ An expression with syntax errors was evaluated. An expression with a syntax error can't normally be compiled, so this happens only when a tool, such as an editor, has compiled one anyway, to report all of its errors at once.
 
 ## Type errors
 
@@ -334,7 +334,7 @@ For example, `{"a": 1} ~> |$|{}, 5|`.
 
 `The transform expression clones the input object using the $clone() function.  This has been overridden in the current scope by a non-function.`
 
-_JavaScript library._ A transform copies its input with a built-in function named `clone`. The host has replaced it, with `expression.assign()` or the evaluation bindings, by a value that isn't a function. For example, `{"a": 1} ~> |$|{"b": 2}|` after `expression.assign("clone", 5)`.
+_JavaScript library._ A transform copies its input with a built-in function, which the host has replaced, with `expression.assign()` or the evaluation bindings, by a value that isn't a function.
 
 ## Dynamic errors
 
