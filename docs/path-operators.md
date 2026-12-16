@@ -51,7 +51,7 @@ A predicate applies to the step it follows, separately for each of the step's co
 
 Predicates can be chained, and each one filters the result of the one before.  If a predicate evaluates to the same number for every item, such as `[1]` or `[$i]`, its result is the item at that position itself, so if that item is an array, the next predicate filters the items of that array.  Otherwise, its result is the sequence of the items it selected, and the next predicate filters that sequence.  The last two examples below show the difference.
 
-Empty square brackets `[]` don't filter anything; they make the path return an array even when it matches a single value.  See [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence).
+Empty square brackets `[]` don't filter anything; they make the path return an array even when it matches a single value.  See [Always returning an array](simple#always-returning-an-array).
 
 It is an error if a predicate directly follows a [group-by](#---reduce) ([S0209](errors#s0209)).
 
@@ -140,7 +140,7 @@ __Examples__
 ## `*` (Wildcard)
 
 This wildcard selects the values of all the properties of the context object.  It can be used in a path expression in place of a property name, but it cannot be combined with other characters like a glob pattern.  The order of these values in the result isn't defined.
-See [Wildcards](predicate#wildcards) for examples.
+See [Wildcards](simple#wildcards) for examples.
 
 A property whose value is an array contributes the items of the array, not the array itself.  If the context value has no properties, such as a string, a number or a function, nothing is selected.  If the input document is an array, `*` at the start of a path selects the items of that array.
 
@@ -153,7 +153,7 @@ __Examples__
 ## `**` (Descendants)
 
 This wildcard recursively selects the values of all the properties of the context object, and the properties of any objects contained within these values as it descends the hierarchy.
-See [Navigate arbitrary depths](predicate#navigate-arbitrary-depths).
+See [Descendants](simple#descendants).
 
 The context value itself is selected too, so `**.Postcode` finds a `Postcode` property of the context object as well as those further down.  Arrays aren't selected themselves, but the items in them are, at any depth.  The items of an array are selected in order, but as for `*`, the order of the values of an object's properties isn't defined.  If the context is undefined, nothing is selected.
 
@@ -240,7 +240,7 @@ This performs an 'inner join' between objects in the loans array and objects in 
 - `Email@$e.Phone[type=$e.type].number` => `"0203 544 1234"`
 - `Phone@$p.Email@$e[$p.type=$e.type].{'number': $p.number, 'email': $e.address}` => `{ "number": "0203 544 1234", "email": [ "freddy@my-social.com", "frederic.smith@very-serious.com" ] }`
 
-[Block expressions](composition#parenthesized-expressions-and-blocks) can be used to widen the scope of the data cross-referencing as shown in this example:
+[Parentheses around a path](expressions#grouping) can be used to widen the scope of the data cross-referencing as shown in this example:
 
 ```
 (library.loans)@$l.(catalog.books)@$b[$l.isbn=$b.isbn].{

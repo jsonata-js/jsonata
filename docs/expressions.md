@@ -1,80 +1,73 @@
 ---
 id: expressions
-title: Manipulating data with functions and expressions
-sidebar_label: Functions and Expressions
+title: Expressions
+sidebar_label: Expressions
 ---
+
+In JSONata, everything is an _expression_. An expression comprises _values_, _functions_ and _operators_ and, when _evaluated_, produces a resulting value.  Functions and operators are applied to values which themselves can be the results of evaluating sub-expressions. In that way, the language is fully _composable_ to any level of complexity.
+
+This page starts with the simplest expressions, and the operators and functions that combine and change values, and then describes how expressions are composed into larger ones. The Operators section and the Function Library describe each operator and function in full.
+
+The examples use the sample document in [Navigating JSON Objects](simple#navigating-json-objects), and those that refer to `Account` use the [Invoice sample](simple#invoice-sample).
+
+## Kinds of expression
+
+The simplest expressions are:
+
+- a [path](simple), which selects values from the input, such as `Address.City`;
+- a [literal](syntax#literals), which is a value written in the expression, such as `'Winchester'` or `42`;
+- a [variable](variables), such as `$total`.
+
+Larger expressions are built from them with:
+
+- operators, such as `+` and `&`, which the next sections describe;
+- [function calls](#functions), such as `$uppercase(Surname)`;
+- [array and object constructors](construction), which build new arrays and objects;
+- [conditions](conditional-logic), which choose between two expressions;
+- [blocks](#blocks), which evaluate several expressions in turn.
 
 ## String expressions
 
-Path expressions that point to a string value will return that value.
+A path that selects a string gives that string, and a string literal is written in double or single quotes (see [Strings](syntax#strings)).
 
-String literals can also be created by enclosing the
-sequence of characters in quotes. Either double quotes `"` or single quotes `'` can be used, provided the same quote type is 
-used for the start and end of the string literal.  Single quote characters may be included within a double quoted string and
-_vice versa_ without escaping.  Characters within the string literal may be escaped using the same format
-as [JSON strings](https://tools.ietf.org/html/rfc7159#section-7).
-
-Strings can be combined using the [concatenation operator](other-operators#-concatenation) `&`. This is an infix operator and will join the two strings
-returned by the expressions either side of it.  Unlike the arithmetic operators, it casts its operands to strings if
-necessary, using the rules of the [`$string()`](string-functions#string) function.
+The [concatenation operator](other-operators#-concatenation) `&` joins two strings. Unlike the arithmetic operators, it casts its operands to strings if necessary, using the rules of the [`$string()`](string-functions#string) function. [Template strings](other-operators#-template-string), such as `«{FirstName} {Surname}»`, do the same job with less punctuation.
 
 __Examples__
 
-- Concatenate `FirstName` followed by space followed by `Surname`
-  <div class="jsonata-ex">
-    <div>FirstName & ' ' & Surname</div>
-    <div>"Fred Smith"</div>
-  </div>
+- `FirstName & ' ' & Surname` => `"Fred Smith"`
+- `Address.(Street & ', ' & City)` => `"Hursley Park, Winchester"`, with [parentheses](#a-step-in-parentheses) so that both fields are those of `Address`
+- `5&0&true` => `"50true"`
+- `$uppercase(Surname)` => `"SMITH"`
+- `$join(Phone[type='office'].number, ', ')` => `"01962 001234, 01962 001235"`
 
-- Concatenates the `Street` and `City` from the `Address` object with a comma separator. Note the use of [parentheses](composition#parenthesized-expressions-and-blocks)
-  <div class="jsonata-ex">
-    <div>Address.(Street & ', ' & City)</div>
-    <div>"Hursley Park, Winchester"</div>
-  </div>
-
-- Casts the operands to strings, if necessary
-  <div class="jsonata-ex">
-    <div>5&0&true</div>
-    <div>"50true"</div>
-  </div>
-
-See also [template strings](other-operators#-template-string), e.g. `«{FirstName} {Surname}»`, which do the same job with less punctuation.
-
+The [String functions](string-functions) change the case of strings, extract parts of them, search, replace and split them, and more.
 
 ## Numeric expressions
 
-Path expressions that point to a number value will return that value.  
+A path that selects a number gives that number, and a number literal is written as in JSON (see [Numbers](syntax#numbers)). Numbers are combined with the [numeric operators](numeric-operators):
 
-Numeric literals can also be created using the same syntax as [JSON numbers](https://tools.ietf.org/html/rfc7159#section-6).
-
-Numbers can be combined using the usual mathematical operators to produce a resulting number (see [Numeric Operators](numeric-operators)).  Supported operators:
 - `+` addition
 - `-` subtraction
 - `*` multiplication
 - `/` division
 - `%` remainder (modulo)
 
+Each operand must be a single number. If an operand is undefined, so is the result; if it isn't a number, or is several numbers, it is an error ([T2001](errors#t2001) or [T2002](errors#t2002)). To do arithmetic on each of several values, put it in a [step of the path](#a-step-in-parentheses); to combine several numbers into one, use an aggregation function such as `$sum()`.
+
 __Examples__
 
-Consider the following JSON document:
-```
-{
-  "Numbers": [1, 2.4, 3.5, 10, 20.9, 30]
-}
-```
+- `Age + 1` => `29`
+- `Age % 10` => `8`
+- `$round(Age / 3, 2)` => `9.33`
+- `Account.Order.Product.(Price * Quantity)` => `[68.9, 21.67, 137.8, 107.99]`
+- `$sum(Account.Order.Product.(Price * Quantity))` => `336.36`
+- `$max(Account.Order.Product.Price)` => `107.99`
 
-| Expression | Output | Comments
-| ---------- | ------ |----|
-| `Numbers[0] + Numbers[1]` | 3.4 |Addition|
-| `Numbers[0] - Numbers[4]` | -19.9 | Subtraction |
-| `Numbers[0] * Numbers[5]` | 30 |Multiplication|
-| `Numbers[0] / Numbers[4]` | 0.04784688995215 |Division|
-| `Numbers[2] % Numbers[5]` | 3.5 |Modulo operator|
-
+The [Numeric functions](numeric-functions) round, format and parse numbers, and the [Aggregation functions](aggregation-functions) combine several numbers into one.
 
 ## Comparison expressions
 
-Often used in predicates, for comparison of two values.  Returns Boolean `true` or `false`, except that `<`, `<=`, `>` and `>=` return [undefined](simple#undefined) if either operand is undefined, e.g. a path that matches nothing (see [Comparison Operators](comparison-operators)). Supported operators:
+The [comparison operators](comparison-operators) compare two values, and are often used in [predicates](predicate#predicates):
 
 - `=` equals
 - `!=` not equals
@@ -84,34 +77,111 @@ Often used in predicates, for comparison of two values.  Returns Boolean `true` 
 - `>=` greater than or equal
 - `in` value is contained in an array
 
+They give `true` or `false`, except that `<`, `<=`, `>` and `>=` give [undefined](simple#undefined) if either operand is undefined, such as a path that matches nothing; `=`, `!=` and `in` give `false` then.
 
 __Examples__
 
-These examples use the `Numbers` document above, except the `in` example, which uses the [sample JSON document](simple#navigating-json-objects).
-
-| Expression | Output | Comments
-| ---------- | ------ |----|
-| `Numbers[0] = Numbers[5]` | false |Equality |
-| `Numbers[0] != Numbers[4]` | true | Inequality |
-| `Numbers[1] < Numbers[5]` | true |Less than|
-| `Numbers[1] <= Numbers[5]` | true |Less than or equal|
-| `Numbers[2] > Numbers[4]` | false |Greater than|
-| `Numbers[2] >= Numbers[4]` | false |Greater than or equal|
-| `"01962 001234" in Phone.number` | true | Value is contained in|
+- `Age > 18` => `true`
+- `Address.City = 'Winchester'` => `true`
+- `Surname < 'Jones'` => `false`
+- `'01962 001234' in Phone.number` => `true`
 
 ## Boolean expressions
 
-Used to combine Boolean results, often to support more sophisticated predicate expressions. An operand that isn't a Boolean is cast to one using the rules of the [`$boolean()`](boolean-functions#boolean) function (see [Boolean Operators](boolean-operators)). Supported operators:
-
-- `and`
-- `or`
-
-Note that `not` is supported as a function, [`$not()`](boolean-functions#not), not as an operator.
+The [Boolean operators](boolean-operators) `and` and `or` combine conditions. An operand that isn't a Boolean is cast to one using the rules of the [`$boolean()`](boolean-functions#boolean) function. There is no `not` operator: use the [`$not()`](boolean-functions#not) function.
 
 __Examples__
 
-| Expression | Output | Comments
-| ---------- | ------ |----|
-| `(Numbers[2] != 0) and (Numbers[5] != Numbers[1])` | true |`and` operator |
-| `(Numbers[2] != 0) or (Numbers[5] = Numbers[1])` | true | `or` operator |
+- `Age > 18 and Address.City = 'Winchester'` => `true`
+- `Age < 18 or Address.City = 'Winchester'` => `true`
+- `$not(Age > 65)` => `true`
 
+[Conditional logic](conditional-logic) describes how to choose between two values by a condition.
+
+## Functions
+
+A built-in function is invoked with its arguments in parentheses, as in `$uppercase(Surname)`. A function call can also be a step of a path, and it is then invoked once for each context value of the step. The [chain operator](other-operators#-chain) `~>` passes a value to a function as its first argument, so that a series of functions reads from left to right.
+
+__Examples__
+
+- `Phone.$uppercase(type)` => `["HOME", "OFFICE", "OFFICE", "MOBILE"]`
+- `Surname ~> $uppercase()` => `"SMITH"`
+- `Phone.number ~> $count()` => `4`
+
+The Function Library describes the functions by the type of value that they work on:
+
+- [String functions](string-functions)
+- [Numeric functions](numeric-functions)
+- [Aggregation functions](aggregation-functions)
+- [Boolean functions](boolean-functions)
+- [Array functions](array-functions)
+- [Object functions](object-functions)
+- [Date/time functions](date-time-functions)
+- [Higher-order functions](higher-order-functions), which take functions as arguments
+
+[Functions](programming) describes how to invoke functions in more detail, and how to define functions of your own.
+
+## Composing expressions
+
+Any expression can be an operand of an operator, an argument of a function, an item or a value of a [constructor](construction), or a step of a [path](path-operators#-map), so expressions can be combined to any depth:
+
+- `"Total: " & $formatNumber($sum(Account.Order.Product.(Price * Quantity)), '#,##0.00')` => `"Total: 336.36"`
+
+Parentheses control how the parts of an expression are grouped and evaluated.
+
+## Parenthesized expressions and blocks
+
+Parentheses have three uses: to group an expression, to make an expression a step of a path, and to hold a block of several expressions. Each pair of parentheses is also a [scope](variables#scope): a variable bound inside it can't be used after it.
+
+### Grouping
+
+An expression in parentheses is evaluated first, as one value, so parentheses override the [operator precedence](operator-precedence) rules.
+
+- `(5 + 3) * 4` => `32`
+- `5 + 3 * 4` => `17`
+
+A path in parentheses is one expression too, so an index, a predicate or a step that follows it applies to the whole result of the path, rather than to the values of its last step.
+
+- `Account.Order.Product[0].SKU` => `["0406654608", "040657863"]`, the first product of each order
+- `(Account.Order.Product)[0].SKU` => `"0406654608"`, the first of all the products
+
+### A step in parentheses
+
+An expression in parentheses can be a step of a path. Like any step, it is evaluated once for each context value of the step, with that value as its context, so the field names and `$` inside it refer to that value. The results of all the evaluations are the results of the step (see [Map](path-operators#-map)). This is how the values of several fields of each context value are used together.
+
+- `Account.Order.Product.(Price * Quantity)` => `[68.9, 21.67, 137.8, 107.99]`
+- `$sum(Account.Order.Product.(Price * Quantity))` => `336.36`
+
+Without the parentheses, `Account.Order.Product.Price * Quantity` multiplies the result of the path `Account.Order.Product.Price`, the four prices, by the `Quantity` field of the input, which is an error ([T2001](errors#t2001)), because the left side isn't a single number.
+
+Other expressions can be steps in the same way, without parentheses, such as a [function call](#functions) or an [object constructor](construction#object-constructors).
+
+### Blocks
+
+`(expr1; expr2; expr3)`
+
+A block is two or more expressions in parentheses, separated by semicolons. They are evaluated in order, and the value of the block is the value of the last one. The values of the others are discarded, so they are used to bind variables: a variable bound in a block can be used in the later expressions of the block, and in the blocks and functions inside it, until the block ends (see [Scope](variables#scope)).
+
+- Semicolons separate expressions only inside parentheses, so a block needs parentheses even when it is the whole expression: `$x := 1; $x` is a syntax error ([S0201](errors#s0201)).
+- Empty parentheses, `()`, give undefined.
+
+__Examples__
+
+<div class="jsonata-ex">
+  <div>(
+  $order := Account.Order[1];
+  $total := $sum($order.Product.(Price * Quantity));
+  $order.OrderID & ": " & $total
+)</div>
+  <div>"order104: 245.79"</div>
+</div>
+
+A block in a step of a path is evaluated once for each context value, and binds its variables afresh each time:
+
+<div class="jsonata-ex">
+  <div>Account.Order.(
+  $total := $sum(Product.(Price * Quantity));
+  OrderID & ": " & $total
+)</div>
+  <div>["order103: 90.57", "order104: 245.79"]</div>
+</div>

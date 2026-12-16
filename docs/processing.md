@@ -6,7 +6,7 @@ sidebar_label: Processing Model
 
 ## The JSONata type system
 
-JSONata is a superset of JSON and the JSONata type system is a superset of the JSON data types.  In common with all functional programming languages, the function is also a first-class data type.  The following data types are supported by JSONata:
+JSONata is a superset of JSON and the JSONata type system is a superset of the JSON data types.  The following data types are supported by JSONata:
 
 - string
 - number
@@ -16,7 +16,7 @@ JSONata is a superset of JSON and the JSONata type system is a superset of the J
 - array
 - function
 
-All but the last one are in common with JSON.
+All but the last one are in common with JSON.  A function is a value like any other: it can be bound to a variable, passed to a function as an argument, and returned by a function (see [Functions](programming)).  The built-in functions are values of this type, bound to variables such as `$sum` and `$string`.
 
 ## Sequences
 
@@ -36,7 +36,7 @@ The sequence flattening rules are as follows:
 
 6. If the input document is an array, the whole array is the context of the first step of a path.  A field name applied to an array selects that field from every item in it, at any depth of nesting, so an index or predicate on the first step, as in `ref[0]`, applies to all of the values the step selected.  A path that starts with `$` applies its next step to each item of the array in turn, as in `$.ref[0]`.  See [Top level arrays](simple#top-level-arrays-nested-arrays-and-array-flattening) for these examples.
 
-7. Adding `[]` to a step (see [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence)) marks the step's result sequence so that it is an array even when it contains a single value.  Functions and operators see an array, and the result of the expression is an array.  The mark belongs to the sequence, not to its values, though: when a later step selects the sequence, for example as the value of a field, its values are added to that step's result as for any other sequence (rule 5), so a single value is returned on its own.  An array built by an [array constructor](construction#array-constructors) is not a sequence, and stays an array.
+7. Adding `[]` to a step (see [Always returning an array](simple#always-returning-an-array)) marks the step's result sequence so that it is an array even when it contains a single value.  Functions and operators see an array, and the result of the expression is an array.  The mark belongs to the sequence, not to its values, though: when a later step selects the sequence, for example as the value of a field, its values are added to that step's result as for any other sequence (rule 5), so a single value is returned on its own.  An array built by an [array constructor](construction#array-constructors) is not a sequence, and stays an array.
 
 
 

@@ -4,6 +4,8 @@ title: Embedding and Extending JSONata
 sidebar_label: Embedding and Extending JSONata
 ---
 
+The pages in this section are about the reference implementation of JSONata, the `jsonata` package for JavaScript. The rest of this documentation describes the language, which every implementation shares.
+
 ## API
 
 ### jsonata(str[, options])
@@ -33,7 +35,7 @@ If the expression is not valid JSONata, `jsonata()` throws an error object (a pl
 }
 ```
 
-See [Error Codes](errors) for the fields of the error object and what each `code` means.
+The error object has a `code`, which identifies the error (see [Errors](errors)), and a `message`, which describes it.  Most error objects also have a `position`, the character offset in the expression where the error was found, and a `token`, the part of the expression involved; some also have a `value`.
 
 `expression` has these methods:
 
@@ -73,7 +75,7 @@ The error object contains information about the nature of the run-time error, fo
 }
 ```
 
-See [Error Codes](errors) for what each `code` means.
+See [Errors](errors) for what each `code` means.
 
 If `callback(err, value)` is supplied, `expression.evaluate()` calls it with `null` and the result when the evaluation succeeds.  `expression.evaluate()` still returns a Promise, and if the evaluation fails, the Promise is rejected with the error.
 
@@ -214,3 +216,8 @@ expression.registerFunction("adder", (x) => (y) => x + y, "<n:f>");
 await expression.evaluate({}); // [6, 7, 8]
 ```
 
+## Older JavaScript engines
+
+The `jsonata` package also contains `jsonata-es5.js`, and its minified copy `jsonata-es5.min.js`, for a JavaScript engine that only supports ES5. These are compiled to ES5, and include the runtime that the compiled `async` functions need.
+
+They also use some built-in objects that ES5 doesn't have, so the engine must provide `Promise`, `Symbol`, `Set` and `Object.assign`, either natively or from polyfills loaded before JSONata.

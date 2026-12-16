@@ -72,7 +72,8 @@ const siteConfig = {
   // Add custom scripts here that would be placed in <script> tags.
   scripts: [
     'https://buttons.github.io/buttons.js',
-    '/js/jsonata-examples.js'
+    '/js/jsonata-examples.js',
+    '/js/redirects.js'
   ],
 
   // On page navigation for the current documentation page.

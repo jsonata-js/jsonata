@@ -1,213 +1,52 @@
 ---
 id: programming
-title: Programming constructs
-sidebar_label: Functional Programming
+title: Functions
+sidebar_label: Functions
 ---
+
+A function is a value, like a string or a number: it can be bound to a variable, passed to a function as an argument, and returned by a function. The built-in functions are the values of variables such as [`$uppercase`](string-functions#uppercase) and [`$sum`](aggregation-functions#sum), and the Function Library, starting with [String functions](string-functions), describes them. This page describes how functions are invoked and defined, and how they can be combined.
 
 Examples that start with `Account` use the [Invoice sample](simple#invoice-sample).
 
-So far, we have introduced all the parts of the language that allow us to extract data from an input JSON document, combine the data using string and numeric operators, and format the structure of the output JSON document.  What follows are the parts that turn this into a Turing complete, functional programming language.
+## Invoking a function
 
-## Comments
+A function is invoked by following it, usually a variable whose value is a function, with its arguments in parentheses, separated by commas. A function call can be a step of a path, and it is then invoked once for each context value of the step.
 
-JSONata expressions can be interleaved with comments using the 'C' style comment delimiters `/*` and `*/`.  It is an error if a comment has no closing `*/` ([S0106](errors#s0106)).  For example,
-
-```
-/* Long-winded expressions might need some explanation */
-(
-  $pi := 3.1415926535897932384626;
-  /* JSONata is not known for its graphics support! */
-  $plot := function($x) {(
-    $floor := $string ~> $substringBefore(?, '.') ~> $number;
-    $index := $floor(($x + 1) * 20 + 0.5);
-    $join([0..$index].('.')) & 'O' & $join([$index..40].('.'))
-  )};
-
-  /* Factorial is the product of the integers 1..n */
-  $product := function($a, $b) { $a * $b };
-  $factorial := function($n) { $n = 0 ? 1 : $reduce([1..$n], $product) };
-
-  $sin := function($x){ /* define sine in terms of cosine */
-    $cos($x - $pi/2)
-  };
-  $cos := function($x){ /* Derive cosine by expanding Maclaurin series */
-    $x > $pi ? $cos($x - 2 * $pi) : $x < -$pi ? $cos($x + 2 * $pi) :
-      $sum([0..12].($power(-1, $) * $power($x, 2*$) / $factorial(2*$)))
-  };
-
-  [0..24].$sin($*$pi/12).$plot($)
-)
-```
-Produces [this](http://try.jsonata.org/ryYn78Q0m), if you're interested!
-
-## Conditional logic
-
-### Ternary operator (`? :`)
-
-If/then/else constructs can be written using the [ternary operator](other-operators#--conditional) `? :`.
-
-`predicate ? expr1 : expr2`
-
-The expression `predicate` is evaluated.  If its effective Boolean value (see [`$boolean()`](boolean-functions#boolean)) is `true` then `expr1` is evaluated and returned, otherwise `expr2` is evaluated and returned.
+It is an error to invoke a value that isn't a function ([T1006](errors#t1006)). If it is the name of a built-in function without its `$`, as in `uppercase("x")`, the error is [T1005](errors#t1005).
 
 __Examples__
 
-<div class="jsonata-ex">
-  <div>Account.Order.Product.{
-    `Product Name`: $.Price > 100 ? "Premium" : "Basic"
-}</div>
-  <div>[
-  {
-    "Bowler Hat": "Basic"
-  },
-  {
-    "Trilby hat": "Basic"
-  },
-  {
-    "Bowler Hat": "Basic"
-  },
-  {
-    "Cloak": "Premium"
-  }
-]</div>
-</div>
+- `$uppercase("Hello")` => `"HELLO"`
+- `$substring("hello world", 0, 5)` => `"hello"`
+- `$sum([1,2,3])` => `6`
+- `Account.Order.Product.$string(Price)` => `["34.45", "21.67", "34.45", "107.99"]`
 
-### Elvis/Default operator (`?:`)
-
-The [default (or "elvis") operator](other-operators#-defaultelvis) is syntactic sugar for a common pattern using the ternary operator. It returns the left-hand side if it has an effective Boolean value of `true`, otherwise it returns the right-hand side.
-
-`expr1 ?: expr2`
-
-This is equivalent to:
-
-`expr1 ? expr1 : expr2`
-
-The elvis operator is useful for providing fallback values when an expression may evaluate to a value with an effective Boolean value of `false`, without having to write the expression twice as you would with the ternary operator.
-
-__Examples__
-
-<div class="jsonata-ex">
-  <div>Account.Order.Product.{
-    "Product Name": `Product Name`,
-    "Category": Category ?: "Uncategorized"
-}</div>
-  <div>[
-  {
-    "Product Name": "Bowler Hat",
-    "Category": "Uncategorized"
-  },
-  {
-    "Product Name": "Trilby hat",
-    "Category": "Uncategorized"
-  },
-  {
-    "Product Name": "Bowler Hat",
-    "Category": "Uncategorized"
-  },
-  {
-    "Product Name": "Cloak",
-    "Category": "Uncategorized"
-  }
-]</div>
-</div>
-
-### Coalescing operator (`??`)
-
-The [coalescing operator](other-operators#-coalescing) is syntactic sugar for a common pattern using the ternary operator with the [`$exists()`](boolean-functions#exists) function. It returns the left-hand side if it is defined (not `undefined`), otherwise it returns the right-hand side.
-
-`expr1 ?? expr2`
-
-This is equivalent to:
-
-`$exists(expr1) ? expr1 : expr2`
-
-The coalescing operator is useful for providing fallback values only when the left-hand side is [undefined](simple#undefined) (e.g. a path that matches nothing), but not for other values with an effective Boolean value of `false` like `0`, `false`, `''` or `null`. It avoids having to evaluate the expression twice and explicitly use the `$exists` function as you would with the ternary operator.
-
-__Examples__
-
-<div class="jsonata-ex">
-  <div>[{"Name": "A", "Stock": 0}, {"Name": "B"}].{
-    "Name": Name,
-    "Stock": Stock ?? "unknown"
-}</div>
-  <div>[
-  {
-    "Name": "A",
-    "Stock": 0
-  },
-  {
-    "Name": "B",
-    "Stock": "unknown"
-  }
-]</div>
-</div>
-
-With `?:` in place of `??`, item A would also get `"unknown"`, because `0` has an effective Boolean value of `false`.
-
-## Variables
-
-Any name that starts with a dollar '$' is a variable.  A variable is a named reference to a value.  The value can be one of any type in the language's [type system](processing#the-jsonata-type-system).
-
-### Built-in variables
-
-- `$` The variable with no name refers to the context value at any point in the input JSON hierarchy (see [Map](path-operators#-map)).
-- `$$` The root of the input JSON.  Only needed if you need to break out of the current context to temporarily navigate down a different path.  E.g. for cross-referencing or joining data, as in `Account.Order.{'id': OrderID, 'account': $$.Account.'Account Name'}`.
-- Native (built-in) functions.  See the function library, which starts with [String functions](string-functions).
-
-### Variable binding
-
-Values (of any type in the type system) can be bound to variables using the [`:=`](other-operators#-variable-binding) operator:
-
-`$var_name := "value"`
-
-The stored value can be later referenced using the expression `$var_name`.
-
-The scope of a variable is limited to the [block](composition#parenthesized-expressions-and-blocks) in which it was bound.  E.g.
-
-```
-Invoice.(
-  $p := Product.Price;
-  $q := Product.Quantity;
-  $p * $q
-)
-```
-
-Returns Price multiplied by Quantity for the Product in the Invoice.
-
-## Functions
-
-The function is a first-class type, and can be stored in a variable just like any other data type.  A library of built-in functions is provided (see the function library, which starts with [String functions](string-functions)) and assigned to variables in the global scope.  For example, [`$uppercase`](string-functions#uppercase) contains a function which, when invoked with a string argument, `str`, will return a string with all the characters in `str` changed to uppercase.
-
-### Invoking a function
-
-A function is invoked by following its reference (or definition) by parentheses containing a comma-separated list of arguments.
-
-__Examples__
-
-- `$uppercase("Hello")` returns the string "HELLO".
-- `$substring("hello world", 0, 5)` returns the string "hello".
-- `$sum([1,2,3])` returns the number 6.
-
-### Defining a function
-
-Anonymous (lambda) functions can be defined using the following syntax:
+## Defining a function
 
 `function($l, $w, $h){ $l * $w * $h }`
 
-and can be invoked using
+A function is defined by `function`, a list of parameters in parentheses, and a body in braces. `λ` can be written in place of `function`. The parameters are variables, and the body is an expression. When the function is invoked, its arguments are bound to its parameters, in order, and the value of the body is the result.
 
-`function($l, $w, $h){ $l * $w * $h }(10, 10, 5)` which returns 500
+- A parameter that has no argument is undefined, and arguments after the last parameter are ignored.
+- An optional [signature](#function-signatures), between the parameters and the body, checks the arguments before the body is evaluated.
+- The body is evaluated with the context value and the variables of the place where the function is defined (see [Functions are closures](#functions-are-closures)).
 
-The function can also be assigned to a variable for future use (within the block):
+The value of the definition is the function. It can be invoked at once, passed to another function, or bound to a variable and invoked by name anywhere in the variable's [scope](variables#scope).
 
-```
-(
+__Examples__
+
+- `function($l, $w, $h){ $l * $w * $h }(10, 10, 5)` => `500`
+- `λ($x){ $x * 2 }(21)` => `42`
+
+<div class="jsonata-ex">
+  <div>(
   $volume := function($l, $w, $h){ $l * $w * $h };
-  $volume(10, 10, 5);
-)
-```
+  $volume(10, 10, 5)
+)</div>
+  <div>500</div>
+</div>
 
-### Function signatures
+## Function signatures
 
 Functions can be defined with an optional signature which specifies the parameter types of the function.  If supplied,
 the evaluation engine will validate the arguments passed to the function before it is invoked.  A dynamic error is
@@ -263,9 +102,9 @@ Each type symbol may also have *options* applied.
   - E.g. `$length` has signature `<s-:n>`; it can be called as `$length(OrderID)` (one argument) but equivalently as `OrderID.$length()`.
 
 
-### Recursive functions
+## Recursive functions
 
-Functions that have been assigned to variables can invoke themselves using that variable reference.  This allows recursive functions to be defined.  For example:
+A function bound to a variable can invoke itself through that variable, because it sees the bindings made after its definition in the same block (see [Scope](variables#scope)). This allows recursive functions to be defined. For example:
 
 <div class="jsonata-ex">
   <div>(
@@ -275,11 +114,9 @@ Functions that have been assigned to variables can invoke themselves using that 
   <div>24</div>
 </div>
 
-Note that it is actually possible to write a recursive function using purely anonymous functions (i.e. nothing gets assigned to variables).  This is done using the [Y-combinator](https://en.wikipedia.org/wiki/Fixed-point_combinator#Fixed_point_combinators_in_lambda_calculus) which might be an interesting [diversion](#advanced-example---the-y-combinator) for those interested in functional programming.
+## Tail call optimization (Tail recursion)
 
-### Tail call optimization (Tail recursion)
-
-A recursive function adds a new frame to the call stack each time it invokes itself.  This can eventually lead to stack exhaustion if the function recurses beyond a certain limit.  Consider the classic recursive implementation of the factorial function:
+Each invocation of a recursive function that isn't a tail call adds to the depth of the evaluation, so a function that recurses very many times can exhaust the memory of the process, or exceed the [`stack` guardrail](guardrails#stack-overflow) ([D1011](errors#d1011)). This implementation of factorial multiplies after the recursive invocation returns, so each invocation waits for the next:
 
 ```
 (
@@ -290,9 +127,7 @@ A recursive function adds a new frame to the call stack each time it invokes its
 )
 ```
 
-This function works by pushing the number onto the stack, then when the stack unwinds, multiplying it by the result of the factorial of the number minus one.  Written in this way, the JSONata evaluator has no choice but to use the call stack to store the intermediate results.  Given a large enough number, the call stack will overflow.
-
-This is a recognised problem with functional programming and the solution is to rewrite the function slightly to avoid the _need_ for the stack to store the intermediate result.  The following implementation of factorial achieves this:
+This implementation does the multiplication _before_ the function invokes itself, and carries the intermediate result in the second parameter `$acc` (accumulator):
 
 ```
 (
@@ -306,11 +141,11 @@ This is a recognised problem with functional programming and the solution is to 
 )
 ```
 
-Here, the multiplication is done _before_ the function invokes itself and the intermediate result is carried in the second parameter `$acc` (accumulator).  The invocation of itself is the _last_ thing that the function does.  This is known as a 'tail call', and when the JSONata parser spots this, it internally rewrites the recursion as a simple loop.  Thus it can run indefinitely without growing the call stack.  Functions written in this way are said to be [tail recursive](https://en.wikipedia.org/wiki/Tail_call).
+The invocation of `$iter` is the _last_ thing that `$iter` does. This is known as a _tail call_, and it replaces the invocation that made it rather than adding to the depth, so a function written in this way, which is [tail recursive](https://en.wikipedia.org/wiki/Tail_call), can recurse any number of times. An invocation is a tail call when nothing is left to do after it: when it is the body of the function, or the last expression of a [block](expressions#blocks), a branch of a [condition](conditional-logic) or the right-hand side of `?:` or `??` that is itself in one of those places.
 
-### Higher order functions
+## Higher order functions
 
-A function, being a first-class data type, can be passed as a parameter to another function, or returned from a function.  Functions that process other functions are known as higher order functions.  Consider the following example:
+A function, being a value, can be passed as an argument to another function, or returned from a function. Functions that process other functions are known as higher order functions. In this example:
 
 ```
 (
@@ -325,34 +160,28 @@ A function, being a first-class data type, can be passed as a parameter to anoth
 - `$twice` is invoked by passing the function `$add3` as its argument.  This returns a function that applies `$add3` twice to _its_ argument.  This returned function is not invoked yet, but rather assigned to the variable `$add6`.
 - Finally the function in `$add6` is invoked with the argument 7, resulting in 3 being added to it twice.  It returns 13.
 
-### Functions are closures
+## Functions are closures
 
-When a lambda function is defined, the evaluation engine stores a reference to the current environment with the function body definition.  The environment comprises the context item (i.e. the current value in the location path) together with the in-scope variable bindings.  Because the environment is stored by reference, the function also sees variables that are bound later in the same block, which is how a function can call itself.  When the lambda function is later invoked, it is done so in that stored environment rather than the current environment at invocation time.  This property is known as _lexical scoping_ and is a fundamental property of _closures_.
+A function keeps the context value and the variable bindings of the place where it is defined, and its body is evaluated with them wherever the function is invoked. It also sees the bindings made later in the same block, which is how a function can invoke itself (see [Scope](variables#scope)). This is known as _lexical scoping_, and a function together with the bindings that it keeps is a _closure_.
 
-Consider the following example:
+In this example, the function is defined where the context value is the `Account`, and invoked where it is each `Product` of an order, but `$` in its body is still the `Account`:
 
-```
-Account.(
-  $AccName := function() { $.'Account Name' };
-
-  Order[OrderID = 'order104'].Product{
-    'Account': $AccName(),
-    'SKU-' & $string(ProductID): $.'Product Name'
+<div class="jsonata-ex">
+  <div>Account.(
+  $AccName := function() { $.`Account Name` };
+  Order[OrderID = "order104"].Product{
+    "Account": $AccName(),
+    "SKU-" & $string(ProductID): `Product Name`
   }
-)
-```
-
-When the function is created, the context item (referred to by '$') is the value of `Account`.  Later, when the function is invoked, the context item has moved down the structure to the value of each `Product` item.  However, the function body is invoked in the environment that was stored when it was defined, so its context item is the value of `Account`.  This is a somewhat contrived example, you wouldn't really need a function to do this.  The expression produces the following result:
-
-```
-{
+)</div>
+  <div>{
   "Account": "Firefly",
   "SKU-858383": "Bowler Hat",
   "SKU-345664": "Cloak"
-}
-```
+}</div>
+</div>
 
-### Partial function application
+## Partial function application
 
 Functions can be [partially applied](https://en.wikipedia.org/wiki/Partial_application) by invoking the function with one or more (but not all)
 arguments replaced by a question mark `?` placeholder.  The result of this is another function whose arity (number of parameters) is reduced
@@ -381,7 +210,7 @@ __Examples__
   </div>
 
 
-### Function chaining
+## Function chaining
 
 Function chaining, with the [`~>`](other-operators#-chain) operator, can be used in two ways:
 
@@ -389,7 +218,7 @@ Function chaining, with the [`~>`](other-operators#-chain) operator, can be used
 
 2. As a higher-order construct for defining new functions by combining existing functions
 
-#### Invocation chaining
+### Invocation chaining
 
 `value ~> $funcA ~> $funcB`\
 is equivalent to\
@@ -401,7 +230,7 @@ __Examples__
 
 - `Customer.Email ~> $substringAfter("@") ~> $substringBefore(".") ~> $uppercase()`
 
-#### Function composition
+### Function composition
 
 [Function composition](https://en.wikipedia.org/wiki/Function_composition) is the application of one function to another function
 to produce a third function.
@@ -421,7 +250,7 @@ __Examples__
     <div>"SOME WORDS"</div>
   </div>
 
-### Functions as first class values
+## Functions as first class values
 
 Function composition can be combined with partial function application to produce a very compact syntax for defining new
 functions.
@@ -436,34 +265,3 @@ __Examples__
 )</div>
     <div>"WINCH"</div>
   </div>
-
-
-### Advanced example - The Y-combinator
-
-There is no need to read this section - it will do nothing for your sanity or ability to manipulate JSON data.
-
-Earlier we learned how to write a recursive function to calculate the factorial of a number and hinted that this could be done without naming any functions.  We can take higher-order functions to the extreme and write the following:
-
-`λ($f) { λ($x) { $x($x) }( λ($g) { $f( (λ($a) {$g($g)($a)}))})}(λ($f) { λ($n) { $n < 2 ? 1 : $n * $f($n - 1) } })(6)`
-
-which produces the result `720`.  The Greek lambda (λ) symbol can be used in place of the word `function` which, if you can find it on your keyboard, will save screen space and please the fans of [lambda calculus](https://en.wikipedia.org/wiki/Lambda_calculus).
-
-The first part of this above expression is an implementation of the [Y-combinator](https://en.wikipedia.org/wiki/Fixed-point_combinator#Fixed_point_combinators_in_lambda_calculus) in this language.  We could assign it to a variable and apply it to other recursive anonymous functions:
-
-```
-(
-  $Y := λ($f) { λ($x) { $x($x) }( λ($g) { $f( (λ($a) {$g($g)($a)}))})};
-  [1,2,3,4,5,6,7,8,9] . $Y(λ($f) { λ($n) { $n <= 1 ? $n : $f($n-1) + $f($n-2) } }) ($)
-)
-```
-
-to produce the Fibonacci series `[ 1, 1, 2, 3, 5, 8, 13, 21, 34 ]`.
-
-But we don't need to do any of this.  Far more sensible to use named functions:
-
-```
-(
-  $fib := λ($n) { $n <= 1 ? $n : $fib($n-1) + $fib($n-2) };
-  [1,2,3,4,5,6,7,8,9] . $fib($)
-)
-```
