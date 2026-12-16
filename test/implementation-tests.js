@@ -2249,6 +2249,38 @@ describe("Tests that use internal frame push callbacks", () => {
     });
 });
 
+describe("Tests that use internal evaluate callbacks", () => {
+    it("calls the entry and exit callbacks for each expression evaluated, including in lambdas", async () => {
+        var expr = jsonata("$map([1, 2], function($x) { $x + 1 })");
+        var entered = [];
+        var exited = 0;
+        expr.assign(Symbol.for('jsonata.__evaluate_entry'), function(ast) {
+            entered.push(ast.type);
+        });
+        expr.assign(Symbol.for('jsonata.__evaluate_exit'), function() {
+            exited++;
+        });
+        expect(await expr.evaluate()).to.deep.equal([2, 3]);
+        expect(entered.filter(type => type === 'binary')).to.have.lengthOf(2);
+        expect(exited).to.equal(entered.length);
+        var count = entered.length;
+        await expr.evaluate();
+        expect(entered).to.have.lengthOf(2 * count);
+        expect(exited).to.equal(2 * count);
+    });
+
+    it("uses callbacks assigned after an evaluation in the next one", async () => {
+        var expr = jsonata("1 + 2");
+        var entered = 0;
+        expect(await expr.evaluate()).to.equal(3);
+        expr.assign(Symbol.for('jsonata.__evaluate_entry'), function() {
+            entered++;
+        });
+        expect(await expr.evaluate()).to.equal(3);
+        expect(entered).to.equal(3);
+    });
+});
+
 describe("Concurrency tests", () => {
     it("invokes a single compiled expression multiple times concurrently", async () => {
         const expression = `

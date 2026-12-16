@@ -52,7 +52,7 @@ var jsonata = (function() {
 
         environment.stack.depth++;
         environment.base.guardrails(environment.stack.depth);
-        var entryCallback = environment.lookup(Symbol.for('jsonata.__evaluate_entry'));
+        var entryCallback = environment.base.entryCallback;
         if(entryCallback) {
             await entryCallback(expr, input, environment);
         }
@@ -129,7 +129,7 @@ var jsonata = (function() {
             result = await evaluateGroupExpression(expr.group, result, environment);
         }
 
-        var exitCallback = environment.lookup(Symbol.for('jsonata.__evaluate_exit'));
+        var exitCallback = environment.base.exitCallback;
         if(exitCallback) {
             await exitCallback(expr, input, environment, result);
         }
@@ -2196,7 +2196,7 @@ var jsonata = (function() {
         };
 
         if (enclosingEnvironment) {
-            var framePushCallback = enclosingEnvironment.lookup(Symbol.for('jsonata.__createFrame_push'));
+            var framePushCallback = enclosingEnvironment.base ? enclosingEnvironment.base.framePushCallback : enclosingEnvironment.lookup(Symbol.for('jsonata.__createFrame_push'));
             if(framePushCallback) {
                 framePushCallback(enclosingEnvironment, newFrame);
             }
@@ -2555,6 +2555,9 @@ var jsonata = (function() {
                 }
                 exec_env.base = exec_env;
                 exec_env.stack = {depth: 0};
+                exec_env.entryCallback = exec_env.lookup(Symbol.for('jsonata.__evaluate_entry'));
+                exec_env.exitCallback = exec_env.lookup(Symbol.for('jsonata.__evaluate_exit'));
+                exec_env.framePushCallback = exec_env.lookup(Symbol.for('jsonata.__createFrame_push'));
 
                 if(options && options.RegexEngine) {
                     exec_env.RegexEngine = options.RegexEngine;
