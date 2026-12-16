@@ -45,6 +45,48 @@
     display: none;
 }
 
+.copyable {
+    position: relative;
+}
+
+.jsonata-example .copyable pre {
+    padding-right: 40px;
+}
+
+.copyButton {
+    align-items: center;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(39, 81, 84, 0.25);
+    border-radius: 4px;
+    color: #275154;
+    cursor: pointer;
+    display: flex;
+    height: 26px;
+    justify-content: center;
+    opacity: 0.45;
+    padding: 0;
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    transition: opacity 0.15s ease-in-out;
+    width: 26px;
+}
+
+.copyButton svg {
+    height: 14px;
+    width: 14px;
+}
+
+.copyable:hover .copyButton,
+.copyButton:focus {
+    opacity: 1;
+}
+
+.copyButton.copied {
+    color: #6ca158;
+    opacity: 1;
+}
+
 a {
     /*color: rgb(200, 0, 80);*/
     color: #6ca158;
