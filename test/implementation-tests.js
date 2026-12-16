@@ -1682,6 +1682,18 @@ describe("Formatting NaN and infinity", () => {
     });
 });
 
+describe("The messages of D1001 and D1003", () => {
+    it("gives the infinite number that is out of range", async () => {
+        await expect(jsonata('1e308 * 10').evaluate({})).to.eventually.be.rejected.to.deep.contain({code: 'D1001', message: 'Number out of range: Infinity'});
+        await expect(jsonata('-1e308 * 10').evaluate({})).to.eventually.be.rejected.to.deep.contain({code: 'D1001', message: 'Number out of range: -Infinity'});
+    });
+
+    it("names the operator that divides by zero", async () => {
+        await expect(jsonata('1 / 0').evaluate({})).to.eventually.be.rejected.to.deep.contain({code: 'D1003', message: 'Cannot divide by zero: the right side of the "/" operator is 0'});
+        await expect(jsonata('1 % 0').evaluate({})).to.eventually.be.rejected.to.deep.contain({code: 'D1003', message: 'Cannot divide by zero: the right side of the "%" operator is 0'});
+    });
+});
+
 describe("Sorting large arrays", function() {
     // a user-defined comparator is called about 1.7 million times for 100,000 items
     this.timeout(30000);

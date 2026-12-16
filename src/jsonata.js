@@ -741,6 +741,14 @@ var jsonata = (function() {
             return result;
         }
 
+        if ((op === '/' || op === '%') && rhs === 0) {
+            throw {
+                code: "D1003",
+                stack: (new Error()).stack,
+                value: lhs
+            };
+        }
+
         switch (op) {
             case '+':
                 result = lhs + rhs;
@@ -2134,8 +2142,9 @@ var jsonata = (function() {
         "T0410": "Argument {{index}} of function {{token}} does not match function signature",
         "T0411": "Context value is not a compatible type with argument {{index}} of function {{token}}",
         "T0412": "Argument {{index}} of function {{token}} must be an array of {{type}}",
-        "D1001": "Number out of range: {{value}}",
+        "D1001": "Number out of range: {{{value}}}",
         "D1002": "Cannot negate a non-numeric value: {{value}}",
+        "D1003": "Cannot divide by zero: the right side of the {{token}} operator is 0",
         "T1003": "Key in object structure must evaluate to a string; got: {{value}}",
         "D1004": "Regular expression matches zero length string",
         "T1005": "Attempted to invoke a non-function. Did you mean ${{{token}}}?",

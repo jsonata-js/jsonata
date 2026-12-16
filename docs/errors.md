@@ -336,13 +336,19 @@ These are found during evaluation, for other reasons.
 
 `Number out of range: {{value}}`
 
-A calculation gave a number too large for JSON to represent, such as the result of an arithmetic operator or a function, or a division by zero. It is also an error if an operand is an infinite number passed in from JavaScript. For example, `1e308 * 10`.
+A calculation gave a number too large for JSON to represent, such as the result of an arithmetic operator or a function. It is also an error if an operand is an infinite number passed in from JavaScript. For example, `1e308 * 10`.
 
 ### D1002
 
 `Cannot negate a non-numeric value: {{value}}`
 
 For example, `-"5"`.
+
+### D1003
+
+`Cannot divide by zero: the right side of the {{token}} operator is 0`
+
+The right side of `/` or `%` is zero, so the result isn't a number that JSON can represent. For example, `1 / 0`, `0 / 0` or `1 % 0`.
 
 ### D1004
 
@@ -414,7 +420,7 @@ For example, `$pad("x", 2e7)`.
 
 `Attempting to invoke string function on Infinity or NaN`
 
-Infinity and NaN can't be cast to a string, because JSON can't represent them. For example, `$string(0/0)`.
+Infinity and NaN can't be cast to a string, because JSON can't represent them. Arithmetic doesn't make them ([D1001](#d1001), [D1003](#d1003)), so they come from JavaScript, in the input or the bindings. For example, `$string($x)`, where `$x` is `Infinity` in the bindings.
 
 ### D3010
 
