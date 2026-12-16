@@ -238,7 +238,7 @@ const functions = (() => {
      */
     function substringBefore(str, chars) {
         // undefined inputs always return undefined
-        if (typeof str === 'undefined') {
+        if (typeof str === 'undefined' || typeof chars === 'undefined') {
             return undefined;
         }
 
@@ -258,7 +258,7 @@ const functions = (() => {
      */
     function substringAfter(str, chars) {
         // undefined inputs always return undefined
-        if (typeof str === 'undefined') {
+        if (typeof str === 'undefined' || typeof chars === 'undefined') {
             return undefined;
         }
 
@@ -392,7 +392,8 @@ const functions = (() => {
         if(isPromise(result)) {
             result = await result;
         }
-        if(result && !(typeof result.start === 'number' || result.end === 'number' || Array.isArray(result.groups) || isFunction(result.next))) {
+        if(typeof result !== 'undefined' && !(result !== null && typeof result.match === 'string' && typeof result.start === 'number' &&
+            typeof result.end === 'number' && Array.isArray(result.groups) && isFunction(result.next))) {
             // the matcher function didn't return the correct structure
             throw {
                 code: "T1010",
@@ -448,6 +449,7 @@ const functions = (() => {
                 index: 3
             };
         }
+        limit = integerLimit(limit);
 
         var result = this.createSequence();
 
@@ -461,8 +463,8 @@ const functions = (() => {
                         index: matches.start,
                         groups: matches.groups
                     });
-                    matches = await evaluateMatcher(matches.next);
                     count++;
+                    matches = typeof limit === 'undefined' || count < limit ? await evaluateMatcher(matches.next) : undefined;
                 }
             }
         }
@@ -480,7 +482,7 @@ const functions = (() => {
      */
     async function replace(str, pattern, replacement, limit) {
         // undefined inputs always return undefined
-        if (typeof str === 'undefined' || typeof pattern === 'undefined') {
+        if (typeof str === 'undefined' || typeof pattern === 'undefined' || typeof replacement === 'undefined') {
             return undefined;
         }
 
@@ -505,6 +507,7 @@ const functions = (() => {
                 index: 4
             };
         }
+        limit = integerLimit(limit);
 
         var replacer;
         if (typeof replacement === 'string') {
@@ -569,7 +572,19 @@ const functions = (() => {
                 var index = str.indexOf(pattern, position);
                 while (index !== -1 && (typeof limit === 'undefined' || count < limit)) {
                     result += str.substring(position, index);
-                    result += replacement;
+                    if (typeof replacement === 'string') {
+                        result += replacement;
+                    } else {
+                        var substitute = await replacer.apply(self, [{match: pattern, index: index, groups: []}]);
+                        if (typeof substitute !== 'string') {
+                            throw {
+                                code: "D3012",
+                                stack: (new Error()).stack,
+                                value: substitute
+                            };
+                        }
+                        result += substitute;
+                    }
                     position = index + pattern.length;
                     count++;
                     index = str.indexOf(pattern, position);
@@ -580,7 +595,7 @@ const functions = (() => {
                 if (typeof matches !== 'undefined') {
                     while (typeof matches !== 'undefined' && (typeof limit === 'undefined' || count < limit)) {
                         result += str.substring(position, matches.start);
-                        var replacedWith = replacer.apply(self, [matches]);
+                        var replacedWith = replacer.apply(self, [Object.assign({index: matches.start}, matches)]);
                         if (isPromise(replacedWith)) {
                             replacedWith = await replacedWith;
                         }
@@ -597,7 +612,7 @@ const functions = (() => {
                         }
                         position = matches.start + matches.match.length;
                         count++;
-                        matches = await evaluateMatcher(matches.next);
+                        matches = typeof limit === 'undefined' || count < limit ? await evaluateMatcher(matches.next) : undefined;
                     }
                     result += str.substring(position);
                 } else {
@@ -611,49 +626,184 @@ const functions = (() => {
         return result;
     }
 
+    const base64Digits = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+    // the character codes of the base 64 digits, and the value of each digit by its character code (including the
+    // URL-safe - and _), or -1 for a character that isn't one
+    const base64Codes = new Uint8Array(64);
+    const base64Values = new Int8Array(128);
+    for (var code = 0; code < 128; code++) {
+        base64Values[code] = -1;
+    }
+    for (var digit = 0; digit < 64; digit++) {
+        base64Codes[digit] = base64Digits.charCodeAt(digit);
+        base64Values[base64Digits.charCodeAt(digit)] = digit;
+    }
+    base64Values[45] = 62;
+    base64Values[95] = 63;
+
+    /**
+     * Encode a string as UTF-8, where there is no TextEncoder
+     * @param {String} str - string
+     * @returns {Array} The bytes of the UTF-8 encoding of the string
+     */
+    function utf8EncodeScript(str) {
+        var bytes = [];
+        for (const char of str) {
+            var cp = char.codePointAt(0);
+            if (cp >= 0xD800 && cp <= 0xDFFF) {
+                cp = 0xFFFD;
+            }
+            if (cp < 0x80) {
+                bytes.push(cp);
+            } else if (cp < 0x800) {
+                bytes.push(0xC0 | cp >> 6, 0x80 | cp & 0x3F);
+            } else if (cp < 0x10000) {
+                bytes.push(0xE0 | cp >> 12, 0x80 | cp >> 6 & 0x3F, 0x80 | cp & 0x3F);
+            } else {
+                bytes.push(0xF0 | cp >> 18, 0x80 | cp >> 12 & 0x3F, 0x80 | cp >> 6 & 0x3F, 0x80 | cp & 0x3F);
+            }
+        }
+        return bytes;
+    }
+
+    /**
+     * Decode UTF-8 bytes to a string, replacing each invalid sequence with U+FFFD, where there is no TextDecoder
+     * @param {Array} bytes - the bytes of a UTF-8 encoding
+     * @returns {String} The string that the bytes encode
+     */
+    function utf8DecodeScript(bytes) {
+        var result = '';
+        var i = 0;
+        while (i < bytes.length) {
+            var lead = bytes[i++];
+            if (lead < 0x80) {
+                result += String.fromCharCode(lead);
+                continue;
+            }
+            var needed, cp, lower = 0x80, upper = 0xBF;
+            if (lead >= 0xC2 && lead <= 0xDF) {
+                needed = 1;
+                cp = lead & 0x1F;
+            } else if (lead >= 0xE0 && lead <= 0xEF) {
+                needed = 2;
+                cp = lead & 0x0F;
+                lower = lead === 0xE0 ? 0xA0 : 0x80;
+                upper = lead === 0xED ? 0x9F : 0xBF;
+            } else if (lead >= 0xF0 && lead <= 0xF4) {
+                needed = 3;
+                cp = lead & 0x07;
+                lower = lead === 0xF0 ? 0x90 : 0x80;
+                upper = lead === 0xF4 ? 0x8F : 0xBF;
+            } else {
+                result += '\uFFFD';
+                continue;
+            }
+            while (needed > 0 && i < bytes.length && bytes[i] >= lower && bytes[i] <= upper) {
+                cp = cp << 6 | bytes[i++] & 0x3F;
+                lower = 0x80;
+                upper = 0xBF;
+                needed--;
+            }
+            result += needed === 0 ? String.fromCodePoint(cp) : '\uFFFD';
+        }
+        return result;
+    }
+
+    /**
+     * Encode a string as UTF-8
+     * @param {String} str - string
+     * @returns {Uint8Array|Array} The bytes of the UTF-8 encoding of the string
+     */
+    function utf8Encode(str) {
+        return typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(str) : utf8EncodeScript(str);
+    }
+
+    /**
+     * Decode UTF-8 bytes to a string, replacing each invalid sequence with U+FFFD
+     * @param {Uint8Array} bytes - the bytes of a UTF-8 encoding
+     * @returns {String} The string that the bytes encode
+     */
+    function utf8Decode(bytes) {
+        return typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', {ignoreBOM: true}).decode(bytes) : utf8DecodeScript(bytes);
+    }
+
+    /**
+     * Node's Buffer, which encodes and decodes base 64 natively
+     * @returns {Function|undefined} Buffer, or undefined if this isn't Node
+     */
+    function nodeBuffer() {
+        // a reference to the global Buffer would make Browserify include its Buffer library
+        return typeof global !== 'undefined' && typeof global.Buffer === 'function' ? global.Buffer : undefined;
+    }
+
     /**
      * Base64 encode a string
      * @param {String} str - string
-     * @returns {String} Base 64 encoding of the binary data
+     * @returns {String} Base 64 encoding of the UTF-8 encoding of the string
      */
     function base64encode(str) {
         // undefined inputs always return undefined
         if (typeof str === 'undefined') {
             return undefined;
         }
-        // Use btoa in a browser, or Buffer in Node.js
-
-        var btoa = typeof window !== 'undefined' ?
-            /* istanbul ignore next */ window.btoa :
-            function (str) {
-                // Simply doing `new Buffer` at this point causes Browserify to pull
-                // in the entire Buffer browser library, which is large and unnecessary.
-                // Using `global.Buffer` defeats this.
-                return new global.Buffer.from(str, 'binary').toString('base64'); // eslint-disable-line new-cap
-            };
-        return btoa(str);
+        var buffer = nodeBuffer();
+        if (buffer) {
+            return buffer.from(str, 'utf8').toString('base64');
+        }
+        var bytes = utf8Encode(str);
+        var digits = new Uint8Array(Math.ceil(bytes.length / 3) * 4);
+        var j = 0;
+        for (var i = 0; i + 2 < bytes.length; i += 3) {
+            var n = bytes[i] << 16 | bytes[i + 1] << 8 | bytes[i + 2];
+            digits[j++] = base64Codes[n >> 18];
+            digits[j++] = base64Codes[n >> 12 & 0x3F];
+            digits[j++] = base64Codes[n >> 6 & 0x3F];
+            digits[j++] = base64Codes[n & 0x3F];
+        }
+        if (i < bytes.length) {
+            var last = bytes[i] << 16 | (i + 1 < bytes.length ? bytes[i + 1] << 8 : 0);
+            digits[j++] = base64Codes[last >> 18];
+            digits[j++] = base64Codes[last >> 12 & 0x3F];
+            digits[j++] = i + 1 < bytes.length ? base64Codes[last >> 6 & 0x3F] : 61;
+            digits[j++] = 61;
+        }
+        return utf8Decode(digits);
     }
 
     /**
      * Base64 decode a string
      * @param {String} str - string
-     * @returns {String} Base 64 encoding of the binary data
+     * @returns {String} The string whose UTF-8 encoding the base 64 string encodes
      */
     function base64decode(str) {
         // undefined inputs always return undefined
         if (typeof str === 'undefined') {
             return undefined;
         }
-        // Use btoa in a browser, or Buffer in Node.js
-        var atob = typeof window !== 'undefined' ?
-            /* istanbul ignore next */ window.atob :
-            function (str) {
-                // Simply doing `new Buffer` at this point causes Browserify to pull
-                // in the entire Buffer browser library, which is large and unnecessary.
-                // Using `global.Buffer` defeats this.
-                return new global.Buffer.from(str, 'base64').toString('binary'); // eslint-disable-line new-cap
-            };
-        return atob(str);
+        var buffer = nodeBuffer();
+        if (buffer) {
+            return buffer.from(str, 'base64').toString('utf8');
+        }
+        var end = str.indexOf('=');
+        // the character codes of the digits, in which any character that isn't ASCII has codes of 128 or more
+        var codes = utf8Encode(end === -1 ? str : str.substring(0, end));
+        var bytes = new Uint8Array(Math.floor(codes.length * 3 / 4));
+        var length = 0;
+        var bits = 0;
+        var count = 0;
+        for (var k = 0; k < codes.length; k++) {
+            var value = codes[k] < 128 ? base64Values[codes[k]] : -1;
+            if (value >= 0) {
+                bits = (bits << 6 | value) & 0xFFFF;
+                count += 6;
+                if (count >= 8) {
+                    count -= 8;
+                    bytes[length++] = bits >> count & 0xFF;
+                }
+            }
+        }
+        return utf8Decode(bytes.subarray(0, length));
     }
 
     /**
@@ -761,6 +911,19 @@ const functions = (() => {
     }
 
     /**
+     * Returns a limit on the number of matches as a whole number: a limit that isn't an integer is truncated, and one
+     * too large for String.prototype.split, which would otherwise wrap it, is no limit
+     * @param {number} [limit] - the limit, which is not negative
+     * @returns {number|undefined} - the whole number, or undefined for no limit
+     */
+    function integerLimit(limit) {
+        if (typeof limit === 'undefined' || limit > 4294967295) {
+            return undefined;
+        }
+        return Math.floor(limit);
+    }
+
+    /**
      * Split a string into an array of substrings
      * @param {String} str - string
      * @param {String} separator - the token or regex that splits the string
@@ -782,12 +945,13 @@ const functions = (() => {
                 index: 3
             };
         }
+        limit = integerLimit(limit);
 
         var result = [];
 
         if (typeof limit === 'undefined' || limit > 0) {
             if (typeof separator === 'string') {
-                result = str.split(separator, limit);
+                result = separator === '' ? utils.stringToArray(str).slice(0, limit) : str.split(separator, limit);
             } else {
                 var count = 0;
                 var matches = await evaluateMatcher(separator, str);
@@ -796,8 +960,8 @@ const functions = (() => {
                     while (typeof matches !== 'undefined' && (typeof limit === 'undefined' || count < limit)) {
                         result.push(str.substring(start, matches.start));
                         start = matches.end;
-                        matches = await evaluateMatcher(matches.next);
                         count++;
+                        matches = typeof limit === 'undefined' || count < limit ? await evaluateMatcher(matches.next) : undefined;
                     }
                     if (typeof limit === 'undefined' || count < limit) {
                         result.push(str.substring(start));
@@ -2016,7 +2180,7 @@ const functions = (() => {
             }
 
             comp = async function (a, b) {
-                return a > b;
+                return typeof a === 'string' ? utils.compareStrings(a, b) > 0 : a > b;
             };
         } else {
             // for internal usage of functionSort (i.e. order-by syntax)

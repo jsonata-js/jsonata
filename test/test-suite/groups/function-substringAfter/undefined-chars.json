@@ -1,0 +1,9 @@
+[
+    {
+        "description": "an undefined chars gives undefined",
+        "expr": "$substringAfter('xundefinedy', nothing)",
+        "dataset": null,
+        "bindings": {},
+        "undefinedResult": true
+    }
+]

@@ -275,6 +275,32 @@ const utils = (() => {
         return dp > 0 ? integerPart + '.' + fractionalPart : integerPart;
     }
 
+    /**
+     * Compare two strings by the Unicode code points of their characters.  This differs from comparing them with
+     * < or >, which compare UTF-16 code units, where a character above U+FFFF meets one from U+E000 to U+FFFF.
+     * @param {String} a - a string
+     * @param {String} b - another string
+     * @returns {Number} -1 if a is before b, 1 if it is after, or 0 if they are equal
+     */
+    function compareStrings(a, b) {
+        if (a === b) {
+            return 0;
+        }
+        var length = Math.min(a.length, b.length);
+        for (var i = 0; i < length; i++) {
+            var x = a.charCodeAt(i);
+            var y = b.charCodeAt(i);
+            if (x !== y) {
+                if (x >= 0xD800 && y >= 0xD800) {
+                    x = x >= 0xE000 ? x - 0x800 : x + 0x2000;
+                    y = y >= 0xE000 ? y - 0x800 : y + 0x2000;
+                }
+                return x < y ? -1 : 1;
+            }
+        }
+        return a.length < b.length ? -1 : 1;
+    }
+
     return {
         isNumeric,
         isArrayOfStrings,
@@ -286,6 +312,7 @@ const utils = (() => {
         getFunctionArity,
         isDeepEqual,
         stringToArray,
+        compareStrings,
         isPromise,
         keys,
         decimalDigits,

@@ -1,0 +1,62 @@
+[
+    {
+        "expr": "'～' < '😀'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "'😀' > '～'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "'～' <= '😀'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "'😀' >= '～'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "'😀' < '😁'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "'a' < '😀'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "'\\ue000' < '～'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "'ab' < 'abc'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "'abc' > 'ab'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "expr": "'～' <= '～'",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    }
+]

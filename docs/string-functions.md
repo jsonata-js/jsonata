@@ -69,7 +69,7 @@ __Signature:__ `$substringBefore(str, chars)`
 
 Returns the substring before the first occurrence of the character sequence `chars` in `str`.  If `str` does not contain `chars`, then this function returns `str`.
 
-If `str` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `str`.  If `str` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `str` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `str`.  If `str` or `chars` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 It is an error if `str` or `chars` is not a string ([T0410](errors#t0410)).
 
@@ -82,7 +82,7 @@ __Signature:__ `$substringAfter(str, chars)`
 
 Returns the substring after the first occurrence of the character sequence `chars` in `str`.  If `str` does not contain `chars`, then this function returns `str`.
 
-If `str` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `str`.  If `str` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `str` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `str`.  If `str` or `chars` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 It is an error if `str` or `chars` is not a string ([T0410](errors#t0410)).
 
@@ -223,7 +223,7 @@ Each object contains the following fields:
 
 A [custom matcher](regex#writing-a-custom-matcher) function can be used in place of a regex; it is an error if it doesn't return a match object ([T1010](errors#t1010)).
 
-The optional `limit` parameter is a number that specifies the maximum number of matches to return.  It is an error if `limit` is negative ([D3040](errors#d3040)).
+The optional `limit` parameter is a number that specifies the maximum number of matches to return.  If it is not an integer, its fractional part is ignored.  It is an error if `limit` is negative ([D3040](errors#d3040)).
 
 If `str` is not specified (i.e. this function is invoked with only `pattern`, or `pattern` and `limit`), then the context value is used as the value of `str`.  If `str` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
@@ -261,7 +261,7 @@ __Signature:__ `$replace(str, pattern, replacement [, limit])`
 
 Finds occurrences of `pattern` within `str` and replaces them with `replacement`.
 
-The `pattern` parameter can either be a string or a [regular expression](regex) (regex).  If it is a string, it specifies the substring(s) within `str` which should be replaced.  It is an error if it is the empty string ([D3010](errors#d3010)).  If it is a regex, it is used to find the substrings to replace, and it is an error if any match after the first one is the empty string ([D1004](errors#d1004)).  A [custom matcher](regex#writing-a-custom-matcher) function can be used in place of a regex; it is an error if it doesn't return a match object ([T1010](errors#t1010)).
+The `pattern` parameter can either be a string or a [regular expression](regex) (regex).  If it is a string, it specifies the substring(s) within `str` which should be replaced.  It is an error if it is the empty string ([D3010](errors#d3010)).  If it is a regex, it is used to find the substrings to replace, and it is an error if any match after the first one, up to the `limit`, is the empty string ([D1004](errors#d1004)).  A [custom matcher](regex#writing-a-custom-matcher) function can be used in place of a regex; it is an error if it doesn't return a match object ([T1010](errors#t1010)).
 
 The `replacement` parameter can either be a string or a function.  If it is a string, it specifies the sequence of characters that replace the substring(s) that are matched by `pattern`.  If `pattern` is a regex, then the `replacement` string can refer to the characters that were matched by the regex as well as any of the captured groups using a `$` followed by a number `N`:
 
@@ -270,11 +270,11 @@ The `replacement` parameter can either be a string or a function.  If it is a st
 - If the first digit after the `$` is greater than the number of captured groups, then the `$` and that digit are replaced by the empty string.
 - A literal `$` character must be written as `$$` in the `replacement` string.  A `$` that is not followed by a digit or another `$` is copied unchanged.
 
-If the `replacement` parameter is a function, then it is invoked for each match of the `pattern` regex.  The `replacement` function must take a single parameter, an object containing the `match` and `groups` fields described for [`$match()`](#match), and must return a string.  It is an error if it returns a value that isn't a string ([D3012](errors#d3012)).
+If the `replacement` parameter is a function, then it is invoked for each match of the `pattern`, whether it is a string or a regex.  The `replacement` function must take a single parameter, the match object described for [`$match()`](#match), with the fields `match`, `index` and `groups` (which is empty if `pattern` is a string), and must return a string.  It is an error if it returns a value that isn't a string ([D3012](errors#d3012)).
 
-The optional `limit` parameter is a number that specifies the maximum number of replacements to make before stopping.  The remainder of the input beyond this limit will be copied to the output unchanged.  If `limit` is 0, `str` is returned unchanged.  It is an error if `limit` is negative ([D3011](errors#d3011)).
+The optional `limit` parameter is a number that specifies the maximum number of replacements to make before stopping.  The remainder of the input beyond this limit will be copied to the output unchanged.  If `limit` is 0, `str` is returned unchanged, and if it is not an integer, its fractional part is ignored.  It is an error if `limit` is negative ([D3011](errors#d3011)).
 
-If `str` is not specified (i.e. this function is invoked with only `pattern` and `replacement`, or with `pattern`, `replacement` and `limit`), then the context value is used as the value of `str`.  If `str` or `pattern` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `str` is not specified (i.e. this function is invoked with only `pattern` and `replacement`, or with `pattern`, `replacement` and `limit`), then the context value is used as the value of `str`.  If `str`, `pattern` or `replacement` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 It is an error if `str` is not a string, or if `limit` is not a number ([T0410](errors#t0410)).
 
@@ -320,11 +320,21 @@ __Examples__
     <div>"temperature = 20C today"</div>
   </div>
 
+  <div class="jsonata-ex">
+    <div>$replace("2026-12-04", /\d/, function($m) { $m.index &lt; 4 ? $m.match : "#" })</div>
+    <div>"2026-##-##"</div>
+  </div>
+
+  <div class="jsonata-ex">
+    <div>$replace("abcb", "b", function($m) { "[" & $m.index & "]" })</div>
+    <div>"a[1]c[3]"</div>
+  </div>
+
 
 ## `$eval()`
 __Signature:__ `$eval(expr [, context])`
 
-Parses and evaluates the string `expr`, which contains literal JSON or a JSONata expression, using the current context as the context for evaluation.
+Parses and evaluates the string `expr`, which contains literal JSON or a JSONata expression, using the current context as the context for evaluation.  The expression can use the variables that are in scope where `$eval()` is called, but a variable that it binds isn't visible outside it.
 
 Optionally override the context by specifying the second parameter, `context`.  If `context` is an array, then the expression is evaluated once, with the whole array as its context.
 
@@ -353,25 +363,27 @@ __Examples__
 ## `$base64encode()`
 __Signature:__ `$base64encode(str)`
 
-Converts an ASCII string to a base 64 representation. Each character in the string is treated as a byte of binary data. This requires that all characters in the string are in the 0x00 to 0xFF range, which includes all characters in URI encoded strings. Unicode characters outside of that range are not supported.
+Converts the string `str` to the base 64 encoding of its UTF-8 bytes.  An ASCII character is one byte, and any other character is two, three or four bytes.
 
 If `str` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `str`.  If `str` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__
 
 - `$base64encode("myuser:mypass")` => `"bXl1c2VyOm15cGFzcw=="`
+- `$base64encode("Grüße")` => `"R3LDvMOfZQ=="`
 
 
 ## `$base64decode()`
 __Signature:__ `$base64decode(str)`
 
-Converts base 64 encoded bytes to a string, using a UTF-8 Unicode codepage.
+Decodes the base 64 string `str` to bytes, and returns the string that those bytes encode in UTF-8.
 
 If `str` is not specified (i.e. this function is invoked with no arguments), then the context value is used as the value of `str`.  If `str` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__
 
 - `$base64decode("bXl1c2VyOm15cGFzcw==")` => `"myuser:mypass"`
+- `$base64decode("44OB44O844K6")` => `"チーズ"`
 
 ## `$encodeUrlComponent()`
 __Signature:__ `$encodeUrlComponent(str)`

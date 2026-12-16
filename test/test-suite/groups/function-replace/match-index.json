@@ -1,0 +1,38 @@
+[
+    {
+        "expr": "$replace('abcb', /b/, function($m) { $string($m.index) })",
+        "dataset": null,
+        "bindings": {},
+        "result": "a1c3"
+    },
+    {
+        "expr": "$replace('banana', /an/, function($m) { $string($m.index) })",
+        "dataset": null,
+        "bindings": {},
+        "result": "b13a"
+    },
+    {
+        "expr": "$replace('abcb', /b/, function($m) { $string($m.index) & ':' & $m.match })",
+        "dataset": null,
+        "bindings": {},
+        "result": "a1:bc3:b"
+    },
+    {
+        "expr": "$replace('2026-12-04', /(\\d+)-(\\d+)-(\\d+)/, function($m) { $m.groups[2] & '/' & $m.groups[1] & '/' & $m.groups[0] & ' at ' & $string($m.index) })",
+        "dataset": null,
+        "bindings": {},
+        "result": "04/12/2026 at 0"
+    },
+    {
+        "expr": "$replace('abcb', /b/, function($m) { $string($m.index) }, 1)",
+        "dataset": null,
+        "bindings": {},
+        "result": "a1cb"
+    },
+    {
+        "expr": "( $x := function($s) { $contains($s, 'x') ? {'match': 'x', 'start': $length($substringBefore($s, 'x')), 'end': $length($substringBefore($s, 'x')) + 1, 'groups': [], 'next': function() { () }} }; $replace('axb', $x, function($m) { $string($m.index) }) )",
+        "dataset": null,
+        "bindings": {},
+        "result": "a1b"
+    }
+]

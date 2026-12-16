@@ -37,12 +37,14 @@ __Examples__
 
 The 'greater than' operator returns Boolean `true` if the LHS is greater than the RHS.  Otherwise it returns `false`.
 
-The operands must both be numbers or both be strings.  It is an error if one is a number and the other is a string ([T2009](errors#t2009)), or if either is defined and is neither a number nor a string ([T2010](errors#t2010)), even when the other is undefined.  Otherwise, if either operand is undefined (e.g. a path that matches nothing), the result is undefined rather than `false`.
+The operands must both be numbers or both be strings.  Strings are compared one character at a time, by the Unicode code points of the characters, so an upper case letter comes before a lower case one, and a string comes before a longer string that starts with it.  It is an error if one is a number and the other is a string ([T2009](errors#t2009)), or if either is defined and is neither a number nor a string ([T2010](errors#t2010)), even when the other is undefined.  Otherwise, if either operand is undefined (e.g. a path that matches nothing), the result is undefined rather than `false`.
 
 __Examples__
 
 - `22 / 7 > 3` => `true`
 - `5 > 5` => `false`
+- `"abc" > "ab"` => `true`
+- `"B" > "a"` => `false`
 - `Other.Nothing > 1` => `undefined`
 
 ## `<` (Less than)

@@ -1684,6 +1684,78 @@ describe("Formatting NaN and infinity", () => {
     });
 });
 
+describe("Tests of UTF-8 in $base64encode and $base64decode", () => {
+    const decode = s => jsonata('$base64decode($s)').evaluate({}, {s});
+
+    it("replaces each invalid UTF-8 sequence with U+FFFD", async () => {
+        expect(await decode('/w==')).to.equal('\uFFFD');
+        expect(await decode('wg==')).to.equal('\uFFFD');
+        expect(await decode('gA==')).to.equal('\uFFFD');
+        expect(await decode('4ICA')).to.equal('\uFFFD\uFFFD\uFFFD');
+        expect(await decode('7aCA')).to.equal('\uFFFD\uFFFD\uFFFD');
+        expect(await decode('9JCAgA==')).to.equal('\uFFFD\uFFFD\uFFFD\uFFFD');
+        expect(await decode('w6nC')).to.equal('é\uFFFD');
+    });
+
+    it("encodes an unpaired surrogate as U+FFFD", async () => {
+        expect(await jsonata('$base64encode($s)').evaluate({}, {s: '\uD800'})).to.equal('77+9');
+    });
+
+    it("ignores characters outside the base 64 alphabet, and stops at padding", async () => {
+        expect(await decode('aGVs bG8=')).to.equal('hello');
+        expect(await decode('aGVsbG8')).to.equal('hello');
+        expect(await decode('aGk=aGk')).to.equal('hi');
+        expect(await decode('!!!')).to.equal('');
+    });
+
+    it("accepts the URL-safe alphabet", async () => {
+        expect(await decode('Pz8_')).to.equal('???');
+        expect(await decode('Pz8-')).to.equal('??>');
+    });
+});
+
+describe("$base64encode and $base64decode without Node's Buffer, as in a browser", () => {
+    const strings = ['', 'a', 'ab', 'abc', 'hello:world', 'é', 'Müller', '€', 'チーズ', '😀', '\uD800', 'a\uDC00b', 'Grüße, 世界 😀', '\uFEFFhi'];
+    const encodings = ['/w==', 'wg==', 'gA==', '4ICA', '7aCA', '9JCAgA==', 'w6nC', 'aGVs bG8=', 'aGVsbG8', 'aGk=aGk', '!!!', 'aG!Vs',
+        'Pz8_', 'Pz8-', 'éaGk', 'a', 'aG', 'aGV', '8J+Y', '8J+YgA'].concat(strings.map(s => Buffer.from(s).toString('base64')));
+    const results = async () => {
+        const encode = jsonata('$base64encode($s)');
+        const decode = jsonata('$base64decode($s)');
+        const out = [];
+        for (const s of strings) {
+            out.push(await encode.evaluate({}, {s}));
+        }
+        for (const s of encodings) {
+            out.push(await decode.evaluate({}, {s}));
+        }
+        return out;
+    };
+    // hide the named globals while the function runs
+    const without = async (names, fn) => {
+        const saved = names.map(name => global[name]);
+        names.forEach(name => {
+            global[name] = undefined;
+        });
+        try {
+            return await fn();
+        } finally {
+            names.forEach((name, index) => {
+                global[name] = saved[index];
+            });
+        }
+    };
+
+    it("gives the same results with TextEncoder and TextDecoder", async () => {
+        const expected = await results();
+        expect(await without(['Buffer'], results)).to.deep.equal(expected);
+    });
+
+    it("and without them", async () => {
+        const expected = await results();
+        expect(await without(['Buffer', 'TextEncoder', 'TextDecoder'], results)).to.deep.equal(expected);
+    });
+});
+
 describe("Sorting large arrays", function() {
     // a user-defined comparator is called about 1.7 million times for 100,000 items
     this.timeout(30000);
