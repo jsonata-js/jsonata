@@ -1,0 +1,11 @@
+{
+    "expr": "a.($f := function($n){ $n > 0 ? $f($n - 1) : $length() }; $$.b.c.$f(3))",
+    "data": {
+        "a": "hello",
+        "b": {
+            "c": "x"
+        }
+    },
+    "bindings": {},
+    "result": 5
+}

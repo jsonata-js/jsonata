@@ -1,0 +1,11 @@
+{
+    "expr": "(function($x){ $eval('$x + 1') })(5)",
+    "data": {
+        "a": "hello",
+        "b": {
+            "c": "x"
+        }
+    },
+    "bindings": {},
+    "result": 6
+}

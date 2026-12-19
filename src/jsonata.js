@@ -1790,7 +1790,7 @@ var jsonata = (function() {
             }
 
             try {
-                result = await applyInner(next, evaluatedArgs, input, environment);
+                result = await applyInner(next, evaluatedArgs, result.input, result.environment);
             } catch (err) {
                 if (typeof err.position === 'undefined') {
                     err.position = procedure.position;

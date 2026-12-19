@@ -1,0 +1,11 @@
+{
+    "expr": "a.($f := function(){ $uppercase() }; $$.b.c.$f())",
+    "data": {
+        "a": "hello",
+        "b": {
+            "c": "x"
+        }
+    },
+    "bindings": {},
+    "result": "HELLO"
+}

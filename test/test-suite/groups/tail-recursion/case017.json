@@ -1,0 +1,14 @@
+{
+    "expr": "a.$map([1, 2], function($v){ $v > 1 ? $substringBefore('l') : ($substringAfter('l')) })",
+    "data": {
+        "a": "hello",
+        "b": {
+            "c": "x"
+        }
+    },
+    "bindings": {},
+    "result": [
+        "lo",
+        "he"
+    ]
+}

@@ -1,0 +1,11 @@
+{
+    "expr": "a.$map([1], function($v){ $eval('$') })",
+    "data": {
+        "a": "hello",
+        "b": {
+            "c": "x"
+        }
+    },
+    "bindings": {},
+    "result": "hello"
+}
