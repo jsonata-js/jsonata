@@ -2016,7 +2016,7 @@ var jsonata = (function() {
 
     // Function registration
     staticFrame.bind('sum', defineFunction(fn.sum, '<a<n>:n>'));
-    staticFrame.bind('count', defineFunction(fn.count, '<a:n>'));
+    staticFrame.bind('count', defineFunction(fn.count, '<a-:n>'));
     staticFrame.bind('max', defineFunction(fn.max, '<a<n>:n>'));
     staticFrame.bind('min', defineFunction(fn.min, '<a<n>:n>'));
     staticFrame.bind('average', defineFunction(fn.average, '<a<n>:n>'));
