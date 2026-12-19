@@ -230,6 +230,15 @@ const signature = (() => {
                                 var contextType = getSymbol(context);
                                 // test contextType against the regex for this arg (without the trailing ?)
                                 if (param.contextRegex.test(contextType)) {
+                                    if (param.type === 'a') {
+                                        // the function expects an array. A top-level array input arrives wrapped in a
+                                        // singleton sequence, so unwrap it; treat any other value as a singleton array
+                                        if (context && context.outerWrapper) {
+                                            context = context[0];
+                                        } else if (contextType !== 'a' && contextType !== 'm') {
+                                            context = [context];
+                                        }
+                                    }
                                     validatedArgs.push(context);
                                 } else {
                                     // context value not compatible with this argument

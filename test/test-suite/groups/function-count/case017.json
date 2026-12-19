@@ -1,0 +1,6 @@
+{
+    "expr": "items.$count()",
+    "data": {"items": [{"x": 1}, {"x": 2}]},
+    "bindings": {},
+    "result": [1, 1]
+}

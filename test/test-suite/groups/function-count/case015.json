@@ -1,0 +1,6 @@
+{
+    "expr": "$count()",
+    "data": "hello",
+    "bindings": {},
+    "result": 1
+}
