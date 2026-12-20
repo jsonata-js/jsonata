@@ -1,0 +1,69 @@
+[
+    {
+        "description": "keep singleton array with array constructor preserves inner arrays across multiple items",
+        "expr": "x.(a[].[1, 2])",
+        "data": {
+            "x": [
+                {
+                    "a": 1
+                },
+                {
+                    "a": 2
+                }
+            ]
+        },
+        "bindings": {},
+        "result": [
+            [
+                1,
+                2
+            ],
+            [
+                1,
+                2
+            ]
+        ]
+    },
+    {
+        "description": "keep singleton array on array field preserves array",
+        "expr": "a[]",
+        "data": {
+            "a": [
+                1,
+                2
+            ]
+        },
+        "bindings": {},
+        "result": [
+            1,
+            2
+        ]
+    },
+    {
+        "description": "keep singleton array on missing field returns undefined",
+        "expr": "a[]",
+        "data": {},
+        "bindings": {},
+        "undefinedResult": true
+    },
+    {
+        "description": "leading array constructor after nested array preserves inner array constructor",
+        "expr": "[[10, 20]].([1, 2].$)",
+        "data": {},
+        "bindings": {},
+        "result": [
+            1,
+            2
+        ]
+    },
+    {
+        "description": "leading array constructor after empty nested array preserves inner array constructor",
+        "expr": "[[]].([1, 2].$)",
+        "data": {},
+        "bindings": {},
+        "result": [
+            1,
+            2
+        ]
+    }
+]

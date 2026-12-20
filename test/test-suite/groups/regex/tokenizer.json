@@ -1,0 +1,53 @@
+[
+    {
+        "description": "regex ending in escaped backslash",
+        "expr": "$contains(\"\\\\\", /\\\\/)",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "regex with unescaped slash inside character class",
+        "expr": "$contains(\"a/b\", /[/]/)",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "regex with escaped closing bracket and slash inside character class",
+        "expr": "$contains(\"]/\", /[\\]/]/)",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "regex literal as object constructor value after colon",
+        "expr": "$contains(\"a\", {\"re\": /a/}.re)",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "regex literals in ternary truthy branch after question mark",
+        "expr": "$contains(\"a\", true ? /a/ : /b/)",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "regex literal after semicolon in block expression",
+        "expr": "$contains(\"a\", (1; /a/))",
+        "dataset": null,
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "wildcard followed by division is still division",
+        "expr": "* / 2",
+        "data": {
+            "a": 10
+        },
+        "bindings": {},
+        "result": 5
+    }
+]

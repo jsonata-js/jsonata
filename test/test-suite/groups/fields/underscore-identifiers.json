@@ -1,0 +1,31 @@
+[
+    {
+        "description": "underscore-prefixed identifier at root",
+        "expr": "_id",
+        "data": {
+            "_id": 42
+        },
+        "bindings": {},
+        "result": 42
+    },
+    {
+        "description": "single underscore identifier",
+        "expr": "_",
+        "data": {
+            "_": 7
+        },
+        "bindings": {},
+        "result": 7
+    },
+    {
+        "description": "underscore-prefixed field after dot",
+        "expr": "a._b",
+        "data": {
+            "a": {
+                "_b": 99
+            }
+        },
+        "bindings": {},
+        "result": 99
+    }
+]

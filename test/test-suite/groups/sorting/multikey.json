@@ -1,0 +1,116 @@
+[
+    {
+        "description": "multi-key sort does not let later key overwrite non-tied earlier key",
+        "expr": "$^(a, b)",
+        "data": [
+            {
+                "a": 1,
+                "b": 20
+            },
+            {
+                "a": 2,
+                "b": 10
+            }
+        ],
+        "bindings": {},
+        "result": [
+            {
+                "a": 1,
+                "b": 20
+            },
+            {
+                "a": 2,
+                "b": 10
+            }
+        ]
+    },
+    {
+        "description": "undefined primary key sorts after defined key without falling through to secondary key",
+        "expr": "$^(a, b)",
+        "data": [
+            {
+                "a": 1,
+                "b": 20
+            },
+            {
+                "b": 10
+            }
+        ],
+        "bindings": {},
+        "result": [
+            {
+                "a": 1,
+                "b": 20
+            },
+            {
+                "b": 10
+            }
+        ]
+    },
+    {
+        "description": "undefined primary keys tie-break on secondary key while sorting after defined keys",
+        "expr": "$^(a, b)",
+        "data": [
+            {
+                "b": 2
+            },
+            {
+                "b": 1
+            },
+            {
+                "a": 1,
+                "b": 9
+            }
+        ],
+        "bindings": {},
+        "result": [
+            {
+                "a": 1,
+                "b": 9
+            },
+            {
+                "b": 1
+            },
+            {
+                "b": 2
+            }
+        ]
+    },
+    {
+        "description": "descending primary key still places undefined last and breaks ties on secondary key",
+        "expr": "$^(>a, >b)",
+        "data": [
+            {
+                "a": 1,
+                "b": 20
+            },
+            {
+                "b": 5
+            },
+            {
+                "b": 10
+            },
+            {
+                "a": 2,
+                "b": 1
+            }
+        ],
+        "bindings": {},
+        "result": [
+            {
+                "a": 2,
+                "b": 1
+            },
+            {
+                "a": 1,
+                "b": 20
+            },
+            {
+                "b": 10
+            },
+            {
+                "b": 5
+            }
+        ]
+    }
+]

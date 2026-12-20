@@ -1,0 +1,62 @@
+[
+    {
+        "description": "wildcard on nested array flattens elements",
+        "expr": "*",
+        "data": [
+            [
+                1,
+                2
+            ],
+            [
+                3,
+                4
+            ]
+        ],
+        "bindings": {},
+        "result": [
+            1,
+            2,
+            3,
+            4
+        ]
+    },
+    {
+        "description": "wildcard path step on root array of objects",
+        "expr": "*.a",
+        "data": [
+            {
+                "a": 1
+            },
+            {
+                "a": 2
+            }
+        ],
+        "bindings": {},
+        "result": [
+            1,
+            2
+        ]
+    },
+    {
+        "description": "wildcard after nested array literal unwraps singleton result",
+        "expr": "[[{\"a\": 1}]].*",
+        "data": {},
+        "bindings": {},
+        "result": {
+            "a": 1
+        }
+    },
+    {
+        "description": "wildcard after field yielding scalar array stays undefined",
+        "expr": "a.*",
+        "data": {
+            "a": [
+                1,
+                2,
+                3
+            ]
+        },
+        "bindings": {},
+        "undefinedResult": true
+    }
+]

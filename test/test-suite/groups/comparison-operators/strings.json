@@ -1,0 +1,23 @@
+[
+    {
+        "description": "string less-than-or-equal comparison",
+        "expr": "\"a\" <= \"a\"",
+        "data": {},
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "string greater-than comparison",
+        "expr": "\"b\" > \"a\"",
+        "data": {},
+        "bindings": {},
+        "result": true
+    },
+    {
+        "description": "string greater-than-or-equal false",
+        "expr": "\"a\" >= \"b\"",
+        "data": {},
+        "bindings": {},
+        "result": false
+    }
+]

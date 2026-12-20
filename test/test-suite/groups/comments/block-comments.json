@@ -1,0 +1,23 @@
+[
+    {
+        "description": "block comment with three asterisks",
+        "expr": "/***/ 1",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "description": "block comment ending with double asterisk slash",
+        "expr": "/* doc **/ 1",
+        "dataset": null,
+        "bindings": {},
+        "result": 1
+    },
+    {
+        "description": "unterminated block comment ending in asterisk",
+        "expr": "/* unterminated *",
+        "dataset": null,
+        "bindings": {},
+        "code": "S0106"
+    }
+]
