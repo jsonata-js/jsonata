@@ -2165,6 +2165,24 @@ describe("Tests that $each and $sift only read an object's own properties", () =
     });
 });
 
+describe("Built-in functions with NaN from JavaScript", () => {
+    const bindings = {nan: NaN};
+
+    it("$boolean converts NaN to false", async () => {
+        expect(await jsonata('$boolean($nan)').evaluate(undefined, bindings)).to.equal(false);
+    });
+    it("$string writes NaN as null in an array", async () => {
+        expect(await jsonata('$string([$nan])').evaluate(undefined, bindings)).to.equal('[null]');
+    });
+    it("$string writes NaN as null in an object", async () => {
+        expect(await jsonata('$string({"a": $nan})').evaluate(undefined, bindings)).to.equal('{"a":null}');
+    });
+    it("$sort rejects an array containing NaN", function() {
+        return expect(jsonata('$sort([3, $nan, 1])').evaluate(undefined, bindings))
+            .to.eventually.be.rejected.to.deep.contain({code: "D3070", token: "sort"});
+    });
+});
+
 describe("Tests of an infinite number from JavaScript, which an expression can't make", () => {
     const bindings = {inf: Infinity};
     const rejects = (expr, error) => expect(jsonata(expr).evaluate(undefined, bindings)).to.eventually.be.rejected.to.deep.contain(error);
@@ -2189,6 +2207,12 @@ describe("Tests of an infinite number from JavaScript, which an expression can't
     });
     it("is out of range in $average", function() {
         return rejects('$average([1, $inf])', {code: "D1001", token: "average"});
+    });
+    it("is out of range in $sort", function() {
+        return rejects('$sort([3, $inf, 1])', {code: "D1001", token: "sort"});
+    });
+    it("$sort reports infinity even after a string", function() {
+        return rejects('$sort(["a", $inf])', {code: "D1001", token: "sort"});
     });
 });
 

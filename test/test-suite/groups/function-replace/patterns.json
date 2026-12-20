@@ -1,0 +1,22 @@
+[
+    {
+        "expr": "$replace('a1 b2', /([a-z])(?=\\d)/, function($m) { $uppercase($m.match) })",
+        "dataset": null,
+        "result": "A1 B2"
+    },
+    {
+        "expr": "$replace('😀a😀b', /([a-z])/, function($m) { $m.groups[0] & '@' & $m.start & '-' & $m.end })",
+        "dataset": null,
+        "result": "😀a@2-3😀b@5-6"
+    },
+    {
+        "expr": "$replace('abc', /b/, function($m) { $join($sort($each($m, function($v, $k) { $k })), ',') })",
+        "dataset": null,
+        "result": "aend,groups,index,match,next,startc"
+    },
+    {
+        "expr": "$replace('abc', /(?:)/, 'x', 0)",
+        "dataset": null,
+        "result": "abc"
+    }
+]

@@ -1,0 +1,22 @@
+[
+    {
+        "expr": "$pad('a', -3.9, '😀')",
+        "dataset": null,
+        "result": "😀😀a"
+    },
+    {
+        "expr": "$pad('x', 3, missing)",
+        "dataset": null,
+        "result": "x  "
+    },
+    {
+        "expr": "$pad('😀', 10000002)",
+        "dataset": null,
+        "code": "D2016"
+    },
+    {
+        "expr": "$pad('x', -10000002, 'ab')",
+        "dataset": null,
+        "code": "D2016"
+    }
+]

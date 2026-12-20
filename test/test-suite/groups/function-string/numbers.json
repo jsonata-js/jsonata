@@ -1,0 +1,57 @@
+[
+    {
+        "expr": "$string(1.5e100)",
+        "dataset": null,
+        "result": "1.5e+100"
+    },
+    {
+        "expr": "$string(1.5e-100)",
+        "dataset": null,
+        "result": "1.5e-100"
+    },
+    {
+        "expr": "$string(1.2345678901234567e100)",
+        "dataset": null,
+        "result": "1.2345678901234567e+100"
+    },
+    {
+        "expr": "$string(1.2345678901234567e-100)",
+        "dataset": null,
+        "result": "1.23456789012346e-100"
+    },
+    {
+        "expr": "$string(2/3)",
+        "dataset": null,
+        "result": "0.666666666666667"
+    },
+    {
+        "expr": "$string(-1.234567890123456)",
+        "dataset": null,
+        "result": "-1.23456789012346"
+    },
+    {
+        "expr": "$string(0.0000123456789012345)",
+        "dataset": null,
+        "result": "0.0000123456789012345"
+    },
+    {
+        "expr": "$string(100000000000000.5)",
+        "dataset": null,
+        "result": "100000000000001"
+    },
+    {
+        "expr": "$string(-0)",
+        "dataset": null,
+        "result": "0"
+    },
+    {
+        "expr": "$string(0.1 + 0.2)",
+        "dataset": null,
+        "result": "0.3"
+    },
+    {
+        "expr": "$string([\"a\\\"b\\\\c\\nd\\te\\rf\\bg\\fh\\u0000\\u001fz\", \"plain\"])",
+        "dataset": null,
+        "result": "[\"a\\\"b\\\\c\\nd\\te\\rf\\bg\\fh\\u0000\\u001fz\",\"plain\"]"
+    }
+]
