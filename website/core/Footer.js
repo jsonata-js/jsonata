@@ -44,12 +44,6 @@ class Footer extends React.Component {
               Stack Overflow
             </a>
             <a href="https://jsonata.slack.com/">Project Chat</a>
-            <a
-              href="https://twitter.com/"
-              target="_blank"
-              rel="noreferrer noopener">
-              Twitter
-            </a>
           </div>
           <div>
             <h5>More</h5>
