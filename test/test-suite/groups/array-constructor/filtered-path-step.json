@@ -1,0 +1,30 @@
+[
+    {
+        "description": "path step after a filtered array constructor evaluates against the selected item",
+        "expr": "[a][0].b",
+        "data": {"a": {"k": "x", "v": 1, "b": {"k": "p", "v": 2}}},
+        "bindings": {},
+        "result": {"k": "p", "v": 2}
+    },
+    {
+        "description": "context binding step after a filtered array constructor does not throw TypeError",
+        "expr": "[a][0].b@$y.$y.k",
+        "data": {"a": {"k": "x", "v": 1, "b": {"k": "p", "v": 2}}},
+        "bindings": {},
+        "result": "p"
+    },
+    {
+        "description": "index binding step after a filtered array constructor does not throw TypeError",
+        "expr": "[a][0].b#$j.$j",
+        "data": {"a": {"k": "x", "v": 1, "b": {"k": "p", "v": 2}}},
+        "bindings": {},
+        "result": 0
+    },
+    {
+        "description": "filtered array constructor matching nothing still short-circuits the path",
+        "expr": "[a][v=99].b",
+        "data": {"a": {"k": "x", "v": 1, "b": {"k": "p", "v": 2}}},
+        "bindings": {},
+        "undefinedResult": true
+    }
+]
