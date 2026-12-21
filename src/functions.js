@@ -183,7 +183,7 @@ const functions = (() => {
             if (length <= 0) {
                 return '';
             }
-            end = start >= 0 ? start + length : strLength + start + length;
+            end = start > -1 ? start + length : strLength + start + length;
         }
 
         var from = sliceIndex(start, strLength);

@@ -70,5 +70,23 @@
         "dataset": null,
         "bindings": {},
         "result": ""
+    },
+    {
+        "expr": "$substring('abcd', -0.5, 0.5)",
+        "dataset": null,
+        "bindings": {},
+        "result": ""
+    },
+    {
+        "expr": "$substring('abcd', -0.5, 1)",
+        "dataset": null,
+        "bindings": {},
+        "result": ""
+    },
+    {
+        "expr": "$substring('abcd', -0.5, 2)",
+        "dataset": null,
+        "bindings": {},
+        "result": "a"
     }
 ]
