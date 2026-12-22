@@ -1036,9 +1036,9 @@ var jsonata = (function() {
         if (!Array.isArray(input)) {
             input = focus.createSequence(input);
         }
-        // if the array is empty, add an undefined entry to enable literal JSON object to be generated
+        // Evaluate literal object keys once without modifying the caller's empty array.
         if (input.length === 0) {
-            input.push(reduce ? {'@': undefined} : undefined);
+            input = [reduce ? {'@': undefined} : undefined];
         }
 
         for(var itemIndex = 0; itemIndex < input.length; itemIndex++) {

@@ -237,6 +237,16 @@ describe("Functions with side-effects", () => {
     });
 });
 
+describe("Grouping an empty array", function() {
+    it("should construct a literal object without modifying the input array", async function() {
+        var users = [];
+        var expr = jsonata('users{"total": $count($)}');
+        var result = await expr.evaluate({users: users});
+        expect(result).to.deep.equal({total: 0});
+        expect(users).to.deep.equal([]);
+    });
+});
+
 describe("Tests that rely on JavaScript-style object traversal", () => {
     // A JSON object is an unordered list of key-value pairs.
     // When traversing an object, the entries may be returned
