@@ -34,6 +34,10 @@ The sequence flattening rules are as follows:
 
 
 
+### Undefined function arguments
+
+An empty sequence passed to a function is an undefined value, distinct from `null`. Many built-in functions propagate undefined input: for example, `$contains`, `$split`, and `$replace` each return undefined if the input string or the pattern is undefined. A function can instead define a result for missing input, such as `$exists(missing)` returning `false` and `$count(missing)` returning `0`. The function's own rules also determine whether an undefined optional argument uses a default value.
+
 ## JSONata path processing
 
 The JSONata path expression is a _declarative functional_ language.

@@ -8,7 +8,7 @@ __Signature:__ `$count(array)`
 
 Returns the number of items in the `array` parameter.  If the `array` parameter is not an array, but rather a value of another JSON type, then the parameter is treated as a singleton array containing that value, and this function returns `1`.
 
-If `array` is not specified, then the context value is used as the value of `array`.
+If `array` is not specified, then the context value is used as the value of `array`. If the input evaluates to undefined (no match), the function returns `0`.
 
 __Examples__
 - `$count([1,2,3,1])` => `4`

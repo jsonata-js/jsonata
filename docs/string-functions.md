@@ -122,6 +122,8 @@ Returns `true` if `str` is matched by `pattern`, otherwise it returns `false`. I
 
 The `pattern` parameter can either be a string or a regular expression (regex).  If it is a string, the function returns `true` if the characters within `pattern` are contained contiguously within `str`.  If it is a regex, the function will return `true` if the regex matches the contents of `str`.
 
+If `str` or `pattern` evaluates to undefined (no match), the function returns undefined.
+
 __Examples__
 
 - `$contains("abracadabra", "bra")` => `true`
@@ -139,6 +141,8 @@ Splits the `str` parameter into an array of substrings.  If `str` is not specifi
 The `separator` parameter can either be a string or a regular expression (regex).  If it is a string, it specifies the characters within `str` about which it should be split.  If it is the empty string, `str` will be split into an array of single characters.  If it is a regex, it splits the string around any sequence of characters that match the regex.
 
 The optional `limit` parameter is a number that specifies the maximum number of substrings to  include in the resultant array.  Any additional substrings are discarded.  If `limit` is not  specified, then `str` is fully split with no limit to the size of the resultant array.  It is an error if `limit` is not a non-negative number.
+
+If `str` or `separator` evaluates to undefined (no match), the function returns undefined.
 
 __Examples__
 
@@ -215,6 +219,8 @@ The `replacement` parameter can either be a string or a function.  If it is a st
 If the `replacement` parameter is a function, then it is invoked for each match occurrence of the `pattern` regex.  The `replacement` function must take a single parameter which will be the object structure of a regex match as described in the `$match` function; and must return a string.
 
 The optional `limit` parameter,  is a number that specifies the maximum number of replacements to make before stopping.  The remainder of the input beyond this limit will be copied to the output unchanged.
+
+If `str` or `pattern` evaluates to undefined (no match), the function returns undefined.
 
 __Examples__
 
