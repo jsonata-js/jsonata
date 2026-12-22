@@ -12,7 +12,7 @@ As [previously observed](simple#result-sequences), when a location path matches 
 
 It is possible to build extra structure into the resultant array by specifying the construction of arrays (or [objects](#object-constructors)) within the location path expression.  At any point in a location path where a field reference is expected, a pair of square brackets `[]` can be inserted to specify that the results of the expression within those brackets should be contained within a new array in the output.  Commas are used to separate multiple expressions within the array constructor.
 
-Array constructors can also be used within location paths for making multiple selections without the broad brush use of [wildcards](predicate#wildcards).
+Array constructors can also be used within location paths for making multiple selections without the broad brush use of [wildcards](simple#wildcards).
 
 The expressions in an array constructor are evaluated in the current context, and their results are added to the new array in order:
 
@@ -22,7 +22,7 @@ The expressions in an array constructor are evaluated in the current context, an
 
 The [range operator](numeric-operators#-range) can be used inside an array constructor, e.g. `[1..5]`.
 
-When an array constructor is the last step of a path, the context values of that step each produce their own array, and these arrays aren't flattened into the result, as the examples below show.  If there is only one context value, the result is its array; add `[]` to the path to get an array that contains it instead (see [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence)).
+When an array constructor is the last step of a path, the context values of that step each produce their own array, and these arrays aren't flattened into the result, as the examples below show.  If there is only one context value, the result is its array; add `[]` to the path to get an array that contains it instead (see [Always returning an array](simple#always-returning-an-array)).
 
 A predicate can follow an array constructor to select from the new array, e.g. `[1, 2, [3, 4]][-1]` gives `[3, 4]`.
 
@@ -100,7 +100,7 @@ __Examples__
 }</div>
   </div>
 
-- Combines the key/value pairs into a single object.  In this case, for consistency, all numbers are grouped into arrays. See [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence) for more details.
+- Combines the key/value pairs into a single object.  In this case, for consistency, all numbers are grouped into arrays. See [Always returning an array](simple#always-returning-an-array) for more details.
   <div class="jsonata-ex">
     <div>Phone{type: number[]}</div>
     <div>{
@@ -130,19 +130,8 @@ The array and object constructors use the standard JSON syntax for JSON arrays a
 
 __JSONata is a superset of JSON.__ This means that any valid JSON document is also a valid JSONata expression.  This property allows you to use a JSON document as a template for the desired output, and then replace parts of it with expressions to insert data into the output from the input document.
 
-A string literal can be enclosed in single quotes as well as double quotes, and can contain the [JSON escape sequences](https://tools.ietf.org/html/rfc7159#section-7) (see [String expressions](expressions#string-expressions)).  It is an error if a string literal isn't closed with the quote it started with ([S0101](errors#s0101)), if it contains a backslash that doesn't start one of the JSON escape sequences ([S0103](errors#s0103)), or if `\u` isn't followed by 4 hexadecimal digits ([S0104](errors#s0104)).
-
-A number literal has the syntax of a JSON number.  A minus sign in front of it is the negation operator, so `-42` is also a number.  It is an error if a number literal is too large to be represented as a JSON number ([S0102](errors#s0102)), e.g. `10e1000`.
-
-`null` is a value, which is different from undefined: `[null]` is an array that contains `null`, but `[Other.Nothing]` is an empty array.
-
-In a path, a string literal is a field name, so `"Address"."City"` is the same as `Address.City`.  A number can't be a step in a path ([S0213](errors#s0213)).
+[Literals](syntax#literals) describes how strings and numbers are written, such as the quotes and escape sequences of a string, and how `null` differs from undefined.
 
 __Examples__
 
-- `'hello'` => `"hello"`
-- `"Wayne's World"` => `"Wayne's World"`
-- `"\u03BB-calculus rocks"` => `"λ-calculus rocks"`
-- `6.022e23` => `6.022e+23`
 - `[1, "two", [true, null]]` => `[1, "two", [true, null]]`
-- `"Address"."City"` => `"Winchester"`

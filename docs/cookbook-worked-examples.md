@@ -4,7 +4,7 @@ title: Worked examples
 sidebar_label: Worked Examples
 ---
 
-The examples on this page are longer tasks that combine the techniques of the earlier pages.  Each one is a [block](composition#parenthesized-expressions-and-blocks) that works out the parts of the task in turn, binds each part to a variable, and builds the result from them.  The recipes on this page use the [sample data](cookbook#the-sample-data).
+The examples on this page are longer tasks that combine the techniques of the earlier pages.  Each one is a [block](expressions#blocks) that works out the parts of the task in turn, binds each part to a variable, and builds the result from them.  The recipes on this page use the [sample data](cookbook#the-sample-data).
 
 ## An invoice for an order
 
@@ -171,7 +171,7 @@ To list the customers in order of how much they have spent, with the number of o
 </div>
 
 - `$price` is a lookup table of the prices by SKU.
-- `$value` is a function that gives the value of an order: the total of the quantity times the price of each line, less the coupon discount.  [`$$`](programming#built-in-variables) is the root of the input, so `$$.coupons` finds the coupons wherever the function is called from.
+- `$value` is a function that gives the value of an order: the total of the quantity times the price of each line, less the coupon discount.  [`$$`](variables#built-in-variables) is the root of the input, so `$$.coupons` finds the coupons wherever the function is called from.
 - For each customer, the block binds the customer's `id` to `$id`.  The predicate on `$$.orders` is evaluated with each order as the context, so in it `id` would be the order's `id`; see [Gather related records](cookbook-joins#gather-related-records).
 - [`$count()`](aggregation-functions#count) counts the customer's orders, and `$sum()` adds up their values.  For a customer with no orders, `$orders` is undefined, and so is `$sum()` of it, which would leave `spent` out.  The [array constructor](construction#array-constructors) `[...]` makes it an empty array instead, whose sum is 0.
 - `$orders^(>placed)[0]` [sorts](path-operators#---order-by) the customer's orders newest first and takes the first, and `$substring()` keeps the date from the time it was placed.  Tom's only order was cancelled, and Sun hasn't placed one, so their `lastOrder` is undefined and is left out (see [Leave out missing fields rather than writing null](cookbook-shaping-results#leave-out-missing-fields-rather-than-writing-null)).

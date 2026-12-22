@@ -28,7 +28,7 @@ The result is always a string. Each embedded value is cast to string using the s
 
 Inside `«...»` the characters `<<` and `>>` are ordinary text, and inside `<<...>>` the guillemets are ordinary text. A `<<...>>` template ends at the first `>>`, so text that ends with `>` needs an escape, e.g. `<<<li>{Name}</li\>>>`.
 
-The text supports the same backslash escapes as [string literals](construction#json-literals). Use `\{` and `\}` for literal braces, and `\«`, `\»`, `\<` and `\>` for literal delimiters.
+The text supports the same backslash escapes as [string literals](syntax#strings). Use `\{` and `\}` for literal braces, and `\«`, `\»`, `\<` and `\>` for literal delimiters.
 
 It is an error if a template string isn't closed with the delimiter that matches the one it was opened with ([S0107](errors#s0107)), or if its text contains an unescaped `}` ([S0108](errors#s0108)).
 
@@ -55,6 +55,8 @@ The `: <expr_F>` part is optional.  If it is left out and `<test_expr>` is not `
 
 Conditionals can be chained, as in `<test1> ? <expr1> : <test2> ? <expr2> : <expr3>`.  See [Operator Precedence](operator-precedence) for how far `<expr_T>` and `<expr_F>` extend.
 
+[Conditional logic](conditional-logic) compares this operator with `?:` and `??`.
+
 __Examples__
 
 - `Price < 50 ? "Cheap" : "Expensive"`
@@ -66,7 +68,7 @@ __Examples__
 
 The default (or "elvis") operator returns the LHS if it has an effective Boolean value of `true`, otherwise it returns the RHS. This is useful for providing fallback values when an expression may evaluate to a value with an effective Boolean value of `false` (such as `null`, `false`, `0`, `''`, or `undefined`).
 
-The effective Boolean value is given by the rules of the [`$boolean()`](boolean-functions#boolean) function, so an empty array or object, an array whose members all cast to `false` (such as `[0]`), and a function also give the RHS.  When the LHS is returned, it is returned as it is, not cast to a Boolean.
+The effective Boolean value is given by the rules of the [`$boolean()`](boolean-functions#boolean) function, so an empty array or object, an array whose members all cast to `false` (such as `[0]`), and a function also give the RHS.  When the LHS is returned, it is returned as it is, not cast to a Boolean.  [Which to use](conditional-logic#which-to-use) compares it with `??`.
 
 __Syntax__
 
@@ -82,7 +84,7 @@ __Examples__
 
 ## `??` (Coalescing)
 
-The coalescing operator returns the LHS if it is defined, otherwise it returns the RHS. This is useful for providing fallback values only when the LHS is undefined (e.g. a path that matches nothing), but not for other values with an effective Boolean value of `false` like `0`, `false`, `''` or `null`.
+The coalescing operator returns the LHS if it is defined, otherwise it returns the RHS. This is useful for providing fallback values only when the LHS is undefined (e.g. a path that matches nothing), but not for other values with an effective Boolean value of `false` like `0`, `false`, `''` or `null`.  [Which to use](conditional-logic#which-to-use) compares it with `?:`.
 
 __Syntax__
 
@@ -101,7 +103,7 @@ __Examples__
 
 The variable binding operator is used to bind the value of the RHS to the variable name defined on the LHS.  The result is the value that is bound, so a value can be bound to more than one variable at once, as in `$a := $b := 5`.
 
-The variable binding is scoped to the current [block](composition#parenthesized-expressions-and-blocks) and any nested blocks.  A variable can be bound again later in the same block.  A binding in a nested block applies only within that block, and hides any binding of the same name outside it, even if the value bound is undefined.
+The variable binding is scoped to the current [block](expressions#blocks) and any nested blocks.  A variable can be bound again later in the same block.  A binding in a nested block applies only within that block, and hides any binding of the same name outside it, even if the value bound is undefined.  See [Variables and scope](variables) for the rules.
 
 It is an error if the LHS is not a `$` followed by a valid variable name ([S0212](errors#s0212)).
 

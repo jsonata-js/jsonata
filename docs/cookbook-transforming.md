@@ -59,7 +59,7 @@ To add the price including VAT to every product, make the location select all th
 ]</div>
 </div>
 
-The update is evaluated once for each product that the location selects, with that product as the context, so `price` is that product's price.  The VAT rate is in another part of the document, so the update gets it from the root of the input with [`$$`](programming#built-in-variables).  The products have no `grossPrice` field, so merging the update adds one to each of them.  [`$round()`](numeric-functions#round) rounds the price to two decimal places.
+The update is evaluated once for each product that the location selects, with that product as the context, so `price` is that product's price.  The VAT rate is in another part of the document, so the update gets it from the root of the input with [`$$`](variables#built-in-variables).  The products have no `grossPrice` field, so merging the update adds one to each of them.  [`$round()`](numeric-functions#round) rounds the price to two decimal places.
 
 The update can also use a lookup table made beforehand.  To add the product's name to every order line, make a table of names by SKU first:
 

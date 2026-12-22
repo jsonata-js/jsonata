@@ -166,7 +166,7 @@ A path that matches one value returns that value on its own, not in an array.  S
 ]</div>
 </div>
 
-Without `[]`, the `skus` of order A1002 would be the string `"KNF-CHEF"`, so a program that reads the result would have to handle both a string and an array.  Empty square brackets after a step don't filter anything: they make the path return an array even when it matches only one value (see [Singleton array and value equivalence](predicate#singleton-array-and-value-equivalence)).  A path that matches nothing is still [undefined](simple#undefined).
+Without `[]`, the `skus` of order A1002 would be the string `"KNF-CHEF"`, so a program that reads the result would have to handle both a string and an array.  Empty square brackets after a step don't filter anything: they make the path return an array even when it matches only one value (see [Always returning an array](simple#always-returning-an-array)).  A path that matches nothing is still [undefined](simple#undefined).
 
 `[]` works in the same way when the whole result must be an array.  Only one product costs more than £60, but the result is an array:
 
@@ -220,7 +220,7 @@ Suppose another system sends settings as a list of name/value pairs.  To turn th
   <div>{"currency": "EUR", "vatRate": 0.19}</div>
 </div>
 
-The [variable binding](other-operators#-variable-binding) `:=` holds the pairs in `$pairs`, inside a [block](composition#parenthesized-expressions-and-blocks).  `$pairs{name: value}` is a group-by, as in [Turn a list into a lookup table](#turn-a-list-into-a-lookup-table): the `name` of each pair gives a key, and its `value` gives the value.
+The [variable binding](other-operators#-variable-binding) `:=` holds the pairs in `$pairs`, inside a [block](expressions#blocks).  `$pairs{name: value}` is a group-by, as in [Turn a list into a lookup table](#turn-a-list-into-a-lookup-table): the `name` of each pair gives a key, and its `value` gives the value.
 
 If a name can appear more than once, the group-by puts all its values in an array.  To keep only the last one, make an object from each pair, with a dot before the braces, and merge the objects with [`$merge()`](object-functions#merge):
 
