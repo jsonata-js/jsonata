@@ -1,0 +1,14 @@
+{
+    "expr": "a.$map([1, 2], function($v){ $uppercase() })",
+    "data": {
+        "a": "hello",
+        "b": {
+            "c": "x"
+        }
+    },
+    "bindings": {},
+    "result": [
+        "HELLO",
+        "HELLO"
+    ]
+}
