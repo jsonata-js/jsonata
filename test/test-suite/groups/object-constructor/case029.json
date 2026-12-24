@@ -1,0 +1,6 @@
+{
+    "expr": "(users{$string(id): $}; $count($$.users))",
+    "data": {"users": []},
+    "bindings": {},
+    "result": 0
+}
