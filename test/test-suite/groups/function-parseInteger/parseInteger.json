@@ -9,6 +9,14 @@
     },
     {
         "function": "#parseInteger",
+        "category": "undefined picture",
+        "description": "should return undefined",
+        "expr": "$parseInteger('123', undefined)",
+        "data": {},
+        "undefinedResult": true
+    },
+    {
+        "function": "#parseInteger",
         "category": "decimal-digit-pattern - cardinal",
         "description": "should parse a number",
         "expr": "$parseInteger('123', '000')",
