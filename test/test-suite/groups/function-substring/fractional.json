@@ -1,0 +1,17 @@
+[
+    {
+        "expr": "$substring('a😀bc', 1.9, 1.2)",
+        "dataset": null,
+        "result": "😀b"
+    },
+    {
+        "expr": "$substring('abcd', -2.9, 1.9)",
+        "dataset": null,
+        "result": "c"
+    },
+    {
+        "expr": "$substring('abc', missing)",
+        "dataset": null,
+        "result": ""
+    }
+]

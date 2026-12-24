@@ -1,0 +1,25 @@
+[
+    {
+        "expr": "$each({'a':'abc'}, function($v, $k, $obj){ $uppercase($lookup($obj, $k)) })",
+        "dataset": null,
+        "result": "ABC"
+    },
+    {
+        "expr": "$each({'a':'ab'}, $length)",
+        "dataset": null,
+        "result": 2
+    },
+    {
+        "expr": "$each({'a':'ab'}, $contains)",
+        "dataset": null,
+        "result": true
+    },
+    {
+        "expr": "$filter([1, 2, 3], function($x) { $boolean($x > 1) })",
+        "dataset": null,
+        "result": [
+            2,
+            3
+        ]
+    }
+]

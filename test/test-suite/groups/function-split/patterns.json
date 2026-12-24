@@ -1,0 +1,39 @@
+[
+    {
+        "expr": "$split('Hello  World', / /)",
+        "dataset": null,
+        "result": [
+            "Hello",
+            "",
+            "World"
+        ]
+    },
+    {
+        "expr": "$split(',a,b', /,/)",
+        "dataset": null,
+        "result": [
+            "",
+            "a",
+            "b"
+        ]
+    },
+    {
+        "expr": "$split('a,,b', /,/)",
+        "dataset": null,
+        "result": [
+            "a",
+            "",
+            "b"
+        ]
+    },
+    {
+        "expr": "$split('a,b,c', /,/, 0)",
+        "dataset": null,
+        "result": []
+    },
+    {
+        "expr": "$split('abc', /(?:)/, 0)",
+        "dataset": null,
+        "result": []
+    }
+]

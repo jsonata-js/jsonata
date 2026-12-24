@@ -1,0 +1,52 @@
+[
+    {
+        "description": "reduce over array of strings without init should not duplicate first element",
+        "expr": "$reduce([\"a\", \"b\", \"c\"], function($acc, $v) { $acc & $v })",
+        "dataset": null,
+        "result": "abc"
+    },
+    {
+        "description": "reduce passes actual array index starting at 1 when no init is supplied",
+        "expr": "$reduce([10, 20, 30], function($acc, $v, $i) { $string($acc) & \":\" & $i })",
+        "dataset": null,
+        "result": "10:1:2"
+    },
+    {
+        "description": "reduce non-array scalar with init invokes callback",
+        "expr": "$reduce(5, function($a, $b) { $a + $b }, 10)",
+        "dataset": null,
+        "result": 15
+    },
+    {
+        "description": "reduce non-array object without init returns object",
+        "expr": "$reduce({\"a\": 1}, function($a, $b) { $a })",
+        "dataset": null,
+        "result": {
+            "a": 1
+        }
+    },
+    {
+        "description": "reduce treats explicit undefined init as omitted",
+        "expr": "$reduce([1, 2], function($a, $b) { $a + $b }, missing)",
+        "dataset": null,
+        "result": 3
+    },
+    {
+        "description": "reduce respects 2-arity built-in callback",
+        "expr": "$reduce([2, 3], $power)",
+        "dataset": null,
+        "result": 8
+    },
+    {
+        "description": "reduce propagates errors thrown inside callback",
+        "expr": "$reduce([1, 2], function($a, $b) { $error(\"boom\") })",
+        "dataset": null,
+        "code": "D3137"
+    },
+    {
+        "description": "reduce validates second argument is a function even for scalar input",
+        "expr": "$reduce(5, \"bad\")",
+        "dataset": null,
+        "code": "T0410"
+    }
+]

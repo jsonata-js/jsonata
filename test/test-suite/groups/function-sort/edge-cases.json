@@ -1,0 +1,29 @@
+[
+    {
+        "description": "sort validates comparator even for single-element arrays",
+        "expr": "$sort([1], 42)",
+        "dataset": null,
+        "code": "T0410"
+    },
+    {
+        "description": "sort validates comparator even for undefined input",
+        "expr": "$sort(missing, 42)",
+        "dataset": null,
+        "code": "T0410"
+    },
+    {
+        "description": "sort with 0 arguments fails with T0410",
+        "expr": "$sort()",
+        "dataset": null,
+        "code": "T0410"
+    },
+    {
+        "description": "sort evaluates tail-call thunks returned by comparator",
+        "expr": "$sort([2, 1], function($a, $b) { $boolean($a > $b) })",
+        "dataset": null,
+        "result": [
+            1,
+            2
+        ]
+    }
+]

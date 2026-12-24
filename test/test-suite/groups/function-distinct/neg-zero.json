@@ -1,0 +1,18 @@
+[
+    {
+        "expr": "$distinct([0, -0])",
+        "dataset": null,
+        "result": [
+            0
+        ]
+    },
+    {
+        "expr": "$distinct([{\"a\": 0}, {\"a\": -0}])",
+        "dataset": null,
+        "result": [
+            {
+                "a": 0
+            }
+        ]
+    }
+]
