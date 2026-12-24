@@ -188,6 +188,9 @@ var jsonata = (function() {
                     tupleBindings = await evaluateTupleStep(step, [inputSequence], undefined, environment, true);
                 } else {
                     resultSequence = await evaluate(step, inputSequence, environment);
+                    if(typeof resultSequence !== 'undefined' && !Array.isArray(resultSequence)) {
+                        resultSequence = environment.base.createSequence(resultSequence);
+                    }
                 }
             } else {
                 if(isTupleStream) {
