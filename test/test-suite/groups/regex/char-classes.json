@@ -1,0 +1,80 @@
+[
+    {
+        "description": "escaped backslash inside character class",
+        "expr": "$contains(\"\\\\\", /[\\\\]/)",
+        "dataset": null,
+        "result": true
+    },
+    {
+        "description": "literal opening bracket and slash inside character class",
+        "expr": "$contains(\"a/b\", /[[/]/)",
+        "dataset": null,
+        "result": true
+    },
+    {
+        "description": "literal slash inside character class",
+        "expr": "$contains(\"a/b\", /[/]/)",
+        "dataset": null,
+        "result": true
+    },
+    {
+        "description": "escaped closing bracket and slash inside character class",
+        "expr": "$contains(\"a]b\", /[\\]/]/)",
+        "dataset": null,
+        "result": true
+    },
+    {
+        "description": "unbalanced parentheses inside character class",
+        "expr": "$contains(\"a(b\", /[(]/)",
+        "dataset": null,
+        "result": true
+    },
+    {
+        "description": "literal closing brace outside character class with negated opening brace",
+        "expr": "$match(\"a {b} c\", /\\{[^{]*}/).match",
+        "dataset": null,
+        "result": "{b}"
+    },
+    {
+        "description": "literal opening brace outside character class with negated closing brace",
+        "expr": "$match(\"x{y\", /[^}]{/).match",
+        "dataset": null,
+        "result": "x{"
+    },
+    {
+        "description": "literal closing brace outside character class with negated closing brace",
+        "expr": "$match(\"a {b} c\", /\\{[^}]*}/).match",
+        "dataset": null,
+        "result": "{b}"
+    },
+    {
+        "description": "unescaped slash inside parentheses",
+        "expr": "$match(\"a/b\", /(a/b)/).match",
+        "dataset": null,
+        "result": "a/b"
+    },
+    {
+        "description": "combined i and m flags",
+        "expr": "$contains(\"A\\nb\", /^b/im)",
+        "dataset": null,
+        "result": true
+    },
+    {
+        "description": "combined m and i flags",
+        "expr": "$contains(\"A\\nb\", /^b/mi)",
+        "dataset": null,
+        "result": true
+    },
+    {
+        "description": "duplicate i flag is a syntax error",
+        "expr": "/a/ii",
+        "dataset": null,
+        "code": "S0201"
+    },
+    {
+        "description": "duplicate m flag is a syntax error",
+        "expr": "/a/mm",
+        "dataset": null,
+        "code": "S0201"
+    }
+]

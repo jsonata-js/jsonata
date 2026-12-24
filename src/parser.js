@@ -80,20 +80,20 @@ const parser = (() => {
             // search for closing '/' ignoring any that are escaped, or within brackets
             var start = position;
             var depth = 0;
+            var inCharClass = false;
             var pattern;
             var flags;
 
-            var isClosingSlash = function (position) {
-                if (path.charAt(position) === '/' && depth === 0) {
-                    var backslashCount = 0;
-                    while (path.charAt(position - (backslashCount + 1)) === '\\') {
-                        backslashCount++;
-                    }
-                    if (backslashCount % 2 === 0) {
-                        return true;
-                    }
+            var isUnescaped = function (pos) {
+                var backslashCount = 0;
+                while (path.charAt(pos - (backslashCount + 1)) === '\\') {
+                    backslashCount++;
                 }
-                return false;
+                return backslashCount % 2 === 0;
+            };
+
+            var isClosingSlash = function (pos) {
+                return path.charAt(pos) === '/' && depth === 0 && !inCharClass && isUnescaped(pos);
             };
 
             while (position < length) {
@@ -111,18 +111,24 @@ const parser = (() => {
                     position++;
                     currentChar = path.charAt(position);
                     // flags
-                    start = position;
-                    while (currentChar === 'i' || currentChar === 'm') {
+                    flags = '';
+                    while ((currentChar === 'i' || currentChar === 'm') && flags.indexOf(currentChar) === -1) {
+                        flags += currentChar;
                         position++;
                         currentChar = path.charAt(position);
                     }
-                    flags = path.substring(start, position) + 'g';
+                    flags += 'g';
                     return new RegExp(pattern, flags);
                 }
-                if ((currentChar === '(' || currentChar === '[' || currentChar === '{') && path.charAt(position - 1) !== '\\') {
+                if (inCharClass) {
+                    if (currentChar === ']' && isUnescaped(position)) {
+                        inCharClass = false;
+                    }
+                } else if (currentChar === '[' && isUnescaped(position)) {
+                    inCharClass = true;
+                } else if (currentChar === '(' && isUnescaped(position)) {
                     depth++;
-                }
-                if ((currentChar === ')' || currentChar === ']' || currentChar === '}') && path.charAt(position - 1) !== '\\') {
+                } else if (currentChar === ')' && isUnescaped(position)) {
                     depth--;
                 }
 
