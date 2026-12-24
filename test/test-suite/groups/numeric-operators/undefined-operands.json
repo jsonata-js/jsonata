@@ -1,0 +1,30 @@
+[
+    {
+        "description": "undefined lhs still validates rhs is numeric (+)",
+        "expr": "$x + true",
+        "data": {},
+        "bindings": {},
+        "code": "T2002"
+    },
+    {
+        "description": "undefined lhs still validates rhs is numeric (*)",
+        "expr": "$x * 'a'",
+        "data": {},
+        "bindings": {},
+        "code": "T2002"
+    },
+    {
+        "description": "undefined rhs still validates lhs is numeric (*)",
+        "expr": "'a' * $x",
+        "data": {},
+        "bindings": {},
+        "code": "T2001"
+    },
+    {
+        "description": "rhs evaluation errors propagate when lhs is undefined",
+        "expr": "$x + $error('boom')",
+        "data": {},
+        "bindings": {},
+        "code": "D3137"
+    }
+]

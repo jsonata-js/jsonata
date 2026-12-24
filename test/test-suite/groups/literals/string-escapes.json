@@ -1,0 +1,16 @@
+[
+    {
+        "description": "escaped forward slash in double-quoted string",
+        "expr": "\"a\\/b\"",
+        "dataset": null,
+        "bindings": {},
+        "result": "a/b"
+    },
+    {
+        "description": "escaped forward slash in single-quoted string",
+        "expr": "'a\\/b'",
+        "dataset": null,
+        "bindings": {},
+        "result": "a/b"
+    }
+]

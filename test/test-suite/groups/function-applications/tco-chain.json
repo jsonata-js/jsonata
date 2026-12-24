@@ -1,0 +1,30 @@
+[
+    {
+        "description": "apply operator invokes lambda with tail-position call",
+        "expr": "\"hello\" ~> (function($x) { $uppercase($x) })",
+        "data": {},
+        "bindings": {},
+        "result": "HELLO"
+    },
+    {
+        "description": "applying composed lambda chain returns composed result",
+        "expr": "($f := function($x) { $uppercase($x) }; $g := function($y) { $lowercase($y) }; \"HeLLo\" ~> ($f ~> $g))",
+        "data": {},
+        "bindings": {},
+        "result": "hello"
+    },
+    {
+        "description": "apply operator invokes tail-recursive lambda",
+        "expr": "($f := function($n) { $n = 0 ? \"done\" : $f($n - 1) }; 10 ~> $f)",
+        "data": {},
+        "bindings": {},
+        "result": "done"
+    },
+    {
+        "description": "tail-position function call with predicate preserves predicate",
+        "expr": "($f := function() { $split(\"a,b,c\", \",\")[1] }; $f())",
+        "data": {},
+        "bindings": {},
+        "result": "b"
+    }
+]

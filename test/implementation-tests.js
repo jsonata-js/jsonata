@@ -1671,6 +1671,21 @@ describe("Formatting numbers beyond the precision of a double", () => {
     });
 });
 
+describe("Arithmetic with NaN and infinity from JavaScript", () => {
+    it("rejects negating NaN", function() {
+        return expect(jsonata('-$nan').evaluate({}, {nan: NaN}))
+            .to.eventually.be.rejected.to.deep.contain({code: "D1002", token: "-"});
+    });
+    it("checks the right operand even when the left operand is undefined", function() {
+        return expect(jsonata('$x + $inf').evaluate({}, {inf: Infinity}))
+            .to.eventually.be.rejected.to.deep.contain({code: "D1001", token: "+"});
+    });
+    it("reports a non-numeric left operand before an infinite right operand", function() {
+        return expect(jsonata('true + $inf').evaluate({}, {inf: Infinity}))
+            .to.eventually.be.rejected.to.deep.contain({code: "T2001", token: "+"});
+    });
+});
+
 describe("Tests of D1001, a number out of range, with an infinite number from JavaScript", () => {
     it("shows Infinity rather than its JSON, null", async () => {
         let error;
