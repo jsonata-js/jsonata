@@ -311,7 +311,9 @@ const dateTime = (function () {
                 } else {
                     format.groupingSeparators.reverse().forEach(separator => {
                         const pos = formattedInteger.length - separator.position;
-                        formattedInteger = formattedInteger.substr(0, pos) + separator.character + formattedInteger.substr(pos);
+                        if (pos > 0) {
+                            formattedInteger = formattedInteger.substr(0, pos) + separator.character + formattedInteger.substr(pos);
+                        }
                     });
                 }
 

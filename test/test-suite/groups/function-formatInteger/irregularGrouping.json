@@ -1,0 +1,14 @@
+[
+    {
+        "description": "omits irregular grouping separators wider than the formatted digit count",
+        "expr": "[$formatInteger(0, '#,##,##0'), $formatInteger(-1, '#,##,##0'), $formatInteger(11, '#,##,##0')]",
+        "dataset": null,
+        "result": ["0", "-1", "11"]
+    },
+    {
+        "description": "inserts only the irregular grouping separators within the formatted digit count",
+        "expr": "[$formatInteger(1234, '#,##,##0'), $formatInteger(123456, '#,##,##0')]",
+        "dataset": null,
+        "result": ["1,234", "1,23,456"]
+    }
+]
