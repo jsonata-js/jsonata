@@ -137,7 +137,7 @@ The number is rounded to the number of decimal places that the picture string al
 
 The optional third argument `options` is used to override the default locale specific formatting characters such as the decimal separator.  If supplied, this argument must be an object containing name/value pairs specified in the [decimal format](https://www.w3.org/TR/xpath-functions-31/#defining-decimal-format) section of the XPath F&O 3.1 specification.
 
-If `number` is not specified (i.e. this function is invoked with only `picture`, or `picture` and `options`), then the context value is used as the value of `number`.  If `number` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `number` is not specified (i.e. this function is invoked with only `picture`, or `picture` and `options`), then the context value is used as the value of `number`.  If `number` or `picture` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__
 
@@ -186,7 +186,7 @@ It is an error if the picture string is not one of these ([D3130](errors#d3130))
 
 If `number` is not an integer, it is first rounded down to an integer.  A negative number is formatted with a leading `-`.
 
-If `number` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `number`.  If `number` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `number` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `number`.  If `number` or `picture` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 __Examples__
 
@@ -203,7 +203,7 @@ __Signature:__ `$parseInteger(string, picture)`
 
 Parses the contents of the `string` parameter to an integer (as a JSON number) using the format specified by the `picture` string.  The picture string parameter has the same format as for [`$formatInteger()`](#formatinteger).  Although the XPath specification does not have an equivalent function for parsing integers, this capability has been added to JSONata.
 
-If `string` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `string`.  If `string` is undefined (e.g. a path that matches nothing), then this function returns undefined.
+If `string` is not specified (i.e. this function is invoked with one argument), then the context value is used as the value of `string`.  If `string` or `picture` is undefined (e.g. a path that matches nothing), then this function returns undefined.
 
 If `string` isn't in the format of the picture, then this function returns undefined.  For a decimal picture, it must be digits, with a leading `-` for a negative number, any grouping separators of the picture, and the ordinal suffix if the picture has one, as in `0;o`.  For `a` or `A` it must be letters, and for `i` or `I` roman numerals, in either case; zero is the empty string, as `$formatInteger()` formats it.  For `w`, `W` or `Ww` it must be the words of a number.
 

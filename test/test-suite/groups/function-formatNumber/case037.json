@@ -1,0 +1,6 @@
+{
+    "expr": "$formatNumber(12.3, foo)",
+    "dataset": null,
+    "bindings": {},
+    "undefinedResult": true
+}

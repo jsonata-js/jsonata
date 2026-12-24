@@ -230,7 +230,7 @@ const dateTime = (function () {
      * @returns {string} - the formatted number
      */
     function formatInteger(value, picture) {
-        if (typeof value === 'undefined') {
+        if (typeof value === 'undefined' || typeof picture === 'undefined') {
             return undefined;
         }
 
@@ -1588,7 +1588,7 @@ const dateTime = (function () {
      * @returns {number} - the parsed number
      */
     function parseInteger(value, picture) {
-        if (typeof value === 'undefined') {
+        if (typeof value === 'undefined' || typeof picture === 'undefined') {
             return undefined;
         }
 

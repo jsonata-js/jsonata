@@ -1026,7 +1026,7 @@ const functions = (() => {
      */
     function formatNumber(value, picture, options) {
         // undefined inputs always return undefined
-        if (typeof value === 'undefined') {
+        if (typeof value === 'undefined' || typeof picture === 'undefined') {
             return undefined;
         }
 
