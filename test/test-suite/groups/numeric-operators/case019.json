@@ -1,0 +1,5 @@
+{
+    "expr": "$x + false",
+    "data": {},
+    "code": "T2002"
+}
