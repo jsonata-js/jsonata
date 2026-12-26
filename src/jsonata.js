@@ -338,6 +338,9 @@ var jsonata = (function() {
         if(expr.type === 'sort') {
             if(tupleBindings) {
                 result = await evaluateSortExpression(expr, tupleBindings, environment);
+                if(expr.index) {
+                    result.forEach((item, position) => { item[expr.index] = position; });
+                }
             } else {
                 var sorted = await evaluateSortExpression(expr, input, environment);
                 result = environment.base.createSequence();
