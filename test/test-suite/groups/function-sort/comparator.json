@@ -1,0 +1,9 @@
+{
+    "expr": "$sort([1, 3, 2], function($a, $b) { $boolean($a > $b) })",
+    "dataset": null,
+    "result": [
+        1,
+        2,
+        3
+    ]
+}

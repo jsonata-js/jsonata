@@ -1,0 +1,22 @@
+[
+    {
+        "description": "$reduce uses the first string once when init is omitted",
+        "expr": "$reduce([\"a\", \"b\", \"c\"], function($acc, $v) { $acc & $v })",
+        "dataset": null,
+        "result": "abc"
+    },
+    {
+        "description": "$reduce applies the callback to the initial value and the single input",
+        "expr": "$reduce(3, $power, 2)",
+        "dataset": null,
+        "result": 8
+    },
+    {
+        "description": "$reduce returns a single object without calling the callback when init is omitted",
+        "expr": "$reduce({\"a\": 1}, function($a, $b) { $error(\"unexpected call\") })",
+        "dataset": null,
+        "result": {
+            "a": 1
+        }
+    }
+]
