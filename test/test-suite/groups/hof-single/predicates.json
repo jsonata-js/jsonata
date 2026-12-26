@@ -1,0 +1,5 @@
+{
+    "expr": "$single([1, 2], function($x) { $boolean($x = 1) })",
+    "dataset": null,
+    "result": 1
+}
