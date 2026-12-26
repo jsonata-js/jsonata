@@ -1,0 +1,22 @@
+[
+    {
+        "description": "a regex can follow either ? or : in a conditional",
+        "expr": "$contains(\"a\", true ? /a/ : /b/)",
+        "dataset": null,
+        "result": true
+    },
+    {
+        "description": "a regex can follow a semicolon in a block",
+        "expr": "$contains(\"a\", (1; /a/))",
+        "dataset": null,
+        "result": true
+    },
+    {
+        "description": "a slash after a wildcard denotes division",
+        "expr": "* / 2",
+        "data": {
+            "a": 10
+        },
+        "result": 5
+    }
+]
