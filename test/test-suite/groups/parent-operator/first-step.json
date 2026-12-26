@@ -1,0 +1,154 @@
+[
+    {
+        "description": "the parent in an argument of a function call that starts a path",
+        "expr": "a.($uppercase(%.createdDate & 'z').$substring($, 8))",
+        "data": {
+            "createdDate": "2021-01-02",
+            "a": {
+                "name": "x"
+            }
+        },
+        "bindings": {},
+        "result": "02Z"
+    },
+    {
+        "description": "and in an object value",
+        "expr": "a.{'day': $split(%.createdDate, '-').$number($)}",
+        "data": {
+            "createdDate": "2021-01-02",
+            "a": {
+                "name": "x"
+            }
+        },
+        "bindings": {},
+        "result": {
+            "day": [
+                2021,
+                1,
+                2
+            ]
+        }
+    },
+    {
+        "description": "the parent in an object constructor that starts a path",
+        "expr": "a.({'date': %.createdDate}.date)",
+        "data": {
+            "createdDate": "2021-01-02",
+            "a": {
+                "name": "x"
+            }
+        },
+        "bindings": {},
+        "result": "2021-01-02"
+    },
+    {
+        "description": "in parentheses that start a path",
+        "expr": "a.((name & %.createdDate).$length($))",
+        "data": {
+            "createdDate": "2021-01-02",
+            "a": {
+                "name": "x"
+            }
+        },
+        "bindings": {},
+        "result": 11
+    },
+    {
+        "description": "the grandparent, from a path in a predicate",
+        "expr": "a.b[$split(%.%.date, '-')[1].($ = '01')].id",
+        "data": {
+            "date": "2021-01-02",
+            "a": {
+                "b": [
+                    {
+                        "id": 1
+                    },
+                    {
+                        "id": 2
+                    }
+                ]
+            }
+        },
+        "bindings": {},
+        "result": [
+            1,
+            2
+        ]
+    },
+    {
+        "description": "in a step that starts a path and is sorted",
+        "expr": "a.([%.y, %.x]^($))",
+        "data": {
+            "x": 1,
+            "y": 2,
+            "a": {}
+        },
+        "bindings": {},
+        "result": [
+            1,
+            2
+        ]
+    },
+    {
+        "description": "and one with a context variable binding",
+        "expr": "a.([%.x, %.y]@$v.($v * 10))",
+        "data": {
+            "x": 1,
+            "y": 2,
+            "a": {}
+        },
+        "bindings": {},
+        "result": [
+            10,
+            20
+        ]
+    },
+    {
+        "description": "and one with a positional variable binding",
+        "expr": "a.([%.x, %.y]#$i.$i)",
+        "data": {
+            "x": 1,
+            "y": 2,
+            "a": {}
+        },
+        "bindings": {},
+        "result": [
+            0,
+            1
+        ]
+    },
+    {
+        "description": "a predicate can still resolve the parent from a first step in parentheses",
+        "expr": "(A.B)[%.x = 1].y",
+        "data": {
+            "A": {
+                "x": 1,
+                "B": [
+                    {
+                        "y": 1
+                    },
+                    {
+                        "y": 2
+                    }
+                ]
+            }
+        },
+        "bindings": {},
+        "result": [
+            1,
+            2
+        ]
+    },
+    {
+        "description": "there is no parent when the path isn't in another one",
+        "expr": "$string(%.createdDate).$length()",
+        "data": {
+            "createdDate": "2021-01-02",
+            "a": {
+                "name": "x"
+            }
+        },
+        "bindings": {},
+        "code": "S0217"
+    }
+]

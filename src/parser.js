@@ -1132,6 +1132,17 @@ const parser = (() => {
             return part;
         };
 
+        // create a path from its first step
+        var createPath = function(step) {
+            var path = {type: 'path', steps: [step]};
+            // there is no previous step in this path to resolve the parent references of its first step, so pass them on
+            // to be resolved by the enclosing expression (its predicates might have been resolved already)
+            if(step.type === 'parent' || (step.seekingParent || []).some(slot => slot.level > 0)) {
+                pushAncestry(path, step);
+            }
+            return path;
+        };
+
         // resolve a parent reference against the steps of a path, starting with the step at index and working back
         var resolveSlot = function(path, slot, index) {
             while (slot.level > 0) {
@@ -1201,10 +1212,7 @@ const parser = (() => {
                             } else if (lstep.type === 'path') {
                                 result = lstep;
                             } else {
-                                result = {type: 'path', steps: [lstep]};
-                            }
-                            if(lstep.type === 'parent') {
-                                result.seekingParent = [lstep.slot];
+                                result = createPath(lstep);
                             }
                             var rest = processAST(expr.rhs);
                             if (rest.type === 'path') {
@@ -1318,7 +1326,7 @@ const parser = (() => {
                             // RHS defines the terms
                             result = processAST(expr.lhs);
                             if (result.type !== 'path') {
-                                result = {type: 'path', steps: [result]};
+                                result = createPath(result);
                             }
                             if (typeof result.group !== 'undefined' || typeof result.steps[result.steps.length - 1].group !== 'undefined') {
                                 throw {
@@ -1352,7 +1360,7 @@ const parser = (() => {
                             if (result.type === 'path') {
                                 step = result.steps[result.steps.length - 1];
                             } else {
-                                result = {type: 'path', steps: [result]};
+                                result = createPath(result);
                             }
                             // throw error if there are any predicates defined at this point
                             // at this point the only type of stages can be predicates
@@ -1391,7 +1399,7 @@ const parser = (() => {
                             if (result.type === 'path') {
                                 step = result.steps[result.steps.length - 1];
                             } else {
-                                result = {type: 'path', steps: [result]};
+                                result = createPath(result);
                                 if (typeof step.predicate !== 'undefined') {
                                     step.stages = step.predicate;
                                     delete step.predicate;
