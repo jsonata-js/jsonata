@@ -185,6 +185,7 @@ The repeated combination of `%.%.` is used to access the grandparent and higher 
 
 - `Account.Order.Product[%.OrderID='order104'].SKU` => `[ "040657863", "0406654603" ]`
 - `Account.Order.Product.SKU^(%.Price)` => `[ "0406634348", "0406654608", "040657863", "0406654603" ]`
+- `Account.Order.Product^(Price).%.OrderID` => `[ "order103", "order103", "order104", "order104" ]`
 - `Account.Order.Product.{'order': %.OrderID, 'price': Price}` => `[ { "order": "order103", "price": 34.45 }, { "order": "order103", "price": 21.67 }, { "order": "order104", "price": 34.45 }, { "order": "order104", "price": 107.99 } ]`
 
 

@@ -1081,6 +1081,9 @@ const parser = (() => {
                 case 'parent':
                     slot.level++;
                     break;
+                case 'sort':
+                    // an order-by keeps the items (and their parents) of the previous step
+                    break;
                 case 'block':
                     // look in last expression in the block
                     if(node.expressions.length > 0) {
@@ -1156,8 +1159,7 @@ const parser = (() => {
         // resolve a parent reference of an expression that applies to the items of node, such as a group-by
         var resolveFromItems = function(node, slot) {
             if (node.type === 'path') {
-                var last = node.steps.length - 1;
-                resolveSlot(node, slot, node.steps[last].type === 'sort' ? last - 1 : last);
+                resolveSlot(node, slot, node.steps.length - 1);
             } else {
                 seekParent(node, slot);
             }
@@ -1271,7 +1273,10 @@ const parser = (() => {
                                 step[type] = [];
                             }
                             var predicate = processAST(expr.rhs);
-                            if(typeof predicate.seekingParent !== 'undefined') {
+                            if(step.type === 'sort') {
+                                // the predicate applies to the sorted items
+                                (predicate.seekingParent || []).forEach(slot => resolveFromItems(result, slot));
+                            } else if(typeof predicate.seekingParent !== 'undefined') {
                                 predicate.seekingParent.forEach(slot => {
                                     if(slot.level === 1) {
                                         seekParent(step, slot);

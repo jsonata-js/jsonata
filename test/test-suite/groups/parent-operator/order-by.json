@@ -1,0 +1,152 @@
+[
+    {
+        "description": "a parent reference in the step after an order-by",
+        "expr": "orders.lines^(sku).{'sku': sku, 'order': %.id}",
+        "data": {
+            "orders": [
+                {"id": 1, "min": 2, "lines": [{"sku": "c", "qty": 1}, {"sku": "a", "qty": 3}]},
+                {"id": 2, "min": 1, "lines": [{"sku": "b", "qty": 2}]}
+            ]
+        },
+        "bindings": {},
+        "result": [
+            {"sku": "a", "order": 1},
+            {"sku": "b", "order": 2},
+            {"sku": "c", "order": 1}
+        ]
+    },
+    {
+        "description": "a parent step after an order-by",
+        "expr": "orders.lines^(sku).%.id",
+        "data": {
+            "orders": [
+                {"id": 1, "min": 2, "lines": [{"sku": "c", "qty": 1}, {"sku": "a", "qty": 3}]},
+                {"id": 2, "min": 1, "lines": [{"sku": "b", "qty": 2}]}
+            ]
+        },
+        "bindings": {},
+        "result": [1, 2, 1]
+    },
+    {
+        "description": "a parent reference beyond the sorted items",
+        "expr": "{'shop': $}.shop.orders.lines^(sku).(%.%.orders[0].id + %.id)",
+        "data": {
+            "orders": [
+                {"id": 1, "min": 2, "lines": [{"sku": "c", "qty": 1}, {"sku": "a", "qty": 3}]},
+                {"id": 2, "min": 1, "lines": [{"sku": "b", "qty": 2}]}
+            ]
+        },
+        "bindings": {},
+        "result": [2, 3, 2]
+    },
+    {
+        "description": "a parent reference in a predicate after an order-by",
+        "expr": "orders.lines^(sku)[qty >= %.min].sku",
+        "data": {
+            "orders": [
+                {"id": 1, "min": 2, "lines": [{"sku": "c", "qty": 1}, {"sku": "a", "qty": 3}]},
+                {"id": 2, "min": 1, "lines": [{"sku": "b", "qty": 2}]}
+            ]
+        },
+        "bindings": {},
+        "result": ["a", "b"]
+    },
+    {
+        "description": "a parent reference after an order-by and a position",
+        "expr": "orders.lines^(sku)[1].%.id",
+        "data": {
+            "orders": [
+                {"id": 1, "min": 2, "lines": [{"sku": "c", "qty": 1}, {"sku": "a", "qty": 3}]},
+                {"id": 2, "min": 1, "lines": [{"sku": "b", "qty": 2}]}
+            ]
+        },
+        "bindings": {},
+        "result": 2
+    },
+    {
+        "description": "a parent reference after an order-by in parentheses",
+        "expr": "(orders.lines^(sku)).%.id",
+        "data": {
+            "orders": [
+                {"id": 1, "min": 2, "lines": [{"sku": "c", "qty": 1}, {"sku": "a", "qty": 3}]},
+                {"id": 2, "min": 1, "lines": [{"sku": "b", "qty": 2}]}
+            ]
+        },
+        "bindings": {},
+        "result": [1, 2, 1]
+    },
+    {
+        "description": "a parent reference after two order-bys",
+        "expr": "orders.lines^(sku)^(>qty).%.id",
+        "data": {
+            "orders": [
+                {"id": 1, "min": 2, "lines": [{"sku": "c", "qty": 1}, {"sku": "a", "qty": 3}]},
+                {"id": 2, "min": 1, "lines": [{"sku": "b", "qty": 2}]}
+            ]
+        },
+        "bindings": {},
+        "result": [1, 2, 1]
+    },
+    {
+        "description": "a parent reference and a positional variable after an order-by",
+        "expr": "orders.lines^(sku)#$i.{'i': $i, 'order': %.id}",
+        "data": {
+            "orders": [
+                {"id": 1, "min": 2, "lines": [{"sku": "c", "qty": 1}, {"sku": "a", "qty": 3}]},
+                {"id": 2, "min": 1, "lines": [{"sku": "b", "qty": 2}]}
+            ]
+        },
+        "bindings": {},
+        "result": [
+            {"i": 0, "order": 1},
+            {"i": 1, "order": 2},
+            {"i": 2, "order": 1}
+        ]
+    },
+    {
+        "description": "a positional variable after an order-by that uses a parent reference",
+        "expr": "orders.lines^(%.min, sku)#$i.{'i': $i, 'sku': sku}",
+        "data": {
+            "orders": [
+                {"id": 1, "min": 2, "lines": [{"sku": "c", "qty": 1}, {"sku": "a", "qty": 3}]},
+                {"id": 2, "min": 1, "lines": [{"sku": "b", "qty": 2}]}
+            ]
+        },
+        "bindings": {},
+        "result": [
+            {"i": 0, "sku": "b"},
+            {"i": 1, "sku": "a"},
+            {"i": 2, "sku": "c"}
+        ]
+    },
+    {
+        "description": "positional variables before and after an order-by",
+        "expr": "orders#$o.lines^(sku)#$i.{'o': $o, 'i': $i}",
+        "data": {
+            "orders": [
+                {"id": 1, "min": 2, "lines": [{"sku": "c", "qty": 1}, {"sku": "a", "qty": 3}]},
+                {"id": 2, "min": 1, "lines": [{"sku": "b", "qty": 2}]}
+            ]
+        },
+        "bindings": {},
+        "result": [
+            {"o": 0, "i": 0},
+            {"o": 1, "i": 1},
+            {"o": 0, "i": 2}
+        ]
+    },
+    {
+        "description": "a parent reference that goes back further than the path before an order-by is an error",
+        "expr": "orders^(id).%.%",
+        "data": {},
+        "bindings": {},
+        "code": "S0217"
+    },
+    {
+        "description": "a parent reference in a predicate after an order-by that goes back too far is an error",
+        "expr": "orders^(id)[%.%.id = 1]",
+        "data": {},
+        "bindings": {},
+        "code": "S0217"
+    }
+]
