@@ -66,5 +66,27 @@
             "x",
             "y"
         ]
+    },
+    {
+        "description": "missing primary keys sort last, with ties broken by the secondary key",
+        "expr": "$^(a, b).b",
+        "data": [
+            {
+                "b": 2
+            },
+            {
+                "b": 1
+            },
+            {
+                "a": 1,
+                "b": 9
+            }
+        ],
+        "bindings": {},
+        "result": [
+            9,
+            1,
+            2
+        ]
     }
 ]
