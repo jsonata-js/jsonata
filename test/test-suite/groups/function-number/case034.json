@@ -1,0 +1,6 @@
+{
+    "expr": "$number('0x10junk')",
+    "dataset": null,
+    "bindings": {},
+    "code": "D3030"
+}
