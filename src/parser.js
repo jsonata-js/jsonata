@@ -671,6 +671,29 @@ const parser = (() => {
         prefix("-"); // unary numeric negation
         infix("~>"); // function application
 
+        // Deep-clone an AST node. Unlike a JSON round trip, this keeps RegExp
+        // values (regex literals); JSON.stringify turns them into {}.
+        // Sharing the RegExp is safe: evaluateRegex builds a new engine from it.
+        var cloneNode = function (value) {
+            if (Array.isArray(value)) {
+                return value.map(cloneNode);
+            }
+            if (value instanceof RegExp) {
+                return value;
+            }
+            if (value !== null && typeof value === 'object') {
+                var copy = {};
+                Object.keys(value).forEach(function (key) {
+                    var item = value[key];
+                    if (item !== undefined && typeof item !== 'function') {
+                        copy[key] = cloneNode(item);
+                    }
+                });
+                return copy;
+            }
+            return value;
+        };
+
         // coalescing operator
         infix("??", operators['??'], function (left) {
             this.type = 'condition';
@@ -678,7 +701,7 @@ const parser = (() => {
                 type: 'function',
                 value: '(',
                 procedure: { type: 'variable', value: 'exists' },
-                arguments: [JSON.parse(JSON.stringify(left))]
+                arguments: [cloneNode(left)]
             };
             this.then = left;
             this.else = expression(0);
@@ -1013,7 +1036,7 @@ const parser = (() => {
             // post-parse processing (e.g. predicate stages, unary minus
             // folding on number literals) to mutate the same node twice,
             // producing wrong results (see #773 for the equivalent ?? fix).
-            this.condition = JSON.parse(JSON.stringify(left));
+            this.condition = cloneNode(left);
             this.then = left;
             this.else = expression(0);
             return this;

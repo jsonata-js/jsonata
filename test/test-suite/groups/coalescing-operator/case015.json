@@ -1,0 +1,7 @@
+{
+    "description": "regex literal in the LHS keeps working (issue #946)",
+    "expr": "courtCategory.$replace(/([a-z0-9])([A-Z])/, \"$1 $2\") ?? \"\"",
+    "data": {"courtCategory": "HighCourt"},
+    "bindings": {},
+    "result": "High Court"
+}
