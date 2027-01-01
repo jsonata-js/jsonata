@@ -1092,8 +1092,9 @@ const functions = (() => {
             })();
             var activePart = subpicture.substring(prefix.length, subpicture.length - suffix.length);
             var mantissaPart, exponentPart, integerPart, fractionalPart;
-            var exponentPosition = subpicture.indexOf(properties['exponent-separator'], prefix.length);
-            if (exponentPosition === -1 || exponentPosition > subpicture.length - suffix.length) {
+            // an exponent separator in the prefix or the suffix is a passive character
+            var exponentPosition = activePart.indexOf(properties['exponent-separator']);
+            if (exponentPosition === -1) {
                 mantissaPart = activePart;
                 exponentPart = undefined;
             } else {

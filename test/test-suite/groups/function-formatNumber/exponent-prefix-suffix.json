@@ -1,0 +1,51 @@
+[
+    {
+        "description": "a prefix before a picture with an exponent",
+        "expr": "[1234.5, -1234.5, 0.0012, 0].$formatNumber($, '$0.00e0')",
+        "dataset": null,
+        "bindings": {},
+        "result": ["$1.23e3", "-$1.23e3", "$1.20e-3", "$0.00e0"]
+    },
+    {
+        "description": "a prefix before a picture with an exponent of at least two digits",
+        "expr": "$formatNumber(1234.5, '$0.00e00')",
+        "dataset": null,
+        "bindings": {},
+        "result": "$1.23e03"
+    },
+    {
+        "description": "a prefix that contains the exponent separator, and a suffix",
+        "expr": "$formatNumber(1234.5, 'value 0.00e0 m')",
+        "dataset": null,
+        "bindings": {},
+        "result": "value 1.23e3 m"
+    },
+    {
+        "description": "a prefix in the negative sub-picture only",
+        "expr": "[1234.5, -1234.5].$formatNumber($, '0.00e0;(0.00e0)')",
+        "dataset": null,
+        "bindings": {},
+        "result": ["1.23e3", "(1.23e3)"]
+    },
+    {
+        "description": "a prefix with a different exponent separator",
+        "expr": "$formatNumber(1234.5, 'value 0.00E0', {'exponent-separator': 'E'})",
+        "dataset": null,
+        "bindings": {},
+        "result": "value 1.23E3"
+    },
+    {
+        "description": "a percent character in the prefix of a picture with an exponent",
+        "expr": "$formatNumber(0.14, '%0.0e0')",
+        "dataset": null,
+        "bindings": {},
+        "code": "D3092"
+    },
+    {
+        "description": "a suffix that starts with the exponent separator, in a picture without an exponent",
+        "expr": "$formatNumber(1234.5, '0.00eur')",
+        "dataset": null,
+        "bindings": {},
+        "result": "1234.50eur"
+    }
+]
