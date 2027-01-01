@@ -69,7 +69,12 @@ const functions = (() => {
             return undefined;
         }
 
-        return Math.max.apply(Math, args);
+        // Math.max.apply would put every item on the call stack, which overflows for a large array
+        var result = -Infinity;
+        for (var ii = 0; ii < args.length; ii++) {
+            result = Math.max(result, args[ii]);
+        }
+        return result;
     }
 
     /**
@@ -83,7 +88,12 @@ const functions = (() => {
             return undefined;
         }
 
-        return Math.min.apply(Math, args);
+        // Math.min.apply would put every item on the call stack, which overflows for a large array
+        var result = Infinity;
+        for (var ii = 0; ii < args.length; ii++) {
+            result = Math.min(result, args[ii]);
+        }
+        return result;
     }
 
     /**
