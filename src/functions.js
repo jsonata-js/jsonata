@@ -2318,18 +2318,21 @@ const functions = (() => {
         }
 
         var results = isSequence(arr) ? this.createSequence() : [];
+        // values that are not objects only equal themselves, so a set can tell which ones are in the results
+        var primitives = new Set();
+        var objects = [];
 
         for(var ii = 0; ii < arr.length; ii++) {
             var value = arr[ii];
             // is this value already in the result sequence?
-            var includes = false;
-            for(var jj = 0; jj < results.length; jj++) {
-                if (deepEquals(value, results[jj])) {
-                    includes = true;
-                    break;
+            if (typeof value === 'object' && value !== null) {
+                if (!objects.some(object => deepEquals(value, object))) {
+                    objects.push(value);
+                    results.push(value);
                 }
-            }
-            if(!includes) {
+            } else if (Number.isNaN(value) || !primitives.has(value)) {
+                // NaN does not equal itself, so it is never a duplicate
+                primitives.add(value);
                 results.push(value);
             }
         }

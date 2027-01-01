@@ -1875,6 +1875,19 @@ describe("Sorting large arrays", function() {
     });
 });
 
+describe("$distinct() of large arrays", function() {
+    it("returns 100,000 different strings", async function() {
+        var input = Array.from({ length: 100000 }, function(_, index) { return "id" + index; });
+        var result = await jsonata("$distinct($)").evaluate(input);
+        expect(result).to.have.lengthOf(100000);
+    });
+
+    it("keeps the first of each value, and every NaN", async function() {
+        var result = await jsonata("$distinct($)").evaluate([1, "1", NaN, { a: 1 }, true, null, 1, NaN, "1", { a: 1 }, null, true, 0, -0]);
+        expect(result).to.deep.equal([1, "1", NaN, { a: 1 }, true, null, NaN, 0]);
+    });
+});
+
 describe("Tests of the time that matching the arguments to a signature takes", function() {
     const args = Array(60).fill('1').join(', ');
 
